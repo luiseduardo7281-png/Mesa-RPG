@@ -66,10 +66,18 @@ function presets(){
    {n:'Não Me Calo',t:'O medo não cala a voz que a mãe lhe deu. Sempre que você vence o pavor (quando o resultado do seu dado de pavor for 1 e o efeito de medo termina), você recebe +1 passo em todos os testes (aumento de passo) até o fim da cena.'}],
   eq:[{n:'Tonfa',k:'c',dm:'RA+1',t:'Arma corpo a corpo. Fornece +1 na defesa.'},{n:'Kit de sobrevivência',k:'i',dm:'',t:''}],
   rl:[rel('CARLA',3,'SAUDADE','Mãe, falecida. Ensinou Ravi a ter orgulho de quem é e o protegeu com o próprio corpo.'),rel('FERNANDO',0,'DISTÂNCIA','Pai, oficial do Exército. Recusa-se a chamar de racismo o crime que matou sua esposa.'),rel('PALMARES',2,'MILITÂNCIA','Grupo dos Palmares: estudantes, operários e militantes negros que lutam contra a ditadura e por igualdade racial.')]})}
+,
+ {id:'t10',n:'Rafael',sub:'"Alejandro"',x:21,y:4,hp:14,max:14,c:'#c26a2a',o:'',s:P({cl:'executor',or:'Músico',ag:22,at:[6,8,8],pd:[16,16],
+  ds:'Cantor e músico de Porto Alegre, expulso de casa e perseguido pela ditadura militar.',
+  sk:mk([6,4,10,6,4,4,6,6,6,6,4,8,6,4,4,6,8,4,8,4],{Aptidão:'Aptidão (Cultura)'}),
+  ab:[CORE.executor,
+   {n:'Ouviu-se Falar',t:'Sendo um artista conhecido por alguns anos tocando por aí, as pessoas já conhecem um pouco seu nome. Uma vez por cena, gastando 3 PD você pode fazer uma pessoa conhecer você pelas suas músicas, fornecendo +d6 em todos os testes relacionados a essa pessoa ou com essa pessoa.'},
+   {n:'Minha música, minha voz',t:'Sua música é como sua voz, ela ajuda a expressar seus sentimentos e libertar os sentimentos dos outros em meio a tanta repressão. Uma vez por dia, pode escolher uma pessoa e tocar uma música para ela, fazendo ela recuperar 2d4 PD.'}],
+  eq:[],rl:[]})}
  ];
- const IMG={t1:'cormac',t2:'rhiona',t3:'rowan',t4:'muirenn',t5:'cavan',t6:'malik',t7:'sira',t8:'sorcha',t9:'ravi'};
+ const IMG={t1:'cormac',t2:'rhiona',t3:'rowan',t4:'muirenn',t5:'cavan',t6:'malik',t7:'sira',t8:'sorcha',t9:'ravi',t10:'rafael'};
  const BIOS=require('./bios');
- return T.map(t=>({...t,s:{...t.s,bio:BIOS[t.id]||''},img:'/img/'+IMG[t.id]+'.webp',on:false,z:1,lr:5,cb:true,pc:true,grp:t.id==='t9'?'Véu de Cinzas':'Contos da Vigília'}));
+ return T.map(t=>({...t,s:{...t.s,bio:BIOS[t.id]||''},img:'/img/'+IMG[t.id]+'.webp',on:false,z:1,lr:5,cb:true,pc:true,grp:(+t.id.slice(1)>=9)?'Véu de Cinzas':'Contos da Vigília'}));
 }
 // Criaturas do livro (Missões 1 e 2). Estatísticas e textos conforme as páginas do playtest.
 const sd=o=>{const a=Array(20).fill(4);for(const [n,v] of Object.entries(o))a[STD.indexOf(n)]=v;return mk(a)};

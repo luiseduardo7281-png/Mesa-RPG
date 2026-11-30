@@ -63,7 +63,7 @@ const norm = () => {
     if (cm && cm.s && cp && !cm.s.rl.length) { const c = cleanS(cp.s); cm.s.rl = c.rl; cm.s.ag = cm.s.ag || c.ag; cm.s.ds = cm.s.ds || c.ds; }
     state.tokens.forEach(t => { if (t.id === 't1' && t.s && !t.s.ag) t.s.ag = 22; });
     state.tokens.forEach(t => { const pp = PR.find(p => p.id === t.id); if (pp && t.s && !t.s.bio) t.s.bio = cleanS(pp.s).bio; });
-    state.tokens.forEach(t => { if (t.pc && t.grp === undefined) t.grp = t.id === 't9' ? 'Véu de Cinzas' : 'Contos da Vigília'; });
+    state.tokens.forEach(t => { if (t.pc && t.grp === undefined) t.grp = +t.id.slice(1) >= 9 ? 'Véu de Cinzas' : 'Contos da Vigília'; });
     const rv = state.tokens.find(t => t.id === 't9'), rp = PR.find(p => p.id === 't9');   // Ravi: atualiza a versão antiga (perícias e habilidades)
     if (rv && rv.s && rp && rv.s.ab.some(a => a.n === 'Faro de Repórter')) { const c = cleanS(rp.s); rv.s.ab = c.ab; rv.s.sk = c.sk; }
   } else {

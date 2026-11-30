@@ -38,7 +38,7 @@ persistente e defina `DATA_DIR` para a pasta do disco.
 - Duplo clique num token (ou "Abrir ficha completa") abre a ficha. Arraste para mover.
 - O mestre atribui cada token a um jogador (campo "Jogador" = nome com que ele entrou).
   Jogador só move/edita/rola os tokens atribuídos a ele.
-- Os 9 personagens prontos já vêm carregados (Cormac, Rhiona, Rowan, Muirenn, Cavan, Malik, Sira, Sorcha em Contos da Vigília; Ravi em Véu de Cinzas).
+- Os 9 personagens prontos já vêm carregados (Cormac, Rhiona, Rowan, Muirenn, Cavan, Malik, Sira, Sorcha em Contos da Vigília; Ravi e Rafael em Véu de Cinzas).
   "Restaurar personagens" (mestre) volta tudo ao original.
 
 ## Pastas de personagens (Ordem 2)
