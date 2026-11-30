@@ -57,10 +57,19 @@ function presets(){
   ab:[CORE.vigilante,{n:'Guardiã',t:'Você recebe +1 PV por patamar (já anotado na ficha) e, uma vez por rodada, quando um aliado em alcance curto sofre um ataque, pode gastar 2 PD para se tornar o alvo deste ataque.'},{n:'Instinto de Sobrevivência',t:'Se você estiver com metade ou menos de seus PV máximos, recebe um aumento de passo em todos os testes.'}],
   eq:[{n:'Lança',k:'c',dm:'RA+2',t:'No primeiro ataque contra um inimigo que ainda não o atacou, você recebe um aumento de passo.'},{n:'Escudo',k:'i',dm:'',t:'Se perder um teste oposto de ataque, mas seu teste somar pelo menos 7, reduz a sua rolagem baixa do dano recebido.'},{n:'Elmo aberto',k:'i',dm:'',t:'Fornece 1 ponto de armadura, mas reduz Percepção em um passo; já contabilizado nas perícias.'}],
   rl:[rel('RHIONA',2,'RESPEITO','Admira sua dedicação à forja e depende de suas armas para proteger Ballynyr.'),rel('ROWAN',0,'NEUTRO','Respeita suas habilidades nos ermos, mas prefere manter distância do lobo…'),rel('MUIRENN',2,'ADMIRAÇÃO','Reverencia as artes da floresta, e reconhece o valor de seus remédios.'),rel('CAVAN',1,'PROTEÇÃO','Acha o monge ingênuo para o mundo real e busca resguardá-lo.'),rel('MALIK',0,'NEUTRO','Acha o andarilho curioso demais para o próprio bem, mantendo-o sob vigilância.'),rel('SIRA',0,'SUSPEITA','Reconhece o olhar de uma combatente marítima e não acredita em sua história de fragilidade.'),rel('CORMAC',1,'SUSPEITA','Acha as mãos limpas, a postura nobre e o sotaque estrangeiro do rapaz incompatíveis com a história de simples andarilho.')]})}
+,
+ {id:'t9',n:'Ravi',sub:'Pompeou Schimdt',x:19,y:4,hp:16,max:16,c:'#5b6f82',o:'',s:P({cl:'vigilante',or:'Adolescente',ag:16,at:[8,6,4],pd:[12,12],
+  ds:'Estudante do 3º ano no CMPA, trabalha à noite em uma locadora de filmes e jogos e sonha com o curso de Jornalismo na Federal.',
+  sk:mk([6,4,8,6,4,4,8,4,6,4,6,4,6,4,4,6,4,4,6,6],{Aptidão:'Aptidão (Milícia)'}),
+  ab:[CORE.vigilante,
+   {n:'Formação Militar',t:'Anos de ordem unida e instrução no Colégio Militar de Porto Alegre ensinaram Ravi a manter a postura e a agir sob comando. Uma vez por cena, como uma ação livre, você pode gastar 2 PD para dar uma ordem a um aliado em alcance curto (ou a si mesmo): o alvo recebe um aumento de passo no próximo teste de Atletismo, Vigor, Disciplina ou Luta que fizer até o fim da rodada.'},
+   {n:'Não Me Calo',t:'O medo não cala a voz que a mãe lhe deu. Sempre que você vence o pavor (quando o resultado do seu dado de pavor for 1 e o efeito de medo termina), você recebe +1 passo em todos os testes (aumento de passo) até o fim da cena.'}],
+  eq:[{n:'Tonfa',k:'c',dm:'RA+1',t:'Arma corpo a corpo. Fornece +1 na defesa.'},{n:'Kit de sobrevivência',k:'i',dm:'',t:''}],
+  rl:[rel('CARLA',3,'SAUDADE','Mãe, falecida. Ensinou Ravi a ter orgulho de quem é e o protegeu com o próprio corpo.'),rel('FERNANDO',0,'DISTÂNCIA','Pai, oficial do Exército. Recusa-se a chamar de racismo o crime que matou sua esposa.'),rel('PALMARES',2,'MILITÂNCIA','Grupo dos Palmares: estudantes, operários e militantes negros que lutam contra a ditadura e por igualdade racial.')]})}
  ];
- const IMG={t1:'cormac',t2:'rhiona',t3:'rowan',t4:'muirenn',t5:'cavan',t6:'malik',t7:'sira',t8:'sorcha'};
+ const IMG={t1:'cormac',t2:'rhiona',t3:'rowan',t4:'muirenn',t5:'cavan',t6:'malik',t7:'sira',t8:'sorcha',t9:'ravi'};
  const BIOS=require('./bios');
- return T.map(t=>({...t,s:{...t.s,bio:BIOS[t.id]||''},img:'/img/'+IMG[t.id]+'.webp',on:false,z:1,lr:5,cb:true,pc:true}));
+ return T.map(t=>({...t,s:{...t.s,bio:BIOS[t.id]||''},img:'/img/'+IMG[t.id]+'.webp',on:false,z:1,lr:5,cb:true,pc:true,grp:t.id==='t9'?'Véu de Cinzas':'Contos da Vigília'}));
 }
 // Criaturas do livro (Missões 1 e 2). Estatísticas e textos conforme as páginas do playtest.
 const sd=o=>{const a=Array(20).fill(4);for(const [n,v] of Object.entries(o))a[STD.indexOf(n)]=v;return mk(a)};

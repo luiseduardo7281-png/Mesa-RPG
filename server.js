@@ -53,7 +53,7 @@ const cleanAny = s => SYS === 'universus' ? cleanU(s) : cleanS(s);
 const blankAny = () => SYS === 'universus' ? cleanU({ sk: U.SKU.map(([n, a]) => ({ n, a, v: '0' })) }) : blank();
 const presetsAny = () => SYS === 'universus' ? U.presets() : presets();
 const norm = () => {
-  const pcRe = SYS === 'universus' ? /^u\d+$/ : /^t[1-8]$/;
+  const pcRe = SYS === 'universus' ? /^u\d+$/ : /^t\d+$/;
   state.tokens.forEach(t => { if (t.cb === undefined) t.cb = true; if (t.pc === undefined) t.pc = pcRe.test(t.id); });
   state.docs = state.docs || [];
   if (SYS === 'ordem') {
@@ -63,6 +63,9 @@ const norm = () => {
     if (cm && cm.s && cp && !cm.s.rl.length) { const c = cleanS(cp.s); cm.s.rl = c.rl; cm.s.ag = cm.s.ag || c.ag; cm.s.ds = cm.s.ds || c.ds; }
     state.tokens.forEach(t => { if (t.id === 't1' && t.s && !t.s.ag) t.s.ag = 22; });
     state.tokens.forEach(t => { const pp = PR.find(p => p.id === t.id); if (pp && t.s && !t.s.bio) t.s.bio = cleanS(pp.s).bio; });
+    state.tokens.forEach(t => { if (t.pc && t.grp === undefined) t.grp = t.id === 't9' ? 'Véu de Cinzas' : 'Contos da Vigília'; });
+    const rv = state.tokens.find(t => t.id === 't9'), rp = PR.find(p => p.id === 't9');   // Ravi: atualiza a versão antiga (perícias e habilidades)
+    if (rv && rv.s && rp && rv.s.ab.some(a => a.n === 'Faro de Repórter')) { const c = cleanS(rp.s); rv.s.ab = c.ab; rv.s.sk = c.sk; }
   } else {
     U.presets().forEach(p => { if (!state.tokens.find(t => t.id === p.id)) state.tokens.push({ ...p, s: cleanU(p.s) }); });
   }
@@ -202,7 +205,7 @@ wss.on('connection', ws => {
         fullB(); recalc(); save(); break; }
       case 'unplace': { if (!gm || !t) return; if (t.pc) t.on = false; else state.tokens = state.tokens.filter(k => k !== t);
         delete state.combat.pick[t.id]; delete state.combat.done[t.id]; fullB(); bcast({ t: 'combat', c: state.combat }); save(); break; }
-      case 'tok': { if (!canEdit(ws, t)) return; if ('z' in m) t.z = m.z === 2 ? 2 : 1; if (gm && 'lr' in m) t.lr = clamp(m.lr, 0, 12);
+      case 'tok': { if (!canEdit(ws, t)) return; if ('z' in m) t.z = m.z === 2 ? 2 : 1; if (gm && 'lr' in m) t.lr = clamp(m.lr, 0, 12); if (gm && 'grp' in m) t.grp = str(m.grp, 40);
         t.x = Math.min(t.x, COLS - t.z); t.y = Math.min(t.y, ROWS - t.z); statB(); recalc(); save(); break; }
       case 'claim': { if (!t || !t.pc) return;
         if (m.v) { if (t.o && !gm && t.o !== ws.me.name) return; t.o = ws.me.name; } else { if (!(gm || t.o === ws.me.name)) return; t.o = ''; }

@@ -38,8 +38,13 @@ persistente e defina `DATA_DIR` para a pasta do disco.
 - Duplo clique num token (ou "Abrir ficha completa") abre a ficha. Arraste para mover.
 - O mestre atribui cada token a um jogador (campo "Jogador" = nome com que ele entrou).
   Jogador só move/edita/rola os tokens atribuídos a ele.
-- Os 8 personagens prontos já vêm carregados (Cormac, Rhiona, Rowan, Muirenn, Cavan, Malik, Sira, Sorcha).
+- Os 9 personagens prontos já vêm carregados (Cormac, Rhiona, Rowan, Muirenn, Cavan, Malik, Sira, Sorcha em Contos da Vigília; Ravi em Véu de Cinzas).
   "Restaurar personagens" (mestre) volta tudo ao original.
+
+## Pastas de personagens (Ordem 2)
+Na biblioteca do mestre os personagens ficam em pastas: **Contos da Vigília** (as fichas antigas) e **Véu de Cinzas** (as novas, começando pelo Ravi).
+Clique no nome da pasta para recolher/abrir. Para mover um personagem: selecione o token → campo "Pasta" → escolha outra ou "+ Nova pasta…".
+As próximas fichas novas entram na pasta Véu de Cinzas.
 
 ## Criaturas e NPCs
 Mestre: "Remover" no painel do token, 🗑 na barra rápida (celular), tecla Delete, ou "Remover todas as criaturas" na biblioteca.
