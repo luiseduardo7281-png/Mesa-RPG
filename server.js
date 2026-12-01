@@ -17,7 +17,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, Math.trunc(Number(v)) || 0));
 const face = v => FACES.includes(Number(v)) ? Number(v) : 6;
 const str = (v, n) => String(v == null ? '' : v).slice(0, n);
 const lst = (a, n, f) => (Array.isArray(a) ? a : []).slice(0, n).map(x => f(x && typeof x === 'object' ? x : {}));
-const blank = () => cleanS({ sk: STD.map(n => ({ n, d: 4 })) });
+const blank = () => cleanS({ sk: STD.filter(n => n !== 'Bruxaria').map(n => ({ n, d: 4 })) });
 function cleanS(s) {
   if (!s || typeof s !== 'object') s = {};
   const o = { cl: CL.includes(s.cl) ? s.cl : 'executor', or: str(s.or, 40), lv: clamp(s.lv, 1, 20), ag: clamp(s.ag, 0, 999), ds: str(s.ds, 300),
@@ -63,6 +63,10 @@ const norm = () => {
     if (cm && cm.s && cp && !cm.s.rl.length) { const c = cleanS(cp.s); cm.s.rl = c.rl; cm.s.ag = cm.s.ag || c.ag; cm.s.ds = cm.s.ds || c.ds; }
     state.tokens.forEach(t => { if (t.id === 't1' && t.s && !t.s.ag) t.s.ag = 22; });
     state.tokens.forEach(t => { const pp = PR.find(p => p.id === t.id); if (pp && t.s && !t.s.bio) t.s.bio = cleanS(pp.s).bio; });
+    if (!(state.mig || []).includes('v1')) {      // pedido do mestre: remover Bruxaria e deixar todas as fichas no nível 1 (uma vez só)
+      state.tokens.forEach(t => { if (t.s && Array.isArray(t.s.sk)) t.s.sk = t.s.sk.filter(k => base(k.n) !== 'Bruxaria'); if (t.pc && t.s) t.s.lv = 1; });
+      state.mig = [...(state.mig || []), 'v1'];
+    }
     state.tokens.forEach(t => { if (t.pc && t.grp === undefined) t.grp = +t.id.slice(1) >= 9 ? 'Véu de Cinzas' : 'Contos da Vigília'; });
     const rv = state.tokens.find(t => t.id === 't9'), rp = PR.find(p => p.id === 't9');   // Ravi: atualiza a versão antiga (perícias e habilidades)
     if (rv && rv.s && rp && rv.s.ab.some(a => a.n === 'Faro de Repórter')) { const c = cleanS(rp.s); rv.s.ab = c.ab; rv.s.sk = c.sk; }
@@ -123,7 +127,7 @@ const server = http.createServer((req, res) => {
   fs.readFile(f, (e, d) => { if (e) { res.writeHead(404); return res.end('404'); }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); res.end(d); });
 });
-const wss = new WebSocketServer({ server, maxPayload: 4 * 1024 * 1024 });
+const wss = new WebSocketServer({ server, maxPayload: 20 * 1024 * 1024 });
 const light = ({ s, img, ...r }) => r;
 // Jogadores não recebem a ficha (nem os números de PV) de criaturas/NPCs; só o mestre e o dono do token.
 const seesSheet = (ws, t) => ws.me.gm || t.pc || (t.o && t.o === ws.me.name);
@@ -164,6 +168,7 @@ function recalc() {
   if (ch) { f.seen = sn.join(''); fogB(); }
 }
 
+const initMsg = ws => ({ t: 'init', me: ws.me, tokens: state.tokens.map(t => viewTok(ws, t, true)), map: state.map, log: state.log, combat: state.combat, fog: state.fog, open: state.open, docs: docsFor(ws), sys: SYS, lib: (SYS === 'universus' ? [] : CREATURES).map(c => ({ key: c.key, name: c.name, img: c.img, z: c.z, hp: c.hp })) });
 wss.on('connection', ws => {
   ws.on('message', raw => {
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
@@ -173,7 +178,7 @@ wss.on('connection', ws => {
       if (m.pw && !gm) return send(ws, { t: 'error', msg: 'Senha de mestre incorreta.' });
       const sys = SYSF[m.sys] ? m.sys : 'ordem'; use(sys); ws.sys = sys;
       ws.me = { name, gm };
-      send(ws, { t: 'init', me: ws.me, tokens: state.tokens.map(t => viewTok(ws, t, true)), map: state.map, log: state.log, combat: state.combat, fog: state.fog, open: state.open, docs: docsFor(ws), sys: SYS, lib: (SYS === 'universus' ? [] : CREATURES).map(c => ({ key: c.key, name: c.name, img: c.img, z: c.z, hp: c.hp })) });
+      send(ws, initMsg(ws));
       return sendPresence();
     }
     if (!ws.me) return;
@@ -229,6 +234,36 @@ wss.on('connection', ws => {
         if (d.text !== undefined) return send(ws, { t: 'doc', id: d.id, name: d.name, mime: d.mime, text: d.text });
         try { const b = fs.readFileSync(path.join(SYSF[SYS].docs, d.id)); send(ws, { t: 'doc', id: d.id, name: d.name, mime: d.mime, data: 'data:' + d.mime + ';base64,' + b.toString('base64') }); } catch (e) { send(ws, { t: 'notice', msg: 'Arquivo não encontrado no servidor (o disco pode ter sido apagado).' }); } break; }
       case 'docshow': { if (!gm) return; const d = state.docs.find(x => x.id === m.id); if (!d) return; d.vis = true; docsB(); bcast({ t: 'docshow', id: d.id }); save(); break; }
+      case 'export': { if (!gm) return; const files = {};
+        for (const d of state.docs) if (d.text === undefined) { try { files[d.id] = 'data:' + d.mime + ';base64,' + fs.readFileSync(path.join(SYSF[SYS].docs, d.id)).toString('base64'); } catch (e) {} }
+        send(ws, { t: 'exported', data: { app: 'mesa-rpg', v: 1, sys: SYS, at: new Date().toISOString(), state, files } }); break; }
+      case 'import': { if (!gm) return; const d = m.data, S0 = d && d.state;
+        if (!d || d.app !== 'mesa-rpg' || !S0 || !Array.isArray(S0.tokens)) return send(ws, { t: 'notice', msg: 'Arquivo inválido: não é um backup de mesa.' });
+        if (d.sys !== SYS) return send(ws, { t: 'notice', msg: 'Esse backup é de outro sistema (' + d.sys + '). Importe na mesa correta.' });
+        const tokens = S0.tokens.slice(0, 80).filter(t => t && typeof t.id === 'string' && /^[\w-]{1,40}$/.test(t.id)).map(t => { const max = Math.max(1, clamp(t.max, 1, 99999));
+          return { id: t.id, n: str(t.n, 24), sub: str(t.sub, 40), x: clamp(t.x, 0, COLS - 1), y: clamp(t.y, 0, ROWS - 1), max, hp: Math.min(max, clamp(t.hp, 0, 99999)),
+            c: /^#[0-9a-f]{6}$/i.test(t.c) ? t.c : '#555555', o: str(t.o, 20), cb: t.cb !== false, pc: !!t.pc, on: t.on !== false, z: t.z === 2 ? 2 : 1, lr: clamp(t.lr, 0, 12),
+            cr: t.cr ? str(t.cr, 30) : undefined, grp: t.grp ? str(t.grp, 40) : undefined,
+            img: (typeof t.img === 'string' && (t.img.startsWith('/img/') || (t.img.startsWith('data:image/') && t.img.length < 450000))) ? t.img : null, s: cleanAny(t.s) }; });
+        const files = d.files && typeof d.files === 'object' ? d.files : {}, docs = [];
+        for (const x of (Array.isArray(S0.docs) ? S0.docs.slice(0, 60) : [])) { if (!x || typeof x.id !== 'string' || !/^[\w-]{1,40}$/.test(x.id)) continue;
+          const meta = { id: x.id, name: str(x.name, 80) || 'Documento', mime: str(x.mime, 40), size: clamp(x.size, 0, 9e6), vis: !!x.vis };
+          if (typeof x.text === 'string') { meta.text = str(x.text, 30000); docs.push(meta); continue; }
+          const mm = /^data:([\w.+\-\/]+);base64,([A-Za-z0-9+\/=]+)$/.exec(String(files[x.id] || ''));
+          if (!mm || !docOk(mm[1])) continue; const buf = Buffer.from(mm[2], 'base64'); if (buf.length > 2.5 * 1024 * 1024) continue;
+          try { fs.mkdirSync(SYSF[SYS].docs, { recursive: true }); fs.writeFileSync(path.join(SYSF[SYS].docs, x.id + '.import'), buf); } catch (e) { continue; }
+          meta.mime = mm[1]; meta.size = buf.length; docs.push(meta); }
+        for (const old of state.docs) { try { fs.unlinkSync(path.join(SYSF[SYS].docs, old.id)); } catch (e) {} }
+        for (const x of docs) if (x.text === undefined) { try { fs.renameSync(path.join(SYSF[SYS].docs, x.id + '.import'), path.join(SYSF[SYS].docs, x.id)); } catch (e) {} }
+        const c0 = S0.combat && typeof S0.combat === 'object' ? S0.combat : {}, f0 = S0.fog || {};
+        state.tokens = tokens; state.docs = docs; state.open = S0.open !== false;
+        state.map = (typeof S0.map === 'string' && S0.map.startsWith('data:image/') && S0.map.length < 3e6) ? S0.map : null;
+        state.log = Array.isArray(S0.log) ? S0.log.slice(0, 40).filter(r => r && typeof r === 'object' && Array.isArray(r.dice)).map(r => ({ ...r, n: str(r.n, 24), p: str(r.p, 80) })) : [];
+        state.fog = { on: !!f0.on, seen: (typeof f0.seen === 'string' && f0.seen.length === N && /^[01]+$/.test(f0.seen)) ? f0.seen : '0'.repeat(N), walls: (typeof f0.walls === 'string' && f0.walls.length === N && /^[01]+$/.test(f0.walls)) ? f0.walls : '0'.repeat(N) };
+        state.combat = { on: !!c0.on, round: clamp(c0.round, 1, 999), phase: clamp(c0.phase, 0, 2), mode: c0.mode === 'livro' ? 'livro' : 'perfil', pick: {}, done: {} };
+        state.mig = Array.isArray(S0.mig) ? S0.mig.filter(x => typeof x === 'string').slice(0, 20) : [];
+        norm(); seq = Math.max(seq, state.log.reduce((a, r) => Math.max(a, r.id || 0), 0)); save();
+        liveClients(c => send(c, initMsg(c))); send(ws, { t: 'notice', msg: 'Mesa importada com sucesso.' }); break; }
       case 'img': { if (!canEdit(ws, t)) return;
         t.img = (typeof m.data === 'string' && m.data.startsWith('data:image/') && m.data.length < 450000) ? m.data : null;
         bcast({ t: 'img', id: t.id, data: t.img }); save(); break; }

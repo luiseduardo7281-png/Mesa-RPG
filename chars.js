@@ -1,13 +1,13 @@
 // Personagens prontos (fichas do playtest) – dados lidos das fichas em PDF.
 const STD=['Acrobacia','Animais','Aptidão','Atletismo','Bruxaria','Crime','Disciplina','Enganação','Furtividade','Inspecionar','Intimidar','Intuição','Luta','Medicina','Ofício','Percepção','Persuasão','Pontaria','Sobrevivência','Vigor'];
-const mk=(d,ren={})=>STD.map((n,i)=>({n:ren[n]||n,d:d[i]}));
+const mk=(d,ren={})=>STD.map((n,i)=>({n:ren[n]||n,d:d[i]})).filter(k=>k.n!=='Bruxaria');
 const CORE={
  executor:{n:'Ímpeto',t:'Você possui uma barra de ímpeto, com cinco espaços. Sempre que faz um teste e falha, você preenche um espaço na barra de ímpeto. Como uma ação livre, você pode gastar espaços da barra de ímpeto para receber benefícios.\n• 1 espaço: você recebe +d4 em um teste.\n• 3 espaços: você aumenta um atributo em um passo até o fim da cena.\n• 3 espaços: em cenas de conflito, você faz uma ação extra.\nNo fim da cena, sua barra de ímpeto esvazia.'},
  vigilante:{n:'Prontidão',t:'Uma vez por rodada, quando você ou outro ser em alcance curto faz um teste, você pode gastar 2 PD para rolar novamente, ou para fazer o outro ser rolar novamente, um dos dados do teste cujo resultado não tenha sido 1.\nAlém disso, em combates, você pode fazer sua ação na fase dela ou em fases posteriores, e após qualquer ação daquela fase já ter sido rolada.'},
  analista:{n:'Análise',t:'Você pode gastar uma ação para receber 2 marcadores de análise.\n• Quando faz um teste, pode gastar quantos marcadores quiser após rolar os dados. Para cada marcador gasto, pode mudar o resultado de um dado em +1 ou –1 (até o máximo do dado).\n• Você pode acumular no máximo 4 marcadores de análise e, no fim da cena, perde quaisquer marcadores não usados.'}
 };
 const rel=(n,p,l,t)=>({n,p,l,t});
-const P=(o)=>({cl:'executor',or:'',lv:3,ag:0,ds:'',at:[6,6,6],up:[0,0,0],sk:[],pd:[10,10],im:0,an:0,ar:0,ab:[],eq:[],rl:[],bio:'',...o});
+const P=(o)=>({cl:'executor',or:'',lv:1,ag:0,ds:'',at:[6,6,6],up:[0,0,0],sk:[],pd:[10,10],im:0,an:0,ar:0,ab:[],eq:[],rl:[],bio:'',...o});
 function presets(){
  const T=[
  {id:'t1',n:'Cormac',sub:'Coluim',x:3,y:4,hp:17,max:17,c:'#b5483a',o:'',s:P({cl:'executor',or:'Aristocrata',ag:22,ds:'Andarilho com postura e equipamento aristocráticos.',at:[8,8,6],pd:[15,15],ar:2,

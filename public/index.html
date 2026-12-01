@@ -252,7 +252,7 @@ body.sys-universus #mini button.g{border-color:#4f7bff}
 <aside>
 <section data-sec="gm">
 <div class="row" id="gmbar" hidden><button id="add">+ Token</button><button class="g" id="mapb">Mapa…</button><button class="g" id="mapx">Limpar mapa</button><button class="g" id="rst">Restaurar personagens</button></div>
-<input type="file" id="file" accept="image/*" hidden><input type="file" id="tkfile" accept="image/*" hidden>
+<input type="file" id="file" accept="image/*" hidden><input type="file" id="tkfile" accept="image/*" hidden><input type="file" id="impfile" accept=".json,application/json" hidden><input type="file" id="ldfile" accept=".json,application/json" hidden>
 <div id="lib" hidden></div>
 </section>
 <section data-sec="tok"><div id="sel"></div></section>
@@ -277,7 +277,7 @@ const base=n=>n.replace(/\s*\(.*\)\s*/,'').trim(),attrOf=n=>ATTR[base(n)]??1;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
-const blankO=()=>({cl:'executor',or:'',lv:1,ag:0,ds:'',at:[6,6,6],up:[0,0,0],sk:Object.keys(ATTR).map(n=>({n,d:4})),pd:[10,10],im:0,an:0,ar:0,ab:[],eq:[],rl:[],bio:''});
+const blankO=()=>({cl:'executor',or:'',lv:1,ag:0,ds:'',at:[6,6,6],up:[0,0,0],sk:Object.keys(ATTR).filter(n=>n!=='Bruxaria').map(n=>({n,d:4})),pd:[10,10],im:0,an:0,ar:0,ab:[],eq:[],rl:[],bio:''});
 const blankS=()=>sysKey==='universus'?{cl:'',esp:'',lv:1,cred:0,pa:0,san:[0,0],pe:[0,0],pm:[0,0],at:[0,0,0,0,0,0],sk:[],eq:[],ab:[],mods:[],mg:[],bio:'',frag:'',idade:'',altura:'',gen:'',tal:'',deu:'',amb:'',link:'',def:'',esq:'',rd:'',mov:'',cap:'',modcap:'',mgdt:'',mgnote:''}:blankO();
 const sec=s=>sysKey==='universus'?`SAN ${s.san[0]}/${s.san[1]}`:`PD ${s.pd[0]}/${s.pd[1]}`;
 const N=COLS*ROWS;
@@ -317,6 +317,7 @@ function connect(){
     else if(m.t==='combat'){combat=m.c;renderCombat()}
     else if(m.t==='fog'){fog=m.f;draw();renderLib()}
     else if(m.t==='cfg'){cfg.open=m.open;quick();rerender()}
+    else if(m.t==='exported'){dl('mesa-'+sysKey+'-'+new Date().toISOString().slice(0,10)+'.json',m.data)}
     else if(m.t==='docs'){docs=m.list;renderDocs()}
     else if(m.t==='doc'){if(pendingDoc===m.id)showDoc(m)}
     else if(m.t==='docshow'){if(!me.gm)openDoc(m.id)}
@@ -437,6 +438,7 @@ function quick(){
   <div>PV ${t.hp}/${t.max}</div><div class="bar"><i style="width:${Math.max(0,t.hp/t.max*100)}%"></i></div>
   <div class="row"><button class="g" data-q="hp:-5"${ed?'':' disabled'}>−5</button><button class="g" data-q="hp:-1"${ed?'':' disabled'}>−1</button><button class="g" data-q="hp:1"${ed?'':' disabled'}>+1</button><button class="g" data-q="hp:5"${ed?'':' disabled'}>+5</button><span style="flex:1"></span><span>${sec(s)}</span></div>
   <div class="row"><button id="opn">Abrir ficha completa</button></div>
+  <div class="row sm"><button class="g" data-sv="1">⬇ Salvar ficha</button>${ed?'<button class="g" data-ld="1">⬆ Carregar ficha</button>':''}</div>
   ${ed?`<div class="row sm"><span class="mut">Tamanho</span><button class="${(t.z||1)===1?'':'g'}" data-z="1">1×1</button><button class="${t.z===2?'':'g'}" data-z="2">2×2</button>${me.gm?`<span class="mut">Luz</span><select data-lr>${[[0,'sem luz'],[3,'3 quadrados'],[5,'5 quadrados'],[8,'8 quadrados'],[12,'12 quadrados']].map(([v,l])=>`<option value="${v}"${(t.lr||0)===v?' selected':''}>${l}</option>`).join('')}</select>`:''}</div>`:''}
   ${!me.gm&&t.pc!==false?(t.o===me.name?'<div class="row sm"><button class="g" data-claim="0">Soltar personagem</button></div>':(!t.o?'<div class="row sm"><button data-claim="1">Assumir este personagem</button></div>':'')):''}
   ${ed?`<div class="row sm"><button class="g" data-img="1">Imagem do token…</button>${t.img?'<button class="g" data-img="0">Remover imagem</button>':''}</div>`:''}
@@ -446,6 +448,8 @@ function quick(){
 }
 $('sel').addEventListener('click',e=>{const t=cur(),b=e.target.closest('button');if(!t||!b)return;
   if(b.dataset.img!==undefined){if(b.dataset.img==='1'){imgTarget=t.id;$('tkfile').click()}else tx({t:'img',id:t.id,data:null});return}
+  if(b.dataset.sv){dl('ficha-'+slug(t.n)+'.json',{app:'mesa-rpg-ficha',v:1,sys:sysKey,n:t.n,sub:t.sub,hp:t.hp,max:t.max,c:t.c,img:(t.img&&t.img.startsWith('data:'))?t.img:undefined,s:t.s});return}
+  if(b.dataset.ld){ldTarget=t.id;$('ldfile').click();return}
   if(b.id==='opn')return openSheet(t.id);
   if(b.id==='del'){tx({t:'unplace',id:t.id});sel=null;return}
   if(b.dataset.z){tx({t:'tok',id:t.id,z:+b.dataset.z});return}
@@ -748,11 +752,13 @@ function renderLib(){
   <div class="lib"><b>Iluminação e névoa de guerra</b>
    <div class="row sm"><button class="${fog.on?'':'g'}" data-fog="${fog.on?0:1}">${fog.on?'Névoa ligada':'Névoa desligada'}</button><button class="g" data-fogop="all">Revelar tudo</button><button class="g" data-fogop="clear">Reiniciar exploração</button></div>
    <div class="row tl">${T('move','Mover')}${T('seen1','Revelar')}${T('seen0','Esconder')}${T('wall1','Parede')}${T('wall0','Apagar parede')}<button class="g" data-fogop="clearwalls">Limpar paredes</button></div>
-   <p class="mut">Cada token com luz ilumina ao redor; paredes bloqueiam a visão. Áreas já vistas ficam escurecidas. Você vê a névoa em modo transparente.</p></div>`}
+   <p class="mut">Cada token com luz ilumina ao redor; paredes bloqueiam a visão. Áreas já vistas ficam escurecidas. Você vê a névoa em modo transparente.</p></div>
+  <div class="lib"><b>Backup da mesa</b><p class="mut">Salva tudo (fichas, mapa, documentos, pastas) em um arquivo. Use para levar a mesa para outro link ou restaurar depois que o servidor reiniciar.</p><div class="row"><button data-bk="exp">⬇ Exportar mesa</button><button class="g" data-bk="imp">⬆ Importar mesa</button></div></div>`}
 $('lib').addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.fold!==undefined){d.open?closedF.delete(d.dataset.fold):closedF.add(d.dataset.fold)}},true);
 $('lib').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.placepc){const t=tokens.find(k=>k.id===d.placepc);placing={kind:'pc',id:d.placepc,name:t?t.n:''};cv.style.cursor='crosshair';tool='move'}
   else if(d.placecr){const c=lib.find(k=>k.key===d.placecr);placing={kind:'cr',key:d.placecr,name:c?c.name:''};cv.style.cursor='crosshair';tool='move'}
+  else if(d.bk){if(d.bk==='exp')tx({t:'export'});else $('impfile').click();return}
   else if(d.unpl){tx({t:'unplace',id:d.unpl});return}
   else if(d.clearcr){if(confirm('Remover TODAS as criaturas e NPCs do mapa?'))tx({t:'clearcr'});return}
   else if(d.tool){tool=d.tool;placing=null;cv.style.cursor=tool==='move'?'':'crosshair'}
@@ -760,6 +766,17 @@ $('lib').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.fogop){if(d.fogop==='clear'&&!confirm('Reiniciar a exploração? As áreas já vistas voltam a ficar escuras.'))return;tx({t:'fogop',op:d.fogop});return}
   renderLib()});
 $('lib').addEventListener('change',e=>{if(e.target.dataset.open!==undefined)tx({t:'open',v:e.target.checked})});
+let ldTarget=null;
+const slug=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'ficha';
+function dl(name,obj){const b=new Blob([JSON.stringify(obj)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},600)}
+const readJson=(file,cb)=>{const r=new FileReader();r.onload=()=>{try{cb(JSON.parse(r.result))}catch(e){alert('Arquivo inválido.')}};r.readAsText(file)};
+$('impfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;readJson(f,d=>{if(!d||d.app!=='mesa-rpg'){alert('Esse arquivo não é um backup de mesa.');return}
+  if(confirm('Importar este backup vai SUBSTITUIR tudo desta mesa (fichas, mapa, documentos). Continuar?'))tx({t:'import',data:d})})};
+$('ldfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const t=tokens.find(k=>k.id===ldTarget);if(!t)return;
+  readJson(f,d=>{if(!d||d.app!=='mesa-rpg-ficha'||!d.s){alert('Esse arquivo não é uma ficha salva.');return}
+    if(d.sys&&d.sys!==sysKey){alert('Essa ficha é de outro sistema ('+d.sys+').');return}
+    if(!confirm('Substituir a ficha de '+t.n+' pela ficha salva de '+(d.n||'?')+'?'))return;
+    patch(t,{n:d.n,sub:d.sub,hp:d.hp,max:d.max,s:d.s},1);if(d.img&&String(d.img).startsWith('data:image/'))tx({t:'img',id:t.id,data:d.img})})};
 function applySys(k){sysKey=k;document.body.classList.remove('sys-ordem','sys-universus');document.body.classList.add('sys-'+k);
   $('ttl').textContent=k==='universus'?'RPG Universus':'Mesa de RPG';$('lh1').textContent=$('ttl').textContent;document.title=k==='universus'?'RPG Universus':'Mesa de RPG – Ordem Paranormal 2';draw()}
 document.querySelectorAll('.sysc').forEach(b=>b.onclick=()=>{applySys(b.dataset.sys);$('syssel').hidden=true;$('lf').hidden=false;$('ln').focus()});
