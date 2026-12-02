@@ -73,9 +73,23 @@ function presets(){
   ab:[CORE.executor,
    {n:'Ouviu-se Falar',t:'Sendo um artista conhecido por alguns anos tocando por aí, as pessoas já conhecem um pouco seu nome. Uma vez por cena, gastando 3 PD você pode fazer uma pessoa conhecer você pelas suas músicas, fornecendo +d6 em todos os testes relacionados a essa pessoa ou com essa pessoa.'},
    {n:'Minha música, minha voz',t:'Sua música é como sua voz, ela ajuda a expressar seus sentimentos e libertar os sentimentos dos outros em meio a tanta repressão. Uma vez por dia, pode escolher uma pessoa e tocar uma música para ela, fazendo ela recuperar 2d4 PD.'}],
-  eq:[],rl:[]})}
+  eq:[{n:'Violão',k:'c',dm:'RA+1',t:'Arma corpo a corpo. Possui uma chance de 1 em 1d10 de quebrar ao ser usado como arma.'},{n:'Identidade falsa',k:'i',dm:'',t:'Pode ser usada para passar em um teste de Persuasão ou Enganação automaticamente.'}],rl:[]})},
+ {id:'t11',n:'Marlene',sub:'Matos',x:21,y:6,hp:14,max:14,c:'#d86a8f',o:'',s:P({cl:'analista',or:'Estudante de enfermagem',ag:0,at:[6,10,6],pd:[12,12],
+  ds:'Estudante de enfermagem.',
+  sk:mk([6,4,6,6,4,6,8,8,6,8,4,10,4,10,6,8,8,4,6,4],{Aptidão:'Aptidão (Cultura)'}),
+  ab:[CORE.analista,
+   {n:'Medicina Avançada',t:'Seus estudos e esforços no curso de enfermagem são recompensados com os sorrisos de seus pacientes. Enquanto estiver com uma maleta de primeiros socorros, toda vez que for fazer um teste de Medicina em um ser para tirar ele de morrendo, recupera RA+3 de vida dele.\nAlém disso, pode gastar um uso do kit para recuperar 2d6 de vida de alguém.'},
+   {n:'Análise Emudecida',t:'A sua voz nunca é normalmente ouvida, e você já se acostumou com isso, mas isso não diz que ela não pode causar efeito. Todo começo de cena, gira 1d4 e recebe metade do resultado (arredondado para cima) em marcadores de análise.'}],
+  eq:[{n:'Bisturi',k:'c',dm:'RA+0',t:'Arma corpo a corpo.'},{n:'Maleta médica',k:'i',dm:'',t:'3 usos.'},{n:'Analgésicos',k:'i',dm:'',t:'Fornece +2d4 de vida ou PDs temporários que acabam no final da cena.'}],rl:[]})},
+ {id:'t12',n:'Alan',sub:'Baker',x:21,y:8,hp:22,max:22,c:'#a3a33a',o:'',s:P({cl:'executor',or:'Lutador',ag:0,at:[10,6,6],pd:[12,12],
+  ds:'',
+  sk:mk([8,4,6,8,4,4,4,4,8,6,8,6,10,4,6,6,6,4,10,8],{Aptidão:'Aptidão (Cultura)'}),
+  ab:[CORE.executor,
+   {n:'Inquebrável',t:'Sua vida foi apanhar de todos os lados, mas isso nunca calou você. Você recebe +1d8 em testes de lesão ou trauma.'},
+   {n:'Mão Pesada',t:'Seu corpo passou por imensos desafios para chegar onde está. Quando for atacar usando os punhos, em vez de utilizar a RB, passa a utilizar a RA e recebe +1 em dano corpo a corpo.'}],
+  eq:[{n:'Punhos (desarmado)',k:'c',dm:'RA+1',t:'Ataque desarmado. Pela habilidade Mão Pesada usa a RA (em vez da RB) e +1 em dano corpo a corpo. Com o soco inglês: RA+2.'},{n:'Soco inglês',k:'i',dm:'',t:'Causa +1 em danos desarmados.'},{n:'Bandagens',k:'i',dm:'',t:'2 bandagens. Cada uma recupera 2d4 de vida de alguém.'}],rl:[]})}
  ];
- const IMG={t1:'cormac',t2:'rhiona',t3:'rowan',t4:'muirenn',t5:'cavan',t6:'malik',t7:'sira',t8:'sorcha',t9:'ravi',t10:'rafael'};
+ const IMG={t1:'cormac',t2:'rhiona',t3:'rowan',t4:'muirenn',t5:'cavan',t6:'malik',t7:'sira',t8:'sorcha',t9:'ravi',t10:'rafael',t11:'marlene',t12:'alan'};
  const BIOS=require('./bios');
  return T.map(t=>({...t,s:{...t.s,bio:BIOS[t.id]||''},img:'/img/'+IMG[t.id]+'.webp',on:false,z:1,lr:5,cb:true,pc:true,grp:(+t.id.slice(1)>=9)?'Véu de Cinzas':'Contos da Vigília'}));
 }

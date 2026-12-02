@@ -67,6 +67,8 @@ const norm = () => {
       state.tokens.forEach(t => { if (t.s && Array.isArray(t.s.sk)) t.s.sk = t.s.sk.filter(k => base(k.n) !== 'Bruxaria'); if (t.pc && t.s) t.s.lv = 1; });
       state.mig = [...(state.mig || []), 'v1'];
     }
+    const rf = state.tokens.find(t => t.id === 't10'), rfp = PR.find(p => p.id === 't10');   // Rafael: ganha os equipamentos novos (só se estiver sem nenhum)
+    if (rf && rf.s && Array.isArray(rf.s.eq) && !rf.s.eq.length && rfp) rf.s.eq = cleanS(rfp.s).eq;
     state.tokens.forEach(t => { if (t.pc && t.grp === undefined) t.grp = +t.id.slice(1) >= 9 ? 'Véu de Cinzas' : 'Contos da Vigília'; });
     const rv = state.tokens.find(t => t.id === 't9'), rp = PR.find(p => p.id === 't9');   // Ravi: atualiza a versão antiga (perícias e habilidades)
     if (rv && rv.s && rp && rv.s.ab.some(a => a.n === 'Faro de Repórter')) { const c = cleanS(rp.s); rv.s.ab = c.ab; rv.s.sk = c.sk; }
