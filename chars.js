@@ -87,9 +87,16 @@ function presets(){
   ab:[CORE.executor,
    {n:'Inquebrável',t:'Sua vida foi apanhar de todos os lados, mas isso nunca calou você. Você recebe +1d8 em testes de lesão ou trauma.'},
    {n:'Mão Pesada',t:'Seu corpo passou por imensos desafios para chegar onde está. Quando for atacar usando os punhos, em vez de utilizar a RB, passa a utilizar a RA e recebe +1 em dano corpo a corpo.'}],
-  eq:[{n:'Punhos (desarmado)',k:'c',dm:'RA+1',t:'Ataque desarmado. Pela habilidade Mão Pesada usa a RA (em vez da RB) e +1 em dano corpo a corpo. Com o soco inglês: RA+2.'},{n:'Soco inglês',k:'i',dm:'',t:'Causa +1 em danos desarmados.'},{n:'Bandagens',k:'i',dm:'',t:'2 bandagens. Cada uma recupera 2d4 de vida de alguém.'}],rl:[]})}
+  eq:[{n:'Punhos (desarmado)',k:'c',dm:'RA+1',t:'Ataque desarmado. Pela habilidade Mão Pesada usa a RA (em vez da RB) e +1 em dano corpo a corpo. Com o soco inglês: RA+2.'},{n:'Soco inglês',k:'i',dm:'',t:'Causa +1 em danos desarmados.'},{n:'Bandagens',k:'i',dm:'',t:'2 bandagens. Cada uma recupera 2d4 de vida de alguém.'}],rl:[]})},
+ {id:'t13',n:'Beatriz',sub:'"Bia" Ferrante',x:21,y:10,hp:14,max:14,c:'#e4806a',o:'',s:P({cl:'vigilante',or:'',ag:0,at:[6,6,10],pd:[20,20],
+  ds:'',
+  sk:mk([6,6,8,6,4,4,8,8,4,6,4,8,4,4,4,8,10,4,6,6],{Aptidão:'Aptidão (Cultura)'}),
+  ab:[CORE.vigilante,
+   {n:'Rostinho Lindo',t:'Aprendeu desde cedo a conversar e persuadir as pessoas com boas maneiras e uma voz delicada e educada. Gastando 3 PD pode tentar convencer uma pessoa a fazer alguma coisa para você rolando um teste de Persuasão (DT 7 para pessoas neutras em relação a você e DT 10 para pessoas hostis). Se passar, a pessoa pode realizar a ação recebendo +1d6 no teste dela, mas se mesmo assim ela se recusar a fazer, vai ter uma redução de passo em todos os testes até o próximo turno.'},
+   {n:'Campo Semântico',t:'Você cresceu vivendo entre conversas e mentiras, saber o que uma pessoa está pensando não é uma tarefa difícil para você. Gastando 3 PD pode saber quais são as intenções de uma pessoa a sua escolha e o que ela quer fazer. Em jogo, é como uma dica do mestre para você sobre como lidar com a pessoa ou saber se ela está mentindo, mas existem outros tipos de usos criativos para ela.'}],
+  eq:[{n:'Espelho de bolsa',k:'i',dm:'',t:'Uma vez por dia, pode usar para ajudar a retocar sua aparência e ganhar +1d6 em um teste de Emoção.'},{n:'Dinheiro da mesada',k:'i',dm:'',t:'Pode utilizar para comprar coisas mais caras que outros personagens não conseguem, como serviços de carro ou qualquer outra coisa.'},{n:'Diário pessoal',k:'i',dm:'',t:''}],rl:[]})}
  ];
- const IMG={t1:'cormac',t2:'rhiona',t3:'rowan',t4:'muirenn',t5:'cavan',t6:'malik',t7:'sira',t8:'sorcha',t9:'ravi',t10:'rafael',t11:'marlene',t12:'alan'};
+ const IMG={t1:'cormac',t2:'rhiona',t3:'rowan',t4:'muirenn',t5:'cavan',t6:'malik',t7:'sira',t8:'sorcha',t9:'ravi',t10:'rafael',t11:'marlene',t12:'alan',t13:'bia'};
  const BIOS=require('./bios');
  return T.map(t=>({...t,s:{...t.s,bio:BIOS[t.id]||''},img:'/img/'+IMG[t.id]+'.webp',on:false,z:1,lr:5,cb:true,pc:true,grp:(+t.id.slice(1)>=9)?'Véu de Cinzas':'Contos da Vigília'}));
 }
