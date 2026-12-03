@@ -230,6 +230,10 @@ body.sys-universus #zm button{background:rgba(8,16,100,.88);box-shadow:0 3px 0 #
 body.sys-universus #mini button.g{border-color:#4f7bff}
 .fld{min-width:0}.fld input,.fld select{width:100%;min-width:0}.ugrid{min-width:0}.usk input{min-width:0;width:100%}.shbody{overflow-x:hidden}
 .fold{margin:6px 0;border:1px solid var(--line);border-radius:8px;padding:2px 8px;background:rgba(255,255,255,.03)}.fold summary{cursor:pointer;font:800 13px Cinzel,Georgia,serif;letter-spacing:.05em;padding:4px 0}
+.rl.gm{grid-template-columns:130px auto 130px 1fr 30px;grid-template-areas:"n p l t d"}
+.rl.gm .rnm{grid-area:n;font:800 13px Cinzel,serif;letter-spacing:.06em;text-transform:uppercase}.rl.gm .rp{grid-area:p}.rl.gm .rdel{grid-area:d}.rl.gm input.rlb{grid-area:l}.rl.gm input.rtx{grid-area:t}
+@media (max-width:820px){.rl.gm{grid-template-columns:1fr auto 34px;grid-template-areas:"n p d" "l l l" "t t t"}}
+.mob .rl.gm input.rlb{grid-area:l}.mob .rl.gm input.rtx{grid-area:t}
 </style>
 </head>
 <body>
@@ -511,6 +515,11 @@ function sheetU(t){
    <div class="ucols"><div><div class="bn">Informações pessoais</div>${pers}<div class="bn">Informações base</div>${base}<div class="bn">Atributos</div>${attrs}<div class="bn">Perícias</div>${skl}</div>
    <div><div class="bn">Habilidades</div>${habs}<div class="bn">Inventário</div>${inv}<div class="bn">Mods.</div>${mods}<div class="bn">Magias</div>${mags}<div class="bn">História</div>${hist}</div></div>`+rollbarU();
 }
+function relRow(r,i,ed,dis){
+  const pips=`<span class="rp">${[0,1,2].map(j=>`<i class="${j<r.p?'on':''}"${ed?` data-rp="${i}:${j}"`:''}></i>`).join('')}</span>`;
+  const lb=`<input class="rlb" data-p="rl.${i}.l" value="${esc(r.l)}" placeholder="Tipo"${dis}>`,tx=`<input class="rtx" data-p="rl.${i}.t" value="${esc(r.t)}" placeholder="Descrição"${dis}>`;
+  if(me&&me.gm)return `<div class="rl gm"><input class="rnm" data-p="rl.${i}.n" value="${esc(r.n)}" maxlength="20" placeholder="NOME">${pips}<button class="x rdel" data-del="rl.${i}" title="Remover relação">✕</button>${lb}${tx}</div>`;
+  return `<div class="rl"><b>${esc(r.n)}</b>${pips}${lb}${tx}</div>`}
 function sheetHTML(t){
   if(sysKey==='universus')return sheetU(t);
   const s=t.s,E=esc,ed=can(t),dis=ed?'':' disabled';
@@ -524,11 +533,10 @@ function sheetHTML(t){
    <span class="lvb"><input data-p="lv" data-num="1" type="number" min="1" max="20" value="${s.lv}"${dis}></span></div>
    <div class="tabs"><button data-tab="0" class="${tab===0?'on':''}">Ficha</button><button data-tab="1" class="${tab===1?'on':''}">História e Relações</button></div>`;
   if(tab===1&&!mob){
-    const rl=s.rl.map((r,i)=>`<div class="rl"><b>${E(r.n)}</b><span class="rp">${[0,1,2].map(j=>`<i class="${j<r.p?'on':''}"${ed?` data-rp="${i}:${j}"`:''}></i>`).join('')}</span>
-      <input data-p="rl.${i}.l" value="${E(r.l)}" placeholder="Tipo"${dis}><input data-p="rl.${i}.t" value="${E(r.t)}" placeholder="Descrição"${dis}></div>`).join('');
+    const rl=s.rl.map((r,i)=>relRow(r,i,ed,dis)).join('');
     return head+`<div class="bn">Resumo</div><div class="row"><input data-p="ds" value="${E(s.ds)}" style="flex:1;min-width:240px" placeholder="Descrição curta"${dis}><span>Idade</span><input data-p="ag" data-num="1" type="number" min="0" style="width:70px" value="${s.ag||''}"${dis}></div>
     <div class="bn">História</div><textarea data-p="bio" style="width:100%;min-height:200px" maxlength="3000"${dis}>${E(s.bio)}</textarea>
-    <div class="bn">Relações</div>${rl||'<p class="mut">Sem relações.</p>'}${ed?'<div class="row"><button class="g" data-add="rl">+ Relação</button></div>':''}`+rollbar();
+    <div class="bn">Relações</div>${rl||'<p class="mut">Sem relações.</p>'}${me.gm?'<div class="row"><button class="g" data-add="rl">+ Relação</button></div>':''}`+rollbar();
   }
   const attrs=ATN.map((a,i)=>`<div class="ar"><span style="min-width:120px">${a}</span>${cyc('at.'+i,s.at[i])}${s.up[i]?`<span class="up">+${s.up[i]} passo (cena)</span>`:''}</div>`).join('');
   const sk=s.sk.map((k,i)=>{const ai=attrOf(k.n);return `<div class="sk"><span class="skn">${E(k.n)}</span>${cyc('sk.'+i+'.d',k.d)}<b>+</b>${die(s.at[ai])}<small>${ATN[ai]}</small><button data-roll="${i}"${dis}>Rolar</button></div>`}).join('');
@@ -563,7 +571,7 @@ function sheetHTML(t){
     else if(mtab==='eq')body=`<div class="bn">Equipamento</div>${eq}${ed?'<div class="row"><button class="g" data-add="eq">+ Item / arma</button></div>':''}`;
     else body=`<div class="bn">Resumo</div><div class="row"><input data-p="ds" value="${E(s.ds)}" style="flex:1" placeholder="Descrição curta"${dis}><span>Idade</span><input data-p="ag" data-num="1" type="number" min="0" style="width:64px" value="${s.ag||''}"${dis}></div>
       <div class="bn">História</div><textarea data-p="bio" style="width:100%;min-height:160px" maxlength="3000"${dis}>${E(s.bio)}</textarea>
-      <div class="bn">Relações</div>${s.rl.map((r,i)=>`<div class="rl"><b>${E(r.n)}</b><span class="rp">${[0,1,2].map(j=>`<i class="${j<r.p?'on':''}"${ed?` data-rp="${i}:${j}"`:''}></i>`).join('')}</span><input data-p="rl.${i}.l" value="${E(r.l)}" placeholder="Tipo"${dis}><input data-p="rl.${i}.t" value="${E(r.t)}" placeholder="Descrição"${dis}></div>`).join('')||'<p class="mut">Sem relações.</p>'}${ed?'<div class="row"><button class="g" data-add="rl">+ Relação</button></div>':''}`;
+      <div class="bn">Relações</div>${s.rl.map((r,i)=>relRow(r,i,ed,dis)).join('')||'<p class="mut">Sem relações.</p>'}${me.gm?'<div class="row"><button class="g" data-add="rl">+ Relação</button></div>':''}`;
     return top+`<div class="shbody">${body}</div>`+rollbar();
   }
   return head+`<div class="cols"><div>
@@ -613,8 +621,8 @@ $('ov').addEventListener('click',e=>{
   else if(d.arm){s.ar=clamp(s.ar+ +d.arm,0,9)}
   else if(d.spend){if(s.im<3)return;const[k,i]=d.spend.split(':');s.im-=3;if(k==='up')s.up[+i]=Math.min(2,s.up[+i]+1)}
   else if(d.rp){const[i,j]=d.rp.split(':').map(Number),r=s.rl[i];r.p=r.p===j+1?j:j+1}
-  else if(d.add){s[d.add].push(d.add==='ab'?{n:'Nova habilidade',t:''}:d.add==='eq'?{n:'Novo item',k:'i',dm:'',t:''}:{n:'NOME',p:0,l:'NEUTRO',t:''})}
-  else if(d.del){const[k,i]=d.del.split('.');if(k==='ab'&&sysKey==='ordem'&&!me.gm)return;s[k].splice(+i,1)}
+  else if(d.add){if(d.add==='rl'&&!me.gm)return;s[d.add].push(d.add==='ab'?{n:'Nova habilidade',t:''}:d.add==='eq'?{n:'Novo item',k:'i',dm:'',t:''}:{n:'NOME',p:0,l:'NEUTRO',t:''})}
+  else if(d.del){const[k,i]=d.del.split('.');if((k==='ab'||k==='rl')&&sysKey==='ordem'&&!me.gm)return;s[k].splice(+i,1)}
   else if(d.end){s.im=0;s.an=0;s.up=[0,0,0]}
   else return;
   patch(t,{s},1);rerender();quick()});

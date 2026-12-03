@@ -49,6 +49,10 @@ persistente e defina `DATA_DIR` para a pasta do disco.
 - Os 13 personagens prontos já vêm carregados (Cormac, Rhiona, Rowan, Muirenn, Cavan, Malik, Sira, Sorcha em Contos da Vigília; Ravi, Rafael, Marlene, Alan e Beatriz em Véu de Cinzas).
   "Restaurar personagens" (mestre) volta tudo ao original.
 
+## Relações (Ordem 2)
+Na ficha → aba "História e Relações": o **mestre** pode adicionar ("+ Relação"), trocar o nome de qualquer relação e remover (✕).
+Jogadores continuam podendo mexer nas bolinhas, no tipo e na descrição, mas não criam, renomeiam nem removem relações (o servidor também bloqueia).
+
 ## Pastas de personagens (Ordem 2)
 Na biblioteca do mestre os personagens ficam em pastas: **Contos da Vigília** (as fichas antigas) e **Véu de Cinzas** (as novas, começando pelo Ravi).
 Clique no nome da pasta para recolher/abrir. Para mover um personagem: selecione o token → campo "Pasta" → escolha outra ou "+ Nova pasta…".

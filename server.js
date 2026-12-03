@@ -197,6 +197,7 @@ wss.on('connection', ws => {
         t.hp = Math.min(t.hp, t.max); statB();
         if ('s' in f) { const ns = cleanAny(f.s);
           if (SYS === 'ordem' && !gm && ns.ab.length < t.s.ab.length) ns.ab = t.s.ab;   // jogadores não removem habilidades da ficha
+          if (SYS === 'ordem' && !gm) { if (ns.rl.length !== t.s.rl.length) ns.rl = t.s.rl; else ns.rl.forEach((r, i) => { r.n = t.s.rl[i].n; }); }   // só o mestre cria, renomeia e remove relações
           t.s = ns; sheetB(t); } save(); break; }
       case 'add': if (!gm) return;
         state.tokens.push({ id: 't' + Date.now().toString(36) + rd(99), n: 'Novo', sub: '', x: 1, y: 1, hp: 10, max: 10, c: '#c79a2b', o: '', cb: true, pc: false, on: true, z: 1, lr: 0, s: blankAny() });
