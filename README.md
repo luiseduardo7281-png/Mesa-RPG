@@ -49,6 +49,10 @@ persistente e defina `DATA_DIR` para a pasta do disco.
 - Os 13 personagens prontos já vêm carregados (Cormac, Rhiona, Rowan, Muirenn, Cavan, Malik, Sira, Sorcha em Contos da Vigília; Ravi, Rafael, Marlene, Alan e Beatriz em Véu de Cinzas).
   "Restaurar personagens" (mestre) volta tudo ao original.
 
+## Como saber se está na versão nova
+No topo do site aparece "Conectado como MESTRE · versão AAAA-MM-DD.N" (ou "jogador"). Se não aparecer, o servidor ainda está rodando arquivos antigos: envie TODOS os arquivos deste zip para o repositório e faça um novo deploy.
+As opções de mestre (relações, pastas, backup, mapa...) só aparecem para quem entra com a senha de mestre (GM_PASSWORD).
+
 ## Relações (Ordem 2)
 Na ficha → aba "História e Relações": o **mestre** pode adicionar ("+ Relação"), trocar o nome de qualquer relação e remover (✕).
 Jogadores continuam podendo mexer nas bolinhas, no tipo e na descrição, mas não criam, renomeiam nem removem relações (o servidor também bloqueia).

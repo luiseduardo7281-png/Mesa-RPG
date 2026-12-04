@@ -310,7 +310,7 @@ function connect(){
   ws.onclose=()=>{$('st').textContent='Desconectado – reconectando…';setTimeout(connect,2000)};
   ws.onmessage=e=>{const m=JSON.parse(e.data);
     if(m.t==='error'){joined=null;me=null;$('login').hidden=false;$('err').textContent=m.msg}
-    else if(m.t==='init'){me=m.me;if(m.sys)applySys(m.sys);$('swsys').hidden=false;$('login').hidden=true;$('gmbar').hidden=!me.gm;tokens=m.tokens.map(fix);tokens.forEach(setImg);combat=m.combat||combat;docs=m.docs||[];if(!view.user)setTimeout(()=>{fitView(false);clampView();draw()},0);$('tabgm').hidden=!me.gm;renderDocs();fog=m.fog||fog;cfg.open=m.open!==false;lib=m.lib||[];setMap(m.map);logs=m.log;
+    else if(m.t==='init'){me=m.me;if(m.sys)applySys(m.sys);$('swsys').hidden=false;$('st').textContent='Conectado como '+(me.gm?'MESTRE':'jogador')+(m.build?' · versão '+m.build:'');$('login').hidden=true;$('gmbar').hidden=!me.gm;tokens=m.tokens.map(fix);tokens.forEach(setImg);combat=m.combat||combat;docs=m.docs||[];if(!view.user)setTimeout(()=>{fitView(false);clampView();draw()},0);$('tabgm').hidden=!me.gm;renderDocs();fog=m.fog||fog;cfg.open=m.open!==false;lib=m.lib||[];setMap(m.map);logs=m.log;
       if(!sel&&tokens.length)sel=(tokens.find(t=>t.o===me.name)||tokens[0]).id;quick();renderLog();draw()}
     else if(m.t==='full'){tokens=m.tokens.map(fix);tokens.forEach(setImg);if(!tokens.some(t=>t.id===sel))sel=null;quick();rerender();draw()}
     else if(m.t==='state'){const dl=drag&&tokens.find(k=>k.id===drag),keep=dl&&{x:dl.x,y:dl.y},old=Object.fromEntries(tokens.map(t=>[t.id,t.s]));
@@ -536,7 +536,7 @@ function sheetHTML(t){
     const rl=s.rl.map((r,i)=>relRow(r,i,ed,dis)).join('');
     return head+`<div class="bn">Resumo</div><div class="row"><input data-p="ds" value="${E(s.ds)}" style="flex:1;min-width:240px" placeholder="Descrição curta"${dis}><span>Idade</span><input data-p="ag" data-num="1" type="number" min="0" style="width:70px" value="${s.ag||''}"${dis}></div>
     <div class="bn">História</div><textarea data-p="bio" style="width:100%;min-height:200px" maxlength="3000"${dis}>${E(s.bio)}</textarea>
-    <div class="bn">Relações</div>${rl||'<p class="mut">Sem relações.</p>'}${me.gm?'<div class="row"><button class="g" data-add="rl">+ Relação</button></div>':''}`+rollbar();
+    <div class="bn">Relações</div>${rl||'<p class="mut">Sem relações.</p>'}${me.gm?'<div class="row"><button class="g" data-add="rl">+ Relação</button></div>':'<p class="mut">Só o mestre cria, renomeia e remove relações. Para isso, entre com a senha de mestre.</p>'}`+rollbar();
   }
   const attrs=ATN.map((a,i)=>`<div class="ar"><span style="min-width:120px">${a}</span>${cyc('at.'+i,s.at[i])}${s.up[i]?`<span class="up">+${s.up[i]} passo (cena)</span>`:''}</div>`).join('');
   const sk=s.sk.map((k,i)=>{const ai=attrOf(k.n);return `<div class="sk"><span class="skn">${E(k.n)}</span>${cyc('sk.'+i+'.d',k.d)}<b>+</b>${die(s.at[ai])}<small>${ATN[ai]}</small><button data-roll="${i}"${dis}>Rolar</button></div>`}).join('');
@@ -571,7 +571,7 @@ function sheetHTML(t){
     else if(mtab==='eq')body=`<div class="bn">Equipamento</div>${eq}${ed?'<div class="row"><button class="g" data-add="eq">+ Item / arma</button></div>':''}`;
     else body=`<div class="bn">Resumo</div><div class="row"><input data-p="ds" value="${E(s.ds)}" style="flex:1" placeholder="Descrição curta"${dis}><span>Idade</span><input data-p="ag" data-num="1" type="number" min="0" style="width:64px" value="${s.ag||''}"${dis}></div>
       <div class="bn">História</div><textarea data-p="bio" style="width:100%;min-height:160px" maxlength="3000"${dis}>${E(s.bio)}</textarea>
-      <div class="bn">Relações</div>${s.rl.map((r,i)=>relRow(r,i,ed,dis)).join('')||'<p class="mut">Sem relações.</p>'}${me.gm?'<div class="row"><button class="g" data-add="rl">+ Relação</button></div>':''}`;
+      <div class="bn">Relações</div>${s.rl.map((r,i)=>relRow(r,i,ed,dis)).join('')||'<p class="mut">Sem relações.</p>'}${me.gm?'<div class="row"><button class="g" data-add="rl">+ Relação</button></div>':'<p class="mut">Só o mestre cria, renomeia e remove relações. Para isso, entre com a senha de mestre.</p>'}`;
     return top+`<div class="shbody">${body}</div>`+rollbar();
   }
   return head+`<div class="cols"><div>
