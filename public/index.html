@@ -535,7 +535,7 @@ function sheetHTML(t){
   if(tab===1&&!mob){
     const rl=s.rl.map((r,i)=>relRow(r,i,ed,dis)).join('');
     return head+`<div class="bn">Resumo</div><div class="row"><input data-p="ds" value="${E(s.ds)}" style="flex:1;min-width:240px" placeholder="Descrição curta"${dis}><span>Idade</span><input data-p="ag" data-num="1" type="number" min="0" style="width:70px" value="${s.ag||''}"${dis}></div>
-    <div class="bn">História</div><textarea data-p="bio" style="width:100%;min-height:200px" maxlength="3000"${dis}>${E(s.bio)}</textarea>
+    <div class="bn">História</div><textarea data-p="bio" style="width:100%;min-height:200px" maxlength="12000"${dis}>${E(s.bio)}</textarea>
     <div class="bn">Relações</div>${rl||'<p class="mut">Sem relações.</p>'}${me.gm?'<div class="row"><button class="g" data-add="rl">+ Relação</button></div>':'<p class="mut">Só o mestre cria, renomeia e remove relações. Para isso, entre com a senha de mestre.</p>'}`+rollbar();
   }
   const attrs=ATN.map((a,i)=>`<div class="ar"><span style="min-width:120px">${a}</span>${cyc('at.'+i,s.at[i])}${s.up[i]?`<span class="up">+${s.up[i]} passo (cena)</span>`:''}</div>`).join('');
@@ -570,7 +570,7 @@ function sheetHTML(t){
     else if(mtab==='hab')body=`<div class="bn">Habilidades</div>${ab}${ed?'<div class="row"><button class="g" data-add="ab">+ Habilidade</button></div>':''}`;
     else if(mtab==='eq')body=`<div class="bn">Equipamento</div>${eq}${ed?'<div class="row"><button class="g" data-add="eq">+ Item / arma</button></div>':''}`;
     else body=`<div class="bn">Resumo</div><div class="row"><input data-p="ds" value="${E(s.ds)}" style="flex:1" placeholder="Descrição curta"${dis}><span>Idade</span><input data-p="ag" data-num="1" type="number" min="0" style="width:64px" value="${s.ag||''}"${dis}></div>
-      <div class="bn">História</div><textarea data-p="bio" style="width:100%;min-height:160px" maxlength="3000"${dis}>${E(s.bio)}</textarea>
+      <div class="bn">História</div><textarea data-p="bio" style="width:100%;min-height:160px" maxlength="12000"${dis}>${E(s.bio)}</textarea>
       <div class="bn">Relações</div>${s.rl.map((r,i)=>relRow(r,i,ed,dis)).join('')||'<p class="mut">Sem relações.</p>'}${me.gm?'<div class="row"><button class="g" data-add="rl">+ Relação</button></div>':'<p class="mut">Só o mestre cria, renomeia e remove relações. Para isso, entre com a senha de mestre.</p>'}`;
     return top+`<div class="shbody">${body}</div>`+rollbar();
   }

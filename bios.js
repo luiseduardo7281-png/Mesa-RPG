@@ -64,5 +64,27 @@ t10:`Rafael, de 22 anos, nasceu em uma família conservadora de Porto Alegre. De
 
 Em meio à ditadura militar, Rafael encontrou na música uma forma de expressar sua indignação contra o regime. Aproximou-se de pessoas contrárias ao governo e passou a participar discretamente de movimentos de resistência. Por conta dessas ligações, acabou entrando na mira das autoridades e agora vive fugindo da perseguição militar.
 
-Enquanto tenta sobreviver e continuar sua carreira artística, Rafael precisa lidar com um país marcado pela censura, pelo medo e pela repressão. Porém, em uma época onde tantos horrores parecem acontecer por trás das aparências, talvez a ditadura não seja a única ameaça à sua vida.`
+Enquanto tenta sobreviver e continuar sua carreira artística, Rafael precisa lidar com um país marcado pela censura, pelo medo e pela repressão. Porém, em uma época onde tantos horrores parecem acontecer por trás das aparências, talvez a ditadura não seja a única ameaça à sua vida.`,
+t14:`Afiliações/Família: viúvo de Helena, que faleceu há cerca de cinco anos. Vive sozinho e não possui muitos vínculos familiares próximos.
+Pontos fortes: leitura de ambiente, observação, experiência, conhecimento da cidade (conhece as ruas, os bairros e os caminhos de Porto Alegre) e paciência.
+Pontos fracos: desconfiança (principalmente de autoridades e pessoas em posições de poder), dificuldade em expressar sentimentos, isolamento e cansaço físico e emocional.
+Ocupação: taxista em Porto Alegre. Homem simples e trabalhador, que procura manter sua estabilidade e deseja apenas tranquilidade e condições dignas para viver.
+
+Moacir sempre foi um homem reservado, tranquilo e observador. De origem humilde, passou boa parte da vida trabalhando para conquistar uma condição financeira estável. Antes de se tornar taxista, trabalhou durante muitos anos em uma fábrica, onde teve contato com outros trabalhadores e com as dificuldades enfrentadas pela classe trabalhadora.
+
+Foi nesse período que conheceu Helena, sua esposa.
+
+Helena era bastante diferente de Moacir. Comunicativa, espontânea e alegre, tinha facilidade para conversar com as pessoas e era muito querida por aqueles que a conheciam. Enquanto Moacir era mais quieto e introspectivo, ela trazia leveza e entusiasmo para a vida dos dois. Apesar das dificuldades financeiras e dos obstáculos que enfrentaram, construíram juntos uma vida simples, mas feliz.
+
+Helena também mantinha contato com pessoas ligadas a movimentos de trabalhadores e ajudava pessoas próximas quando necessário. Durante a ditadura militar, essas relações acabaram colocando-a em uma situação de vulnerabilidade diante da repressão.
+
+Há aproximadamente cinco anos, Helena foi vítima de uma violência brutal praticada por agentes ligados ao regime militar. Ela foi violentada e assassinada. Moacir recebeu a notícia de sua morte e, posteriormente, foi ao velório, onde teve contato com o corpo da esposa. A brutalidade do que havia acontecido era evidente, deixando nele uma lembrança extremamente dolorosa.
+
+Sem recursos, influência ou qualquer possibilidade real de responsabilizar os envolvidos, Moacir precisou continuar sua vida. Não conseguiu justiça pela morte da esposa e tampouco recebeu explicações satisfatórias sobre o que realmente havia acontecido.
+
+A perda de Helena mudou sua maneira de enxergar o mundo. Moacir já era reservado por natureza, mas tornou-se ainda mais fechado, desconfiado e um pouco mais amargurado. Ainda é educado, paciente e respeitoso, porém perdeu parte da espontaneidade que possuía antes.
+
+Atualmente, dedica-se ao trabalho como taxista. Passa boa parte dos dias dirigindo pelas ruas de Porto Alegre, conversando ocasionalmente com passageiros e observando a cidade. O contato constante com desconhecidos aprimorou sua capacidade de interpretar comportamentos e perceber situações incomuns. Carrega consigo as lembranças de Helena, embora raramente fale sobre ela.
+
+Apesar de tudo, conserva um forte senso de justiça e não consegue ignorar facilmente situações em que outras pessoas são tratadas de maneira injusta.`
 };

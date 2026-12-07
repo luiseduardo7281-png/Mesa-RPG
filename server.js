@@ -28,7 +28,7 @@ function cleanS(s) {
     ab: lst(s.ab, 14, x => ({ n: str(x.n, 40), t: str(x.t, 1200) })),
     eq: lst(s.eq, 14, x => ({ n: str(x.n, 50), k: ['c','d','i'].includes(x.k) ? x.k : 'i', dm: str(x.dm, 16), t: str(x.t, 400) })),
     rl: lst(s.rl, 14, x => ({ n: str(x.n, 20), p: clamp(x.p, 0, 3), l: str(x.l, 24), t: str(x.t, 200) })),
-    bio: str(s.bio, 3000) };
+    bio: str(s.bio, 12000) };
   o.pd[0] = Math.min(o.pd[0], o.pd[1]); return o;
 }
 // ---- RPG Universus: ficha-modelo ----

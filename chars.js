@@ -94,9 +94,17 @@ function presets(){
   ab:[CORE.vigilante,
    {n:'Rostinho Lindo',t:'Aprendeu desde cedo a conversar e persuadir as pessoas com boas maneiras e uma voz delicada e educada. Gastando 3 PD pode tentar convencer uma pessoa a fazer alguma coisa para você rolando um teste de Persuasão (DT 7 para pessoas neutras em relação a você e DT 10 para pessoas hostis). Se passar, a pessoa pode realizar a ação recebendo +1d6 no teste dela, mas se mesmo assim ela se recusar a fazer, vai ter uma redução de passo em todos os testes até o próximo turno.'},
    {n:'Campo Semântico',t:'Você cresceu vivendo entre conversas e mentiras, saber o que uma pessoa está pensando não é uma tarefa difícil para você. Gastando 3 PD pode saber quais são as intenções de uma pessoa a sua escolha e o que ela quer fazer. Em jogo, é como uma dica do mestre para você sobre como lidar com a pessoa ou saber se ela está mentindo, mas existem outros tipos de usos criativos para ela.'}],
-  eq:[{n:'Espelho de bolsa',k:'i',dm:'',t:'Uma vez por dia, pode usar para ajudar a retocar sua aparência e ganhar +1d6 em um teste de Emoção.'},{n:'Dinheiro da mesada',k:'i',dm:'',t:'Pode utilizar para comprar coisas mais caras que outros personagens não conseguem, como serviços de carro ou qualquer outra coisa.'},{n:'Diário pessoal',k:'i',dm:'',t:''}],rl:[]})}
+  eq:[{n:'Espelho de bolsa',k:'i',dm:'',t:'Uma vez por dia, pode usar para ajudar a retocar sua aparência e ganhar +1d6 em um teste de Emoção.'},{n:'Dinheiro da mesada',k:'i',dm:'',t:'Pode utilizar para comprar coisas mais caras que outros personagens não conseguem, como serviços de carro ou qualquer outra coisa.'},{n:'Diário pessoal',k:'i',dm:'',t:''}],rl:[]})},
+ {id:'t14',n:'Moacir',sub:'dos Santos',x:21,y:12,hp:10,max:10,c:'#6f9bd1',o:'',s:P({cl:'vigilante',or:'Taxista',ag:45,at:[6,10,6],pd:[14,14],
+  ds:'Taxista em Porto Alegre, viúvo. Escuta mais do que fala e raramente deixa algo passar despercebido.',
+  sk:mk([4,4,6,6,4,4,6,4,4,6,4,6,4,4,6,8,6,4,6,6],{Aptidão:'Aptidão (Cultura)'}),
+  ab:[CORE.vigilante,
+   {n:'Histórias Passageiras',t:'Você já levou muitas pessoas no seu carro e algumas delas lhe contaram coisas bem interessantes. Gastando 3 PD, uma vez por cena, pode aumentar um passo de uma perícia a sua escolha ou trocar a sua perícia de Aptidão por outra até o fim da cena.'},
+   {n:'Melhor Amigo',t:'Graças ao seu trabalho, você sabe que precisa cuidar do seu carro e tratar ele com o máximo cuidado. Você inicia o RPG com um carro, podendo reduzir o tempo de locomoção entre lugares.'}],
+  eq:[{n:'Chave do carro',k:'i',dm:'',t:'Permite utilizar seu carro.'},{n:'Chave inglesa',k:'c',dm:'RA+1',t:'Arma corpo a corpo.'}],
+  rl:[rel('HELENA',3,'SAUDADE','Esposa, falecida há cerca de cinco anos, vítima da violência da repressão. Moacir raramente fala sobre ela.')]})}
  ];
- const IMG={t1:'cormac',t2:'rhiona',t3:'rowan',t4:'muirenn',t5:'cavan',t6:'malik',t7:'sira',t8:'sorcha',t9:'ravi',t10:'rafael',t11:'marlene',t12:'alan',t13:'bia'};
+ const IMG={t1:'cormac',t2:'rhiona',t3:'rowan',t4:'muirenn',t5:'cavan',t6:'malik',t7:'sira',t8:'sorcha',t9:'ravi',t10:'rafael',t11:'marlene',t12:'alan',t13:'bia',t14:'moacir'};
  const BIOS=require('./bios');
  return T.map(t=>({...t,s:{...t.s,bio:BIOS[t.id]||''},img:'/img/'+IMG[t.id]+'.webp',on:false,z:1,lr:5,cb:true,pc:true,grp:(+t.id.slice(1)>=9)?'Véu de Cinzas':'Contos da Vigília'}));
 }
