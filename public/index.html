@@ -286,7 +286,7 @@ const blankO=()=>({cl:'executor',or:'',lv:1,ag:0,ds:'',at:[6,6,6],up:[0,0,0],sk:
 const blankS=()=>sysKey==='universus'?{cl:'',esp:'',lv:1,cred:0,pa:0,san:[0,0],pe:[0,0],pm:[0,0],at:[0,0,0,0,0,0],sk:[],eq:[],ab:[],mods:[],mg:[],bio:'',frag:'',idade:'',altura:'',gen:'',tal:'',deu:'',amb:'',link:'',def:'',esq:'',rd:'',mov:'',cap:'',modcap:'',mgdt:'',mgnote:''}:blankO();
 const sec=s=>sysKey==='universus'?`SAN ${s.san[0]}/${s.san[1]}`:`PD ${s.pd[0]}/${s.pd[1]}`;
 const N=COLS*ROWS;
-let fog={on:false,seen:'0'.repeat(N),walls:'0'.repeat(N)},cfg={open:true},lib=[],placing=null,tool='move',paint=null,doff={x:0,y:0};
+let fog={on:false,mist:false,seen:'0'.repeat(N),walls:'0'.repeat(N)},cfg={open:true},lib=[],placing=null,tool='move',paint=null,doff={x:0,y:0};
 let sysKey='ordem';
 let docs=[],pendingDoc=null,view={s:1,x:0,y:0,user:false},cw=W,ch=H,dpr=1,ptrs=new Map(),pinch=null,pan=null,mob=false;
 let combat={on:false,round:1,phase:0,mode:'perfil',pick:{},done:{}},imgTarget=null,IM={};
@@ -305,13 +305,37 @@ const BADGE={executor:['E','#b5483a'],analista:['A','#3f7cac'],vigilante:['V','#
 const av=(t,z=26)=>`<span class="av" style="--z:${z}px;background:${t.c}">${t.img?`<img src="${t.img}">`:esc((t.n[0]||'?').toUpperCase())}</span>`;
 function setImg(t){delete IM[t.id];if(t.img){const im=new Image();im.onload=()=>{IM[t.id]=im;draw()};im.src=t.img}}
 
+/* ---------- textura procedural para neblina atmosférica animada ---------- */
+const mistTex=(()=>{
+  const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
+  let seed=1337;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
+  for(let i=0;i<90;i++){
+    const cx=rnd()*512,cy=rnd()*512,r=55+rnd()*110,a=.03+rnd()*.045;
+    for(const dx of[-512,0,512])for(const dy of[-512,0,512]){
+      const g=x.createRadialGradient(cx+dx,cy+dy,r*.1,cx+dx,cy+dy,r);
+      g.addColorStop(0,`rgba(215,230,226,${a})`);
+      g.addColorStop(.55,`rgba(180,200,196,${a*.45})`);
+      g.addColorStop(1,'rgba(180,200,196,0)');
+      x.fillStyle=g;x.beginPath();x.arc(cx+dx,cy+dy,r,0,7);x.fill();
+    }
+  }
+  return c;
+})();
+let mistRaf=null;
+function syncMistAnim(){
+  if(fog.mist&&!mistRaf){
+    const loop=()=>{if(!fog.mist){mistRaf=null;draw();return}draw();mistRaf=requestAnimationFrame(loop)};
+    mistRaf=requestAnimationFrame(loop);
+  }
+}
+
 function connect(){
   ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
   ws.onopen=()=>{$('st').textContent='Conectado';if(joined)tx({t:'join',...joined})};
   ws.onclose=()=>{$('st').textContent='Desconectado – reconectando…';setTimeout(connect,2000)};
   ws.onmessage=e=>{const m=JSON.parse(e.data);
     if(m.t==='error'){joined=null;me=null;$('login').hidden=false;$('err').textContent=m.msg}
-    else if(m.t==='init'){me=m.me;if(m.sys)applySys(m.sys);$('swsys').hidden=false;$('st').textContent='Conectado como '+(me.gm?'MESTRE':'jogador')+(m.build?' · versão '+m.build:'');$('login').hidden=true;$('gmbar').hidden=!me.gm;tokens=m.tokens.map(fix);tokens.forEach(setImg);combat=m.combat||combat;docs=m.docs||[];if(!view.user)setTimeout(()=>{fitView(false);clampView();draw()},0);$('tabgm').hidden=!me.gm;renderDocs();fog=m.fog||fog;cfg.open=m.open!==false;lib=m.lib||[];setMap(m.map);logs=m.log;
+    else if(m.t==='init'){me=m.me;if(m.sys)applySys(m.sys);$('swsys').hidden=false;$('st').textContent='Conectado como '+(me.gm?'MESTRE':'jogador')+(m.build?' · versão '+m.build:'');$('login').hidden=true;$('gmbar').hidden=!me.gm;tokens=m.tokens.map(fix);tokens.forEach(setImg);combat=m.combat||combat;docs=m.docs||[];if(!view.user)setTimeout(()=>{fitView(false);clampView();draw()},0);$('tabgm').hidden=!me.gm;renderDocs();fog=m.fog||fog;syncMistAnim();cfg.open=m.open!==false;lib=m.lib||[];setMap(m.map);logs=m.log;
       if(!sel&&tokens.length)sel=(tokens.find(t=>t.o===me.name)||tokens[0]).id;quick();renderLog();draw()}
     else if(m.t==='full'){tokens=m.tokens.map(fix);tokens.forEach(setImg);if(!tokens.some(t=>t.id===sel))sel=null;quick();rerender();draw()}
     else if(m.t==='state'){const dl=drag&&tokens.find(k=>k.id===drag),keep=dl&&{x:dl.x,y:dl.y},old=Object.fromEntries(tokens.map(t=>[t.id,t.s]));
@@ -320,7 +344,7 @@ function connect(){
     else if(m.t==='sheet'){const t=tokens.find(k=>k.id===m.id);if(t){t.s=m.s;quick();if(!busy())rerender();renderLog()}}
     else if(m.t==='img'){const t=tokens.find(k=>k.id===m.id);if(t){t.img=m.data||'/img/silhueta.png';setImg(t);quick();if(!busy())rerender();draw()}}
     else if(m.t==='combat'){combat=m.c;renderCombat()}
-    else if(m.t==='fog'){fog=m.f;draw();renderLib()}
+    else if(m.t==='fog'){fog=m.f;syncMistAnim();draw();renderLib()}
     else if(m.t==='cfg'){cfg.open=m.open;quick();rerender()}
     else if(m.t==='exported'){dl('mesa-'+sysKey+'-'+new Date().toISOString().slice(0,10)+'.json',m.data)}
     else if(m.t==='docs'){docs=m.list;renderDocs()}
@@ -362,6 +386,25 @@ function drawToken(t){
   const bw=S-8,p=Math.max(0,t.hp/t.max);
   ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x+4,y+S-8,bw,5);ctx.fillStyle=p>.5?'#4caf50':p>.25?'#e0a800':'#d33';ctx.fillRect(x+4,y+S-8,bw*p,5);
   ctx.font='bold 10px Barlow,Georgia';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.8)';ctx.strokeText(t.n,x+S/2,y+S-15);ctx.fillStyle='#fff';ctx.fillText(t.n,x+S/2,y+S-15)}
+function drawMist(){
+  const t=performance.now()*.001;
+  ctx.save();
+  ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
+  // Camada 1: neblina lenta deslizando para a direita e levemente para baixo
+  const ox1=((t*14)%512+512)%512,oy1=((t*5+Math.sin(t*.3)*18)%512+512)%512;
+  ctx.globalAlpha=.72;
+  for(let x=ox1-512;x<W;x+=512)for(let y=oy1-512;y<H;y+=512)ctx.drawImage(mistTex,x,y);
+  // Camada 2: neblina em sentido oposto e escala maior para dar profundidade
+  const ox2=((-t*9)%768+768)%768,oy2=((t*7+Math.cos(t*.25)*22)%768+768)%768;
+  ctx.globalAlpha=.55;
+  for(let x=ox2-768;x<W;x+=768)for(let y=oy2-768;y<H;y+=768)ctx.drawImage(mistTex,x,y,768,768);
+  // Vinheta sombria nas bordas do mapa para acentuar o clima de terror
+  const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.28,W/2,H/2,Math.max(W,H)*.72);
+  vg.addColorStop(0,'rgba(8,14,12,0)');
+  vg.addColorStop(1,'rgba(6,11,10,.38)');
+  ctx.globalAlpha=1;ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  ctx.restore();
+}
 function draw(){
   const cs=getComputedStyle(document.body),gm=me&&me.gm;
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=cs.getPropertyValue('--bg')||'#111';ctx.fillRect(0,0,cv.width,cv.height);
@@ -377,6 +420,7 @@ function draw(){
   if(gm){ctx.fillStyle='rgba(170,70,40,.5)';for(let i=0;i<N;i++)if(fog.walls[i]==='1')ctx.fillRect((i%COLS)*CELL,((i/COLS)|0)*CELL,CELL,CELL)}
   const lit=fog.on?computeLit():null;
   for(const t of tokens){if(t.on===false)continue;if(lit&&!gm&&t.pc===false&&!(lit[t.y*COLS+t.x]>=0))continue;drawToken(t)}
+  if(fog.mist)drawMist();
   if(lit){fctx.clearRect(0,0,COLS,ROWS);
     for(let i=0;i<N;i++){let a;if(lit[i]>=0){const d=lit[i];a=d<.5?0:(d-.5)/.5*.3}else a=fog.seen[i]==='1'?.62:.97;if(gm)a*=.45;
       if(a>0){fctx.fillStyle='rgba(5,8,10,'+a.toFixed(2)+')';fctx.fillRect(i%COLS,(i/COLS)|0,1,1)}}
@@ -759,9 +803,9 @@ function renderLib(){
    ${tokens.some(t=>t.pc===false)?'<div class="row"><button class="g" data-clearcr="1">Remover todas as criaturas</button></div>':''}
    <label class="mut" style="display:block;margin-top:6px"><input type="checkbox" data-open${cfg.open?' checked':''}> Jogadores editam as fichas de todos os personagens</label></div>
   <div class="lib"><b>Iluminação e névoa de guerra</b>
-   <div class="row sm"><button class="${fog.on?'':'g'}" data-fog="${fog.on?0:1}">${fog.on?'Névoa ligada':'Névoa desligada'}</button><button class="g" data-fogop="all">Revelar tudo</button><button class="g" data-fogop="clear">Reiniciar exploração</button></div>
+   <div class="row sm"><button class="${fog.on?'':'g'}" data-fog="${fog.on?0:1}">${fog.on?'Névoa ligada':'Névoa desligada'}</button><button class="${fog.mist?'':'g'}" data-mist="${fog.mist?0:1}">${fog.mist?'Neblina ligada':'Neblina desligada'}</button><button class="g" data-fogop="all">Revelar tudo</button><button class="g" data-fogop="clear">Reiniciar exploração</button></div>
    <div class="row tl">${T('move','Mover')}${T('seen1','Revelar')}${T('seen0','Esconder')}${T('wall1','Parede')}${T('wall0','Apagar parede')}<button class="g" data-fogop="clearwalls">Limpar paredes</button></div>
-   <p class="mut">Cada token com luz ilumina ao redor; paredes bloqueiam a visão. Áreas já vistas ficam escurecidas. Você vê a névoa em modo transparente.</p></div>
+   <p class="mut">Cada token com luz ilumina ao redor; paredes bloqueiam a visão. Áreas já vistas ficam escurecidas. <b>Neblina</b> ativa uma névoa animada no mapa.</p></div>
   <div class="lib"><b>Backup da mesa</b><p class="mut">Salva tudo (fichas, mapa, documentos, pastas) em um arquivo. Use para levar a mesa para outro link ou restaurar depois que o servidor reiniciar.</p><div class="row"><button data-bk="exp">⬇ Exportar mesa</button><button class="g" data-bk="imp">⬆ Importar mesa</button></div></div>`}
 $('lib').addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.fold!==undefined){d.open?closedF.delete(d.dataset.fold):closedF.add(d.dataset.fold)}},true);
 $('lib').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -772,6 +816,7 @@ $('lib').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.clearcr){if(confirm('Remover TODAS as criaturas e NPCs do mapa?'))tx({t:'clearcr'});return}
   else if(d.tool){tool=d.tool;placing=null;cv.style.cursor=tool==='move'?'':'crosshair'}
   else if(d.fog!==undefined){tx({t:'fogop',op:'on',v:+d.fog});return}
+  else if(d.mist!==undefined){tx({t:'fogop',op:'mist',v:+d.mist});return}
   else if(d.fogop){if(d.fogop==='clear'&&!confirm('Reiniciar a exploração? As áreas já vistas voltam a ficar escuras.'))return;tx({t:'fogop',op:d.fogop});return}
   renderLib()});
 $('lib').addEventListener('change',e=>{if(e.target.dataset.open!==undefined)tx({t:'open',v:e.target.checked})});

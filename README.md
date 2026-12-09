@@ -86,10 +86,11 @@ Os desenhos dos tokens são as artes dos PDFs. Dá para trocar por qualquer imag
 Por padrão, qualquer jogador edita a ficha de qualquer personagem (opção do mestre, desmarcável).
 O jogador também pode "Assumir este personagem" para ficar com o dele. Criaturas/NPCs só o mestre edita.
 
-## Iluminação e névoa de guerra
+## Iluminação, névoa de guerra e neblina atmosférica
 Mestre: "Névoa ligada". Cada token com luz (padrão: personagens 5 quadrados) ilumina ao redor; paredes
 (ferramenta "Parede") bloqueiam a visão. O que já foi visto fica escurecido; criaturas fora da luz ficam
 invisíveis para os jogadores. Ferramentas: Revelar, Esconder, Parede, Apagar parede.
+- **Neblina atmosférica:** efeito visual animado de névoa deslizando sobre o mapa para clima de terror/suspense, sincronizado para todos os jogadores.
 
 ## Tokens com imagem
 - Selecione o token → "Imagem do token…" (ou "Imagem…" no canto da ficha). Vale para o mestre e para o jogador dono do token.

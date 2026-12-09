@@ -5,7 +5,7 @@ const { presets, STD, CREATURES } = require('./chars');
 const U = require('./universus');
 
 const PORT = process.env.PORT || 3000;
-const BUILD = '2026-12-09.1';   // aparece no topo do site: confirma qual versão está rodando
+const BUILD = '2026-12-09.2';   // aparece no topo do site: confirma qual versão está rodando
 const GM_PASSWORD = process.env.GM_PASSWORD || 'mestre';
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const SYSF = { ordem: { file: path.join(DATA_DIR, 'state.json'), docs: path.join(DATA_DIR, 'docs') }, universus: { file: path.join(DATA_DIR, 'state-universus.json'), docs: path.join(DATA_DIR, 'docs-universus') } };
@@ -76,7 +76,9 @@ const norm = () => {
   } else {
     U.presets().forEach(p => { if (!state.tokens.find(t => t.id === p.id)) state.tokens.push({ ...p, s: cleanU(p.s) }); });
   }
-  state.fog = state.fog || { on: false, seen: '0'.repeat(N), walls: '0'.repeat(N) }; if (state.open === undefined) state.open = true;
+  state.fog = state.fog || { on: false, mist: false, seen: '0'.repeat(N), walls: '0'.repeat(N) };
+  if (state.fog.mist === undefined) state.fog.mist = false;
+  if (state.open === undefined) state.open = true;
   state.combat = state.combat || { on: false, round: 1, phase: 0, mode: 'perfil', pick: {}, done: {} };
 };
 function loadTable(k) {
@@ -221,7 +223,7 @@ wss.on('connection', ws => {
         statB(); save(); break; }
       case 'open': if (!gm) return; state.open = !!m.v; bcast({ t: 'cfg', open: state.open }); save(); break;
       case 'fogop': { if (!gm) return; const f = state.fog;
-        if (m.op === 'on') f.on = !!m.v; else if (m.op === 'clear') f.seen = '0'.repeat(N); else if (m.op === 'all') f.seen = '1'.repeat(N); else if (m.op === 'clearwalls') f.walls = '0'.repeat(N);
+        if (m.op === 'on') f.on = !!m.v; else if (m.op === 'mist') f.mist = !!m.v; else if (m.op === 'clear') f.seen = '0'.repeat(N); else if (m.op === 'all') f.seen = '1'.repeat(N); else if (m.op === 'clearwalls') f.walls = '0'.repeat(N);
         else if (m.op === 'paint') { const k = m.kind === 'wall' ? 'walls' : 'seen', a = f[k].split(''); for (const i of (Array.isArray(m.cells) ? m.cells : []).slice(0, 400)) a[clamp(i, 0, N - 1)] = m.v ? '1' : '0'; f[k] = a.join(''); }
         else return; fogB(); recalc(); save(); break; }
       case 'docup': { if (!gm) return;
@@ -263,7 +265,7 @@ wss.on('connection', ws => {
         state.tokens = tokens; state.docs = docs; state.open = S0.open !== false;
         state.map = (typeof S0.map === 'string' && S0.map.startsWith('data:image/') && S0.map.length < 3e6) ? S0.map : null;
         state.log = Array.isArray(S0.log) ? S0.log.slice(0, 40).filter(r => r && typeof r === 'object' && Array.isArray(r.dice)).map(r => ({ ...r, n: str(r.n, 24), p: str(r.p, 80) })) : [];
-        state.fog = { on: !!f0.on, seen: (typeof f0.seen === 'string' && f0.seen.length === N && /^[01]+$/.test(f0.seen)) ? f0.seen : '0'.repeat(N), walls: (typeof f0.walls === 'string' && f0.walls.length === N && /^[01]+$/.test(f0.walls)) ? f0.walls : '0'.repeat(N) };
+        state.fog = { on: !!f0.on, mist: !!f0.mist, seen: (typeof f0.seen === 'string' && f0.seen.length === N && /^[01]+$/.test(f0.seen)) ? f0.seen : '0'.repeat(N), walls: (typeof f0.walls === 'string' && f0.walls.length === N && /^[01]+$/.test(f0.walls)) ? f0.walls : '0'.repeat(N) };
         state.combat = { on: !!c0.on, round: clamp(c0.round, 1, 999), phase: clamp(c0.phase, 0, 2), mode: c0.mode === 'livro' ? 'livro' : 'perfil', pick: {}, done: {} };
         state.mig = Array.isArray(S0.mig) ? S0.mig.filter(x => typeof x === 'string').slice(0, 20) : [];
         norm(); seq = Math.max(seq, state.log.reduce((a, r) => Math.max(a, r.id || 0), 0)); save();
