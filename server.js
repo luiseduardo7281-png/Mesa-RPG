@@ -5,11 +5,11 @@ const { presets, STD, CREATURES } = require('./chars');
 const U = require('./universus');
 
 const PORT = process.env.PORT || 3000;
-const BUILD = '2026-12-09.2';   // aparece no topo do site: confirma qual versão está rodando
+const BUILD = '2026-12-09.3';   // aparece no topo do site: confirma qual versão está rodando
 const GM_PASSWORD = process.env.GM_PASSWORD || 'mestre';
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const SYSF = { ordem: { file: path.join(DATA_DIR, 'state.json'), docs: path.join(DATA_DIR, 'docs') }, universus: { file: path.join(DATA_DIR, 'state-universus.json'), docs: path.join(DATA_DIR, 'docs-universus') } };
-const COLS = 22, ROWS = 14, N = COLS * ROWS, VER = 4;
+const DEF_COLS = 22, DEF_ROWS = 14, VER = 4;
 const ATTR = { Acrobacia:0, Animais:2, Aptidão:1, Atletismo:0, Bruxaria:1, Crime:0, Disciplina:2, Enganação:2, Furtividade:0, Inspecionar:1, Intimidar:2, Intuição:2, Luta:0, Medicina:1, Ofício:1, Percepção:1, Persuasão:2, Pontaria:0, Sobrevivência:1, Vigor:0 };
 const STEPS = [4,6,8,10,12], FACES = [4,6,8,10,12,20], CL = ['executor','vigilante','analista'];
 const base = n => String(n).replace(/\s*\(.*\)\s*/, '').trim();
@@ -18,6 +18,12 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, Math.trunc(Number(v)) || 0));
 const face = v => FACES.includes(Number(v)) ? Number(v) : 6;
 const str = (v, n) => String(v == null ? '' : v).slice(0, n);
 const lst = (a, n, f) => (Array.isArray(a) ? a : []).slice(0, n).map(x => f(x && typeof x === 'object' ? x : {}));
+const gridDim = () => {
+  const g = state && state.grid;
+  const cols = clamp((g && g.cols) || DEF_COLS, 6, 80);
+  const rows = clamp((g && g.rows) || DEF_ROWS, 4, 80);
+  return { cols, rows, n: cols * rows };
+};
 const blank = () => cleanS({ sk: STD.filter(n => n !== 'Bruxaria').map(n => ({ n, d: 4 })) });
 function cleanS(s) {
   if (!s || typeof s !== 'object') s = {};
@@ -53,37 +59,63 @@ const use = k => { SYS = k; state = TB[k].state; };
 const cleanAny = s => SYS === 'universus' ? cleanU(s) : cleanS(s);
 const blankAny = () => SYS === 'universus' ? cleanU({ sk: U.SKU.map(([n, a]) => ({ n, a, v: '0' })) }) : blank();
 const presetsAny = () => SYS === 'universus' ? U.presets() : presets();
+function resizeFogData(oldFog, oldCols, oldRows, newCols, newRows) {
+  const n = newCols * newRows;
+  const seen = Array(n).fill('0'), walls = Array(n).fill('0');
+  if (oldFog && typeof oldFog.seen === 'string' && typeof oldFog.walls === 'string') {
+    const mc = Math.min(oldCols, newCols), mr = Math.min(oldRows, newRows);
+    for (let y = 0; y < mr; y++) {
+      for (let x = 0; x < mc; x++) {
+        const oi = y * oldCols + x, ni = y * newCols + x;
+        if (oldFog.seen[oi] === '1') seen[ni] = '1';
+        if (oldFog.walls[oi] === '1') walls[ni] = '1';
+      }
+    }
+  }
+  return { on: !!(oldFog && oldFog.on), mist: !!(oldFog && oldFog.mist), seen: seen.join(''), walls: walls.join('') };
+}
 const norm = () => {
   const pcRe = SYS === 'universus' ? /^u\d+$/ : /^t\d+$/;
-  state.tokens.forEach(t => { if (t.cb === undefined) t.cb = true; if (t.pc === undefined) t.pc = pcRe.test(t.id); if (!t.img) t.img = '/img/silhueta.png'; });
+  state.grid = state.grid || { cols: DEF_COLS, rows: DEF_ROWS };
+  const { cols, rows, n } = gridDim();
+  state.grid = { cols, rows };
+  state.tokens.forEach(t => {
+    if (t.cb === undefined) t.cb = true;
+    if (t.pc === undefined) t.pc = pcRe.test(t.id);
+    if (!t.img) t.img = '/img/silhueta.png';
+    t.z = t.z === 2 ? 2 : 1;
+    t.x = clamp(t.x, 0, cols - t.z);
+    t.y = clamp(t.y, 0, rows - t.z);
+  });
   state.docs = state.docs || [];
   if (SYS === 'ordem') {
-    // migração (mesas já em andamento): adiciona personagens novos e completa fichas sem apagar nada
     const PR = presets(); PR.forEach(p => { if (!state.tokens.find(t => t.id === p.id)) state.tokens.push({ ...p, s: cleanS(p.s) }); });
     const cm = state.tokens.find(t => t.id === 't1'), cp = PR.find(p => p.id === 't1');
     if (cm && cm.s && cp && !cm.s.rl.length) { const c = cleanS(cp.s); cm.s.rl = c.rl; cm.s.ag = cm.s.ag || c.ag; cm.s.ds = cm.s.ds || c.ds; }
     state.tokens.forEach(t => { if (t.id === 't1' && t.s && !t.s.ag) t.s.ag = 22; });
     state.tokens.forEach(t => { const pp = PR.find(p => p.id === t.id); if (pp && t.s && !t.s.bio) t.s.bio = cleanS(pp.s).bio; });
-    if (!(state.mig || []).includes('v1')) {      // pedido do mestre: remover Bruxaria e deixar todas as fichas no nível 1 (uma vez só)
+    if (!(state.mig || []).includes('v1')) {
       state.tokens.forEach(t => { if (t.s && Array.isArray(t.s.sk)) t.s.sk = t.s.sk.filter(k => base(k.n) !== 'Bruxaria'); if (t.pc && t.s) t.s.lv = 1; });
       state.mig = [...(state.mig || []), 'v1'];
     }
-    const rf = state.tokens.find(t => t.id === 't10'), rfp = PR.find(p => p.id === 't10');   // Rafael: ganha os equipamentos novos (só se estiver sem nenhum)
+    const rf = state.tokens.find(t => t.id === 't10'), rfp = PR.find(p => p.id === 't10');
     if (rf && rf.s && Array.isArray(rf.s.eq) && !rf.s.eq.length && rfp) rf.s.eq = cleanS(rfp.s).eq;
     state.tokens.forEach(t => { if (t.pc && t.grp === undefined) t.grp = +t.id.slice(1) >= 9 ? 'Véu de Cinzas' : 'Contos da Vigília'; });
-    const rv = state.tokens.find(t => t.id === 't9'), rp = PR.find(p => p.id === 't9');   // Ravi: atualiza a versão antiga (perícias e habilidades)
+    const rv = state.tokens.find(t => t.id === 't9'), rp = PR.find(p => p.id === 't9');
     if (rv && rv.s && rp && rv.s.ab.some(a => a.n === 'Faro de Repórter')) { const c = cleanS(rp.s); rv.s.ab = c.ab; rv.s.sk = c.sk; }
   } else {
     U.presets().forEach(p => { if (!state.tokens.find(t => t.id === p.id)) state.tokens.push({ ...p, s: cleanU(p.s) }); });
   }
-  state.fog = state.fog || { on: false, mist: false, seen: '0'.repeat(N), walls: '0'.repeat(N) };
+  if (!state.fog || typeof state.fog.seen !== 'string' || state.fog.seen.length !== n || typeof state.fog.walls !== 'string' || state.fog.walls.length !== n) {
+    state.fog = resizeFogData(state.fog, cols, rows, cols, rows);
+  }
   if (state.fog.mist === undefined) state.fog.mist = false;
   if (state.open === undefined) state.open = true;
   state.combat = state.combat || { on: false, round: 1, phase: 0, mode: 'perfil', pick: {}, done: {} };
 };
 function loadTable(k) {
-  const fresh = k === 'universus' ? { ver: 1, tokens: U.presets().map(t => ({ ...t, s: cleanU(t.s) })), map: null, log: [], open: true }
-                                  : { ver: VER, tokens: presets().map(t => ({ ...t, s: cleanS(t.s) })), map: null, log: [], open: true };
+  const fresh = k === 'universus' ? { ver: 1, grid: { cols: DEF_COLS, rows: DEF_ROWS }, tokens: U.presets().map(t => ({ ...t, s: cleanU(t.s) })), map: null, log: [], open: true }
+                                  : { ver: VER, grid: { cols: DEF_COLS, rows: DEF_ROWS }, tokens: presets().map(t => ({ ...t, s: cleanS(t.s) })), map: null, log: [], open: true };
   let st = fresh;
   try { const d = JSON.parse(fs.readFileSync(SYSF[k].file, 'utf8')); if (d.ver === fresh.ver) st = d; } catch (e) {}
   TB[k] = { state: st, saveT: null }; use(k); norm();
@@ -98,8 +130,8 @@ const rd = n => 1 + Math.floor(Math.random() * n);
 const stepDie = (f, st) => { if (f === 20) return 20; return STEPS[Math.max(0, Math.min(4, STEPS.indexOf(f) + st))]; };
 const modOf = dm => { const m = /RA\s*([+\-−])\s*(\d+)/i.exec(dm || ''); return m ? (m[1] === '+' ? 1 : -1) * +m[2] : 0; };
 function evalDice(dice, dt, pav) {
-  const v0 = dice.map(d => pav && d.v < pav ? 0 : d.v);                      // dado de pavor anula menores
-  const kept = v0.map((_, i) => i).sort((a, b) => v0[b] - v0[a]).slice(0, 3); // soma no máximo 3
+  const v0 = dice.map(d => pav && d.v < pav ? 0 : d.v);
+  const kept = v0.map((_, i) => i).sort((a, b) => v0[b] - v0[a]).slice(0, 3);
   const vals = kept.map(i => v0[i]), total = vals.reduce((a, b) => a + b, 0);
   const crit = vals.every(v => v <= 1) ? 'f' : vals.some((v, x) => v >= 6 && vals.indexOf(v) !== x) ? 's' : null;
   return { total, crit, ok: crit === 's' ? true : crit === 'f' ? false : total >= dt, ra: Math.max(...vals), rb: Math.min(...vals), top2: (vals[0] || 0) + (vals[1] || 0) };
@@ -119,7 +151,7 @@ function rollTest(t, i, p) {
   dice.forEach(d => d.v = rd(d.f));
   const r = { id: ++seq, tid: t.id, n: t.n, p: w ? w.n + ' · ' + sk.n : sk.n, dice, pav: p.pav ? rd(6) : 0, dt: p.dt, w: w ? w.n : null, wm: w ? modOf(w.dm) : 0 };
   finalize(r);
-  if (!r.ok && s.cl === 'executor' && s.im < 5) s.im++;                       // falha preenche o ímpeto
+  if (!r.ok && s.cl === 'executor' && s.im < 5) s.im++;
   return r;
 }
 
@@ -134,7 +166,6 @@ const server = http.createServer((req, res) => {
 });
 const wss = new WebSocketServer({ server, maxPayload: 20 * 1024 * 1024 });
 const light = ({ s, img, ...r }) => r;
-// Jogadores não recebem a ficha (nem os números de PV) de criaturas/NPCs; só o mestre e o dono do token.
 const seesSheet = (ws, t) => ws.me.gm || t.pc || (t.o && t.o === ws.me.name);
 const viewTok = (ws, t, full) => {
   let v = seesSheet(ws, t) ? t : { ...t, hp: Math.round(100 * t.hp / Math.max(1, t.max)), max: 100 };
@@ -154,15 +185,16 @@ const fogB = () => bcast({ t: 'fog', f: state.fog });
 const docOk = m => /^(application\/pdf|image\/(png|jpeg|webp|gif))$/.test(m);
 const docsFor = ws => state.docs.filter(d => ws.me.gm || d.vis).map(d => ({ id: d.id, name: d.name, mime: d.mime, size: d.size, vis: d.vis, note: d.text !== undefined }));
 const docsB = () => wss.clients.forEach(c => { if (c.me && c.sys === SYS) send(c, { t: 'docs', list: docsFor(c) }); });
-// ---- luz e visão (mesma lógica no cliente): linha de visão por Bresenham, paredes bloqueiam ----
+// ---- luz e visão ----
 function litCells(x, y, r, walls) {
+  const { cols, rows } = gridDim();
   const out = [];
-  for (let cy = Math.max(0, y - r); cy <= Math.min(ROWS - 1, y + r); cy++) for (let cx = Math.max(0, x - r); cx <= Math.min(COLS - 1, x + r); cx++) {
+  for (let cy = Math.max(0, y - r); cy <= Math.min(rows - 1, y + r); cy++) for (let cx = Math.max(0, x - r); cx <= Math.min(cols - 1, x + r); cx++) {
     const dx = cx - x, dy = cy - y; if (dx * dx + dy * dy > r * r + 0.5) continue;
     let x0 = x, y0 = y, blocked = false; const sx = dx > 0 ? 1 : -1, sy = dy > 0 ? 1 : -1, ax = Math.abs(dx), ay = Math.abs(dy); let err = ax - ay;
     while (!(x0 === cx && y0 === cy)) { const e2 = 2 * err; if (e2 > -ay) { err -= ay; x0 += sx; } if (e2 < ax) { err += ax; y0 += sy; }
-      if (x0 === cx && y0 === cy) break; if (walls[y0 * COLS + x0] === '1') { blocked = true; break; } }
-    if (!blocked) out.push(cy * COLS + cx);
+      if (x0 === cx && y0 === cy) break; if (walls[y0 * cols + x0] === '1') { blocked = true; break; } }
+    if (!blocked) out.push(cy * cols + cx);
   }
   return out;
 }
@@ -172,8 +204,23 @@ function recalc() {
     for (const i of litCells(t.x, t.y, r, f.walls)) if (sn[i] === '0') { sn[i] = '1'; ch = true; } }
   if (ch) { f.seen = sn.join(''); fogB(); }
 }
+function setGridSize(newCols, newRows) {
+  const { cols: oldCols, rows: oldRows } = gridDim();
+  const cols = clamp(newCols, 6, 80), rows = clamp(newRows, 4, 80);
+  if (cols === oldCols && rows === oldRows) return;
+  state.grid = { cols, rows };
+  state.fog = resizeFogData(state.fog, oldCols, oldRows, cols, rows);
+  state.tokens.forEach(t => {
+    const z = t.z === 2 ? 2 : 1;
+    t.x = clamp(t.x, 0, cols - z);
+    t.y = clamp(t.y, 0, rows - z);
+  });
+  bcast({ t: 'grid', grid: state.grid, fog: state.fog });
+  statB();
+  recalc();
+}
 
-const initMsg = ws => ({ build: BUILD, t: 'init', me: ws.me, tokens: state.tokens.map(t => viewTok(ws, t, true)), map: state.map, log: state.log, combat: state.combat, fog: state.fog, open: state.open, docs: docsFor(ws), sys: SYS, lib: (SYS === 'universus' ? [] : CREATURES).map(c => ({ key: c.key, name: c.name, img: c.img, z: c.z, hp: c.hp })) });
+const initMsg = ws => ({ build: BUILD, t: 'init', me: ws.me, grid: state.grid, tokens: state.tokens.map(t => viewTok(ws, t, true)), map: state.map, log: state.log, combat: state.combat, fog: state.fog, open: state.open, docs: docsFor(ws), sys: SYS, lib: (SYS === 'universus' ? [] : CREATURES).map(c => ({ key: c.key, name: c.name, img: c.img, z: c.z, hp: c.hp })) });
 wss.on('connection', ws => {
   ws.on('message', raw => {
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
@@ -189,18 +236,19 @@ wss.on('connection', ws => {
     if (!ws.me) return;
     use(ws.sys);
     const gm = ws.me.gm, t = state.tokens.find(k => k.id === m.id);
+    const { cols, rows, n } = gridDim();
     const getLog = () => state.log.find(x => x.id === m.rid);
     switch (m.t) {
       case 'move': if (!canEdit(ws, t)) return;
-        t.x = clamp(m.x, 0, COLS - (t.z || 1)); t.y = clamp(m.y, 0, ROWS - (t.z || 1)); statB(ws); recalc(); save(); break;
+        t.x = clamp(m.x, 0, cols - (t.z || 1)); t.y = clamp(m.y, 0, rows - (t.z || 1)); statB(ws); recalc(); save(); break;
       case 'patch': { if (!canEdit(ws, t) || !m.f) return; const f = m.f;
         if ('n' in f) t.n = str(f.n, 24); if ('sub' in f) t.sub = str(f.sub, 40);
         if ('c' in f && /^#[0-9a-f]{6}$/i.test(f.c)) t.c = f.c;
         if ('max' in f) t.max = Math.max(1, clamp(f.max, 1, 999)); if ('hp' in f) t.hp = clamp(f.hp, 0, 999);
         t.hp = Math.min(t.hp, t.max); statB();
         if ('s' in f) { const ns = cleanAny(f.s);
-          if (SYS === 'ordem' && !gm && ns.ab.length < t.s.ab.length) ns.ab = t.s.ab;   // jogadores não removem habilidades da ficha
-          if (SYS === 'ordem' && !gm) { if (ns.rl.length !== t.s.rl.length) ns.rl = t.s.rl; else ns.rl.forEach((r, i) => { r.n = t.s.rl[i].n; }); }   // só o mestre cria, renomeia e remove relações
+          if (SYS === 'ordem' && !gm && ns.ab.length < t.s.ab.length) ns.ab = t.s.ab;
+          if (SYS === 'ordem' && !gm) { if (ns.rl.length !== t.s.rl.length) ns.rl = t.s.rl; else ns.rl.forEach((r, i) => { r.n = t.s.rl[i].n; }); }
           t.s = ns; sheetB(t); } save(); break; }
       case 'add': if (!gm) return;
         state.tokens.push({ id: 't' + Date.now().toString(36) + rd(99), n: 'Novo', sub: '', x: 1, y: 1, hp: 10, max: 10, c: '#c79a2b', o: '', cb: true, pc: false, on: true, z: 1, lr: 0, img: '/img/silhueta.png', s: blankAny() });
@@ -208,23 +256,24 @@ wss.on('connection', ws => {
         fullB(); save(); break;
       case 'reset': if (!gm) return; state.tokens = presetsAny().map(x => ({ ...x, s: cleanAny(x.s) })); state.log = []; state.combat = null; norm(); recalc();
         fullB(); save(); break;
-      case 'place': { if (!gm) return; const px = clamp(m.x, 0, COLS - 1), py = clamp(m.y, 0, ROWS - 1);
-        if (m.kind === 'pc') { if (!t || !t.pc) return; t.on = true; t.x = Math.min(px, COLS - t.z); t.y = Math.min(py, ROWS - t.z); }
+      case 'place': { if (!gm) return; const px = clamp(m.x, 0, cols - 1), py = clamp(m.y, 0, rows - 1);
+        if (m.kind === 'pc') { if (!t || !t.pc) return; t.on = true; t.x = Math.min(px, cols - t.z); t.y = Math.min(py, rows - t.z); }
         else { if (SYS !== 'ordem') return; const c = CREATURES.find(k => k.key === m.key); if (!c) return; const same = state.tokens.filter(k => k.cr === c.key).length;
-          state.tokens.push({ id: 'c' + Date.now().toString(36) + rd(99), cr: c.key, n: c.name + (same ? ' ' + (same + 1) : ''), sub: '', x: Math.min(px, COLS - c.z), y: Math.min(py, ROWS - c.z),
+          state.tokens.push({ id: 'c' + Date.now().toString(36) + rd(99), cr: c.key, n: c.name + (same ? ' ' + (same + 1) : ''), sub: '', x: Math.min(px, cols - c.z), y: Math.min(py, rows - c.z),
             hp: c.hp, max: c.hp, c: '#555555', o: '', cb: true, pc: false, on: true, z: c.z, lr: 0, img: c.img, s: cleanS(c.s) }); }
         fullB(); recalc(); save(); break; }
       case 'unplace': { if (!gm || !t) return; if (t.pc) t.on = false; else state.tokens = state.tokens.filter(k => k !== t);
         delete state.combat.pick[t.id]; delete state.combat.done[t.id]; fullB(); bcast({ t: 'combat', c: state.combat }); save(); break; }
       case 'tok': { if (!canEdit(ws, t)) return; if ('z' in m) t.z = m.z === 2 ? 2 : 1; if (gm && 'lr' in m) t.lr = clamp(m.lr, 0, 12); if (gm && 'grp' in m) t.grp = str(m.grp, 40);
-        t.x = Math.min(t.x, COLS - t.z); t.y = Math.min(t.y, ROWS - t.z); statB(); recalc(); save(); break; }
+        t.x = Math.min(t.x, cols - t.z); t.y = Math.min(t.y, rows - t.z); statB(); recalc(); save(); break; }
       case 'claim': { if (!t || !t.pc) return;
         if (m.v) { if (t.o && !gm && t.o !== ws.me.name) return; t.o = ws.me.name; } else { if (!(gm || t.o === ws.me.name)) return; t.o = ''; }
         statB(); save(); break; }
       case 'open': if (!gm) return; state.open = !!m.v; bcast({ t: 'cfg', open: state.open }); save(); break;
+      case 'grid': { if (!gm) return; setGridSize(m.cols, m.rows); save(); break; }
       case 'fogop': { if (!gm) return; const f = state.fog;
-        if (m.op === 'on') f.on = !!m.v; else if (m.op === 'mist') f.mist = !!m.v; else if (m.op === 'clear') f.seen = '0'.repeat(N); else if (m.op === 'all') f.seen = '1'.repeat(N); else if (m.op === 'clearwalls') f.walls = '0'.repeat(N);
-        else if (m.op === 'paint') { const k = m.kind === 'wall' ? 'walls' : 'seen', a = f[k].split(''); for (const i of (Array.isArray(m.cells) ? m.cells : []).slice(0, 400)) a[clamp(i, 0, N - 1)] = m.v ? '1' : '0'; f[k] = a.join(''); }
+        if (m.op === 'on') f.on = !!m.v; else if (m.op === 'mist') f.mist = !!m.v; else if (m.op === 'clear') f.seen = '0'.repeat(n); else if (m.op === 'all') f.seen = '1'.repeat(n); else if (m.op === 'clearwalls') f.walls = '0'.repeat(n);
+        else if (m.op === 'paint') { const k = m.kind === 'wall' ? 'walls' : 'seen', a = f[k].split(''); for (const i of (Array.isArray(m.cells) ? m.cells : []).slice(0, 600)) a[clamp(i, 0, n - 1)] = m.v ? '1' : '0'; f[k] = a.join(''); }
         else return; fogB(); recalc(); save(); break; }
       case 'docup': { if (!gm) return;
         const mm = /^data:([\w.+\-\/]+);base64,([A-Za-z0-9+\/=]+)$/.exec(String(m.data || ''));
@@ -246,8 +295,10 @@ wss.on('connection', ws => {
       case 'import': { if (!gm) return; const d = m.data, S0 = d && d.state;
         if (!d || d.app !== 'mesa-rpg' || !S0 || !Array.isArray(S0.tokens)) return send(ws, { t: 'notice', msg: 'Arquivo inválido: não é um backup de mesa.' });
         if (d.sys !== SYS) return send(ws, { t: 'notice', msg: 'Esse backup é de outro sistema (' + d.sys + '). Importe na mesa correta.' });
+        const g0 = S0.grid && typeof S0.grid === 'object' ? S0.grid : {};
+        const ic = clamp(g0.cols || DEF_COLS, 6, 80), ir = clamp(g0.rows || DEF_ROWS, 4, 80), inCells = ic * ir;
         const tokens = S0.tokens.slice(0, 80).filter(t => t && typeof t.id === 'string' && /^[\w-]{1,40}$/.test(t.id)).map(t => { const max = Math.max(1, clamp(t.max, 1, 99999));
-          return { id: t.id, n: str(t.n, 24), sub: str(t.sub, 40), x: clamp(t.x, 0, COLS - 1), y: clamp(t.y, 0, ROWS - 1), max, hp: Math.min(max, clamp(t.hp, 0, 99999)),
+          return { id: t.id, n: str(t.n, 24), sub: str(t.sub, 40), x: clamp(t.x, 0, ic - 1), y: clamp(t.y, 0, ir - 1), max, hp: Math.min(max, clamp(t.hp, 0, 99999)),
             c: /^#[0-9a-f]{6}$/i.test(t.c) ? t.c : '#555555', o: str(t.o, 20), cb: t.cb !== false, pc: !!t.pc, on: t.on !== false, z: t.z === 2 ? 2 : 1, lr: clamp(t.lr, 0, 12),
             cr: t.cr ? str(t.cr, 30) : undefined, grp: t.grp ? str(t.grp, 40) : undefined,
             img: (typeof t.img === 'string' && (t.img.startsWith('/img/') || (t.img.startsWith('data:image/') && t.img.length < 450000))) ? t.img : '/img/silhueta.png', s: cleanAny(t.s) }; });
@@ -262,10 +313,11 @@ wss.on('connection', ws => {
         for (const old of state.docs) { try { fs.unlinkSync(path.join(SYSF[SYS].docs, old.id)); } catch (e) {} }
         for (const x of docs) if (x.text === undefined) { try { fs.renameSync(path.join(SYSF[SYS].docs, x.id + '.import'), path.join(SYSF[SYS].docs, x.id)); } catch (e) {} }
         const c0 = S0.combat && typeof S0.combat === 'object' ? S0.combat : {}, f0 = S0.fog || {};
+        state.grid = { cols: ic, rows: ir };
         state.tokens = tokens; state.docs = docs; state.open = S0.open !== false;
         state.map = (typeof S0.map === 'string' && S0.map.startsWith('data:image/') && S0.map.length < 3e6) ? S0.map : null;
         state.log = Array.isArray(S0.log) ? S0.log.slice(0, 40).filter(r => r && typeof r === 'object' && Array.isArray(r.dice)).map(r => ({ ...r, n: str(r.n, 24), p: str(r.p, 80) })) : [];
-        state.fog = { on: !!f0.on, mist: !!f0.mist, seen: (typeof f0.seen === 'string' && f0.seen.length === N && /^[01]+$/.test(f0.seen)) ? f0.seen : '0'.repeat(N), walls: (typeof f0.walls === 'string' && f0.walls.length === N && /^[01]+$/.test(f0.walls)) ? f0.walls : '0'.repeat(N) };
+        state.fog = { on: !!f0.on, mist: !!f0.mist, seen: (typeof f0.seen === 'string' && f0.seen.length === inCells && /^[01]+$/.test(f0.seen)) ? f0.seen : '0'.repeat(inCells), walls: (typeof f0.walls === 'string' && f0.walls.length === inCells && /^[01]+$/.test(f0.walls)) ? f0.walls : '0'.repeat(inCells) };
         state.combat = { on: !!c0.on, round: clamp(c0.round, 1, 999), phase: clamp(c0.phase, 0, 2), mode: c0.mode === 'livro' ? 'livro' : 'perfil', pick: {}, done: {} };
         state.mig = Array.isArray(S0.mig) ? S0.mig.filter(x => typeof x === 'string').slice(0, 20) : [];
         norm(); seq = Math.max(seq, state.log.reduce((a, r) => Math.max(a, r.id || 0), 0)); save();
@@ -292,20 +344,21 @@ wss.on('connection', ws => {
       case 'owner': if (!gm || !t) return; t.o = str(m.o, 20); fullB(); save(); break;
       case 'map': if (!gm) return;
         state.map = (typeof m.data === 'string' && m.data.startsWith('data:image/') && m.data.length < 3e6) ? m.data : null;
+        if (m.cols && m.rows) setGridSize(m.cols, m.rows);
         bcast({ t: 'map', data: state.map }); save(); break;
       case 'roll': { if (SYS !== 'ordem' || !canEdit(ws, t) || !t.s.sk.length) return;
         const r = rollTest(t, clamp(m.i, 0, t.s.sk.length - 1), { dt: clamp(m.dt, 1, 99) || 7, step: clamp(m.step, -2, 2), bonus: str(m.bonus, 4), pav: !!m.pav, w: m.w == null ? -1 : clamp(m.w, -1, 13) });
         r.by = ws.me.name; state.log.unshift(r); state.log.length = Math.min(state.log.length, 40);
         sheetB(t); bcast({ t: 'roll', r }); save(); break; }
-      case 'uroll': { if (SYS !== 'universus' || !canEdit(ws, t)) return;   // RPG Universus: rolagem básica de d20 (regras completas ainda não enviadas)
+      case 'uroll': { if (SYS !== 'universus' || !canEdit(ws, t)) return;
         const n = clamp(m.n, 1, 6), mod = clamp(m.mod, -999, 999), dice = Array.from({ length: n }, () => ({ f: 20, v: rd(20) })), vs = dice.map(d => d.v);
         const r = { id: ++seq, u: 1, tid: t.id, n: t.n, p: str(m.label, 60) || 'Teste', dice, mod, hi: Math.max(...vs), sum: vs.reduce((a, b) => a + b, 0), by: ws.me.name };
         state.log.unshift(r); state.log.length = Math.min(state.log.length, 40); bcast({ t: 'roll', r }); save(); break; }
-      case 'adj': { if (SYS !== 'ordem') return; const r = getLog(); if (!r || !canEdit(ws, t) || t.s.cl !== 'analista' || t.s.an < 1 || r.tid !== t.id) return;   // Análise: ±1 em um dado
+      case 'adj': { if (SYS !== 'ordem') return; const r = getLog(); if (!r || !canEdit(ws, t) || t.s.cl !== 'analista' || t.s.an < 1 || r.tid !== t.id) return;
         const d = r.dice[clamp(m.di, 0, r.dice.length - 1)], dir = m.dir > 0 ? 1 : -1;
         if (!d || d.v + dir < 1 || d.v + dir > d.f) return; d.v += dir; t.s.an--; finalize(r);
         sheetB(t); bcast({ t: 'roll', r, upd: 1 }); save(); break; }
-      case 'reroll': { if (SYS !== 'ordem') return; const r = getLog(); if (!r || !canEdit(ws, t) || t.s.cl !== 'vigilante' || t.s.pd[0] < 2) return;      // Prontidão: 2 PD
+      case 'reroll': { if (SYS !== 'ordem') return; const r = getLog(); if (!r || !canEdit(ws, t) || t.s.cl !== 'vigilante' || t.s.pd[0] < 2) return;
         const d = r.dice[clamp(m.di, 0, r.dice.length - 1)]; if (!d || d.v === 1) return;
         t.s.pd[0] -= 2; d.v = rd(d.f); finalize(r);
         sheetB(t); bcast({ t: 'roll', r, upd: 1 }); save(); break; }

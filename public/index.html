@@ -270,7 +270,14 @@ body.sys-universus #mini button.g{border-color:#4f7bff}
 <div id="dv" hidden><div id="dh"><b id="dt"></b><span style="flex:1"></span><a id="dl" target="_blank" rel="noopener" hidden>Abrir / baixar</a><button id="dx" class="g">✕ Fechar</button></div><div id="db"></div></div>
 <div id="ov" hidden><div id="sh"></div></div>
 <script>
-const COLS=22,ROWS=14,CELL=40,W=COLS*CELL,H=ROWS*CELL;
+const CELL=40;
+let COLS=22,ROWS=14,W=COLS*CELL,H=ROWS*CELL,N=COLS*ROWS;
+const GRID_PRESETS=[
+  {id:'small',label:'Pequeno (16×10)',cols:16,rows:10},
+  {id:'medium',label:'Médio (22×14)',cols:22,rows:14},
+  {id:'large',label:'Grande (32×20)',cols:32,rows:20},
+  {id:'huge',label:'Enorme (44×28)',cols:44,rows:28}
+];
 const COLORS=['#b5483a','#c79a2b','#4f8a5b','#3f7cac','#7a5aa6','#2f7f7a','#8a6a3f','#555555'];
 const FACES=[4,6,8,10,12,20],ATN=['Físico','Mente','Emoção'],CLS={executor:'Executor',vigilante:'Vigilante',analista:'Analista'};
 const ATTR={Acrobacia:0,Animais:2,Aptidão:1,Atletismo:0,Bruxaria:1,Crime:0,Disciplina:2,Enganação:2,Furtividade:0,Inspecionar:1,Intimidar:2,Intuição:2,Luta:0,Medicina:1,Ofício:1,Percepção:1,Persuasão:2,Pontaria:0,Sobrevivência:1,Vigor:0};
@@ -285,9 +292,8 @@ const cv=$('cv'),ctx=cv.getContext('2d');
 const blankO=()=>({cl:'executor',or:'',lv:1,ag:0,ds:'',at:[6,6,6],up:[0,0,0],sk:Object.keys(ATTR).filter(n=>n!=='Bruxaria').map(n=>({n,d:4})),pd:[10,10],im:0,an:0,ar:0,ab:[],eq:[],rl:[],bio:''});
 const blankS=()=>sysKey==='universus'?{cl:'',esp:'',lv:1,cred:0,pa:0,san:[0,0],pe:[0,0],pm:[0,0],at:[0,0,0,0,0,0],sk:[],eq:[],ab:[],mods:[],mg:[],bio:'',frag:'',idade:'',altura:'',gen:'',tal:'',deu:'',amb:'',link:'',def:'',esq:'',rd:'',mov:'',cap:'',modcap:'',mgdt:'',mgnote:''}:blankO();
 const sec=s=>sysKey==='universus'?`SAN ${s.san[0]}/${s.san[1]}`:`PD ${s.pd[0]}/${s.pd[1]}`;
-const N=COLS*ROWS;
 let fog={on:false,mist:false,seen:'0'.repeat(N),walls:'0'.repeat(N)},cfg={open:true},lib=[],placing=null,tool='move',paint=null,doff={x:0,y:0};
-let sysKey='ordem';
+let sysKey='ordem',autoGridInfo='';
 let docs=[],pendingDoc=null,view={s:1,x:0,y:0,user:false},cw=W,ch=H,dpr=1,ptrs=new Map(),pinch=null,pan=null,mob=false;
 let combat={on:false,round:1,phase:0,mode:'perfil',pick:{},done:{}},imgTarget=null,IM={};
 let ws=null,me=null,tokens=[],mapImg=null,sel=null,drag=null,joined=null,lastMove=0,logs=[],tab=0,ft=null;
@@ -304,6 +310,101 @@ const fix=t=>{t.s=t.s||blankS();t.z=t.z||1;if(!t.img)t.img='/img/silhueta.png';r
 const BADGE={executor:['E','#b5483a'],analista:['A','#3f7cac'],vigilante:['V','#4f8a5b']};
 const av=(t,z=26)=>`<span class="av" style="--z:${z}px;background:${t.c}">${t.img?`<img src="${t.img}">`:esc((t.n[0]||'?').toUpperCase())}</span>`;
 function setImg(t){delete IM[t.id];if(t.img){const im=new Image();im.onload=()=>{IM[t.id]=im;draw()};im.src=t.img}}
+
+const fogC=document.createElement('canvas');fogC.width=COLS;fogC.height=ROWS;const fctx=fogC.getContext('2d');
+function applyGridDim(g, resetView=true){
+  if(!g)return;
+  const c=clamp(g.cols||22,6,80),r=clamp(g.rows||14,4,80);
+  if(c===COLS&&r===ROWS)return;
+  COLS=c;ROWS=r;W=COLS*CELL;H=ROWS*CELL;N=COLS*ROWS;
+  fogC.width=COLS;fogC.height=ROWS;
+  if(!mob&&wrapEl){wrapEl.style.aspectRatio=COLS+'/'+ROWS}
+  if(resetView){view.user=false;fitView(true);clampView()}
+}
+
+/* ---------- detecção automática do grid da imagem enviada ---------- */
+function detectGridFromImage(im){
+  // Analisa a imagem em resolução até 1000px para encontrar linhas periódicas horizontais e verticais
+  const maxS=1000,scale=Math.min(1,maxS/Math.max(im.width,im.height));
+  const sw=Math.max(40,Math.round(im.width*scale)),sh=Math.max(40,Math.round(im.height*scale));
+  const c=document.createElement('canvas');c.width=sw;c.height=sh;
+  const x=c.getContext('2d');x.drawImage(im,0,0,sw,sh);
+  const d=x.getImageData(0,0,sw,sh).data;
+  const gray=new Float32Array(sw*sh);
+  for(let i=0,j=0;i<d.length;i+=4,j++)gray[j]=d[i]*.299+d[i+1]*.587+d[i+2]*.114;
+
+  // Perfil de bordas verticais (colunas) e horizontais (linhas)
+  const vx=new Float32Array(sw),hy=new Float32Array(sh);
+  for(let y=1;y<sh-1;y++){
+    const row=y*sw;
+    for(let xx=1;xx<sw-1;xx++){
+      const gx=Math.abs(gray[row+xx+1]-gray[row+xx-1]);
+      const gy=Math.abs(gray[row+sw+xx]-gray[row-sw+xx]);
+      vx[xx]+=gx;
+      hy[y]+=gy;
+    }
+  }
+  const bestPeriod=(sig,len,minCell,maxCell)=>{
+    // Remove tendência suave (média móvel) para destacar apenas linhas finas de grade
+    const w=Math.max(3,Math.round(minCell*.4));
+    const hp=new Float32Array(len);
+    for(let i=0;i<len;i++){
+      let sum=0,cnt=0;
+      for(let k=Math.max(0,i-w);k<=Math.min(len-1,i+w);k++){sum+=sig[k];cnt++}
+      hp[i]=Math.max(0,sig[i]-sum/cnt);
+    }
+    let bestP=0,bestScore=0,avgScore=0,tests=0;
+    const hi=Math.min(maxCell,Math.floor(len/6));
+    for(let p=minCell;p<=hi;p++){
+      // Autocorrelação em múltiplos lags (p, 2p, 3p) para confirmar periodicidade de grade
+      let sc=0,norm=0;
+      for(const mult of [1,2,3]){
+        const lag=p*mult;
+        if(lag>=len-4)break;
+        let dot=0,n1=0,n2=0;
+        for(let i=2;i<len-lag-2;i++){dot+=hp[i]*hp[i+lag];n1+=hp[i]*hp[i];n2+=hp[i+lag]*hp[i+lag]}
+        if(n1>0&&n2>0)sc+=(dot/Math.sqrt(n1*n2))/mult;
+        norm+=1/mult;
+      }
+      if(norm>0)sc/=norm;
+      avgScore+=sc;tests++;
+      if(sc>bestScore){bestScore=sc;bestP=p}
+    }
+    const mean=tests?avgScore/tests:0;
+    // Confiança: pico precisa se destacar claramente acima da média
+    const conf=bestP>0&&mean>0?bestScore/mean:0;
+    return {period:bestP,score:bestScore,conf};
+  };
+
+  const minC=Math.max(10,Math.floor(Math.min(sw,sh)/65));
+  const maxC=Math.floor(Math.min(sw,sh)/6);
+  const rx=bestPeriod(vx,sw,minC,maxC);
+  const ry=bestPeriod(hy,sh,minC,maxC);
+
+  // Se detectou grade nas duas direções com boa confiança, usa o passo médio quadrado
+  if(rx.conf>1.45&&ry.conf>1.45&&rx.score>.18&&ry.score>.18){
+    const ratio=rx.period/ry.period;
+    const cellPx=(ratio>.82&&ratio<1.22)?(rx.period+ry.period)/2:rx.period;
+    const cols=clamp(Math.round(sw/cellPx),6,80);
+    const rows=clamp(Math.round(sh/cellPx),4,80);
+    return {cols,rows,detected:true};
+  }
+  if(rx.conf>1.55&&rx.score>.22){
+    const cols=clamp(Math.round(sw/rx.period),6,80);
+    const rows=clamp(Math.round(sh/rx.period),4,80);
+    return {cols,rows,detected:true};
+  }
+  if(ry.conf>1.55&&ry.score>.22){
+    const rows=clamp(Math.round(sh/ry.period),4,80);
+    const cols=clamp(Math.round(sw/ry.period),6,80);
+    return {cols,rows,detected:true};
+  }
+  // Fallback inteligente: preserva a proporção exata da imagem com base no tamanho atual
+  const aspect=im.width/Math.max(1,im.height);
+  let cols=COLS,rows=Math.max(4,Math.round(COLS/aspect));
+  if(rows>60){rows=60;cols=clamp(Math.round(rows*aspect),6,80)}
+  return {cols,rows,detected:false};
+}
 
 /* ---------- textura procedural para neblina atmosférica animada ---------- */
 const mistTex=(()=>{
@@ -335,8 +436,9 @@ function connect(){
   ws.onclose=()=>{$('st').textContent='Desconectado – reconectando…';setTimeout(connect,2000)};
   ws.onmessage=e=>{const m=JSON.parse(e.data);
     if(m.t==='error'){joined=null;me=null;$('login').hidden=false;$('err').textContent=m.msg}
-    else if(m.t==='init'){me=m.me;if(m.sys)applySys(m.sys);$('swsys').hidden=false;$('st').textContent='Conectado como '+(me.gm?'MESTRE':'jogador')+(m.build?' · versão '+m.build:'');$('login').hidden=true;$('gmbar').hidden=!me.gm;tokens=m.tokens.map(fix);tokens.forEach(setImg);combat=m.combat||combat;docs=m.docs||[];if(!view.user)setTimeout(()=>{fitView(false);clampView();draw()},0);$('tabgm').hidden=!me.gm;renderDocs();fog=m.fog||fog;syncMistAnim();cfg.open=m.open!==false;lib=m.lib||[];setMap(m.map);logs=m.log;
+    else if(m.t==='init'){me=m.me;if(m.sys)applySys(m.sys);if(m.grid)applyGridDim(m.grid,true);$('swsys').hidden=false;$('st').textContent='Conectado como '+(me.gm?'MESTRE':'jogador')+(m.build?' · versão '+m.build:'');$('login').hidden=true;$('gmbar').hidden=!me.gm;tokens=m.tokens.map(fix);tokens.forEach(setImg);combat=m.combat||combat;docs=m.docs||[];if(!view.user)setTimeout(()=>{fitView(false);clampView();draw()},0);$('tabgm').hidden=!me.gm;renderDocs();fog=m.fog||fog;syncMistAnim();cfg.open=m.open!==false;lib=m.lib||[];setMap(m.map);logs=m.log;
       if(!sel&&tokens.length)sel=(tokens.find(t=>t.o===me.name)||tokens[0]).id;quick();renderLog();draw()}
+    else if(m.t==='grid'){applyGridDim(m.grid,true);if(m.fog)fog=m.fog;syncMistAnim();renderLib();draw()}
     else if(m.t==='full'){tokens=m.tokens.map(fix);tokens.forEach(setImg);if(!tokens.some(t=>t.id===sel))sel=null;quick();rerender();draw()}
     else if(m.t==='state'){const dl=drag&&tokens.find(k=>k.id===drag),keep=dl&&{x:dl.x,y:dl.y},old=Object.fromEntries(tokens.map(t=>[t.id,t.s]));
       tokens=m.tokens.map(t=>fix({...t,s:old[t.id],img:(tokens.find(o=>o.id===t.id)||{}).img}));if(keep){const t=tokens.find(k=>k.id===drag);if(t){t.x=keep.x;t.y=keep.y}}
@@ -373,7 +475,6 @@ function computeLit(){const lit=new Float32Array(N).fill(-1);
   for(const t of tokens){if(t.on===false||!(t.lr>0||t.pc!==false))continue;const r=rad(t);
     for(const i of litCells(t.x,t.y,r,fog.walls)){const d=Math.hypot(i%COLS-t.x,((i/COLS)|0)-t.y)/(r+.5);if(lit[i]<0||d<lit[i])lit[i]=d}}
   return lit}
-const fogC=document.createElement('canvas');fogC.width=COLS;fogC.height=ROWS;const fctx=fogC.getContext('2d');
 function drawToken(t){
   const z=t.z||1,x=t.x*CELL,y=t.y*CELL,S=z*CELL,im=IM[t.id];
   ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x+S/2,y+S-3,S*.36,S*.06,0,0,7);ctx.fill();
@@ -390,15 +491,12 @@ function drawMist(){
   const t=performance.now()*.001;
   ctx.save();
   ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
-  // Camada 1: neblina lenta deslizando para a direita e levemente para baixo
   const ox1=((t*14)%512+512)%512,oy1=((t*5+Math.sin(t*.3)*18)%512+512)%512;
   ctx.globalAlpha=.72;
   for(let x=ox1-512;x<W;x+=512)for(let y=oy1-512;y<H;y+=512)ctx.drawImage(mistTex,x,y);
-  // Camada 2: neblina em sentido oposto e escala maior para dar profundidade
   const ox2=((-t*9)%768+768)%768,oy2=((t*7+Math.cos(t*.25)*22)%768+768)%768;
   ctx.globalAlpha=.55;
   for(let x=ox2-768;x<W;x+=768)for(let y=oy2-768;y<H;y+=768)ctx.drawImage(mistTex,x,y,768,768);
-  // Vinheta sombria nas bordas do mapa para acentuar o clima de terror
   const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.28,W/2,H/2,Math.max(W,H)*.72);
   vg.addColorStop(0,'rgba(8,14,12,0)');
   vg.addColorStop(1,'rgba(6,11,10,.38)');
@@ -413,7 +511,7 @@ function draw(){
   if(mapImg)ctx.drawImage(mapImg,0,0,W,H);
   if(sysKey==='universus'&&!mapImg){for(let cy=0;cy<ROWS;cy++)for(let cx=0;cx<COLS;cx++){const X=cx*CELL+CELL/2,Y=cy*CELL+CELL/2;
     ctx.beginPath();ctx.arc(X,Y+2,11,0,7);ctx.fillStyle='rgba(0,0,50,.35)';ctx.fill();ctx.beginPath();ctx.arc(X,Y,11,0,7);ctx.fillStyle='rgba(255,255,255,.14)';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='rgba(255,255,255,.25)';ctx.stroke()}}
-  ctx.strokeStyle=cs.getPropertyValue('--grid');ctx.lineWidth=1;ctx.globalAlpha=mapImg?.5:1;ctx.beginPath();
+  ctx.strokeStyle=cs.getPropertyValue('--grid');ctx.lineWidth=1;ctx.globalAlpha=mapImg?.42:1;ctx.beginPath();
   for(let i=0;i<=COLS;i++){ctx.moveTo(i*CELL+.5,0);ctx.lineTo(i*CELL+.5,H)}
   for(let j=0;j<=ROWS;j++){ctx.moveTo(0,j*CELL+.5);ctx.lineTo(W,j*CELL+.5)}
   ctx.stroke();ctx.globalAlpha=1;
@@ -506,11 +604,20 @@ $('sel').addEventListener('click',e=>{const t=cur(),b=e.target.closest('button')
   if(b.dataset.q){t.hp=clamp(t.hp+ +b.dataset.q.split(':')[1],0,t.max);patch(t,{hp:t.hp},1);quick();draw()}});
 $('sel').addEventListener('change',e=>{const t=cur();if(!t)return;const d=e.target.dataset;if(e.target.id==='ow')tx({t:'owner',id:t.id,o:e.target.value});else if(d.lr!==undefined)tx({t:'tok',id:t.id,lr:+e.target.value});else if(d.grp!==undefined){let v=e.target.value;if(v==='__new'){v=(prompt('Nome da nova pasta:')||'').trim();if(!v){quick();return}}tx({t:'tok',id:t.id,grp:v})}else if(d.cbx!==undefined)tx({t:'combat',op:'cb',id:t.id,v:e.target.checked});else if(d.pcx!==undefined)tx({t:'combat',op:'pc',id:t.id,v:e.target.checked})});
 $('add').onclick=()=>tx({t:'add'});$('rst').onclick=()=>{if(confirm('Restaurar os personagens prontos? Isso apaga as alterações e o histórico.'))tx({t:'reset'})};
-$('mapb').onclick=()=>$('file').click();$('mapx').onclick=()=>tx({t:'map',data:null});
+$('mapb').onclick=()=>$('file').click();$('mapx').onclick=()=>{autoGridInfo='';tx({t:'map',data:null});renderLib()};
 $('file').onchange=()=>{const f=$('file').files[0];if(!f)return;const im=new Image();
-  im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');
-    c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-    tx({t:'map',data:c.toDataURL('image/jpeg',.82)})};im.src=URL.createObjectURL(f);$('file').value=''};
+  im.onload=()=>{
+    const det=detectGridFromImage(im);
+    const k=Math.min(1,2200/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    autoGridInfo=det.detected
+      ?`Grid detectado automaticamente: ${det.cols}×${det.rows} quadrados.`
+      :`Proporção da imagem ajustada para ${det.cols}×${det.rows} quadrados.`;
+    applyGridDim({cols:det.cols,rows:det.rows},true);
+    tx({t:'map',data:c.toDataURL('image/jpeg',.84),cols:det.cols,rows:det.rows});
+    renderLib();
+  };im.src=URL.createObjectURL(f);$('file').value=''};
 
 /* ----- ficha completa ----- */
 function openSheet(id){const tk=tokens.find(k=>k.id===id);if(tk&&hidden(tk))return;sel=id;tab=0;$('ov').hidden=false;rerender();quick();draw();renderLog()}
@@ -748,7 +855,7 @@ $('mini').addEventListener('click',e=>{const b=e.target.closest('button'),t=cur(
   if(b.dataset.m==='del'){tx({t:'unplace',id:t.id});sel=null;return}
   if(can(t)){t.hp=clamp(t.hp+ +b.dataset.m,0,t.max);patch(t,{hp:t.hp},1);quick();draw()}});
 /* ----- abas (celular) ----- */
-function setMob(){const m=innerWidth<=820;document.body.classList.toggle('m',m);if(m!==mob&&!$('ov').hidden)setTimeout(rerender,0);if(m&&!document.body.dataset.tab)document.body.dataset.tab='map';if(!m)delete document.body.dataset.tab;mob=m;resize()}
+function setMob(){const m=innerWidth<=820;document.body.classList.toggle('m',m);if(m!==mob&&!$('ov').hidden)setTimeout(rerender,0);if(m&&!document.body.dataset.tab)document.body.dataset.tab='map';if(!m){delete document.body.dataset.tab;wrapEl.style.aspectRatio=COLS+'/'+ROWS}else{wrapEl.style.aspectRatio=''}mob=m;resize()}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.body.dataset.tab=b.dataset.tab;
   [...$('tabs').children].forEach(x=>x.classList.toggle('on',x===b));if(b.dataset.tab==='map')setTimeout(resize,30);else window.scrollTo(0,0)});
 addEventListener('resize',setMob);if(window.ResizeObserver)new ResizeObserver(()=>resize()).observe(wrapEl);
@@ -782,7 +889,7 @@ function showDoc(m){
   fetch(m.data).then(r=>r.blob()).then(b=>{dUrl=URL.createObjectURL(b);dl.href=dUrl;dl.hidden=false;dl.download=m.name+'.pdf';
     db.innerHTML=`<iframe src="${dUrl}" title="${esc(m.name)}"></iframe>`}).catch(()=>{db.innerHTML='<p class="mut">Não foi possível exibir o arquivo.</p>'})}
 $('dx').onclick=()=>{$('dv').hidden=true;$('db').innerHTML=''};
-/* ----- biblioteca (mestre) + névoa ----- */
+/* ----- biblioteca (mestre) + tamanho do grid + névoa ----- */
 const closedF=new Set();
 function folders(pcs){const order=[];pcs.forEach(t=>{const g=t.grp||'Personagens',i=order.indexOf(g);if(i>=0)order.splice(i,1);order.push(g)});order.reverse();
   return order.map(g=>{const list=pcs.filter(t=>(t.grp||'Personagens')===g);
@@ -793,7 +900,12 @@ function renderLib(){
   const a=document.activeElement;if(a&&el.contains(a)&&/INPUT|SELECT/.test(a.tagName)&&a.type!=='checkbox')return;
   const pcs=tokens.filter(t=>t.pc!==false);
   const T=(k,l)=>`<button class="g${tool===k?' on':''}" data-tool="${k}">${l}</button>`;
-  el.innerHTML=`<div class="lib"><b>Colocar no mapa</b>${placing?`<p class="mut">Clique no mapa para colocar <b>${esc(placing.name)}</b> (Esc cancela)</p>`:'<p class="mut">Escolha e clique no mapa onde quer colocar.</p>'}
+  const curPreset=GRID_PRESETS.find(p=>p.cols===COLS&&p.rows===ROWS);
+  el.innerHTML=`<div class="lib"><b>Tamanho do Grid (${COLS}×${ROWS})</b>
+   <div class="row sm">${GRID_PRESETS.map(p=>`<button class="${curPreset&&curPreset.id===p.id?'':'g'}" data-gpre="${p.cols}:${p.rows}">${p.label}</button>`).join('')}</div>
+   <div class="row sm"><span class="mut">Personalizado</span><input id="gcols" type="number" min="6" max="80" value="${COLS}" style="width:54px"><span>×</span><input id="grows" type="number" min="4" max="80" value="${ROWS}" style="width:54px"><button class="g" data-gapply="1">Aplicar</button></div>
+   ${autoGridInfo?`<p class="mut" style="color:var(--acc);margin:4px 0 0">${esc(autoGridInfo)}</p>`:'<p class="mut" style="margin:4px 0 0">Ao enviar uma imagem em <b>Mapa…</b>, o grid identifica e ajusta o tamanho automaticamente.</p>'}</div>
+  <div class="lib"><b>Colocar no mapa</b>${placing?`<p class="mut">Clique no mapa para colocar <b>${esc(placing.name)}</b> (Esc cancela)</p>`:'<p class="mut">Escolha e clique no mapa onde quer colocar.</p>'}
    <div class="mut" style="margin-top:4px">Personagens</div>
    ${folders(pcs)}
    <div class="mut" style="margin-top:6px">${lib.length?'Criaturas do livro':''}</div>
@@ -809,6 +921,8 @@ function renderLib(){
   <div class="lib"><b>Backup da mesa</b><p class="mut">Salva tudo (fichas, mapa, documentos, pastas) em um arquivo. Use para levar a mesa para outro link ou restaurar depois que o servidor reiniciar.</p><div class="row"><button data-bk="exp">⬇ Exportar mesa</button><button class="g" data-bk="imp">⬆ Importar mesa</button></div></div>`}
 $('lib').addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.fold!==undefined){d.open?closedF.delete(d.dataset.fold):closedF.add(d.dataset.fold)}},true);
 $('lib').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.gpre){const[c,r]=d.gpre.split(':').map(Number);autoGridInfo='';tx({t:'grid',cols:c,rows:r});return}
+  if(d.gapply){const c=clamp($('gcols').value,6,80),r=clamp($('grows').value,4,80);autoGridInfo='';tx({t:'grid',cols:c,rows:r});return}
   if(d.placepc){const t=tokens.find(k=>k.id===d.placepc);placing={kind:'pc',id:d.placepc,name:t?t.n:''};cv.style.cursor='crosshair';tool='move'}
   else if(d.placecr){const c=lib.find(k=>k.key===d.placecr);placing={kind:'cr',key:d.placecr,name:c?c.name:''};cv.style.cursor='crosshair';tool='move'}
   else if(d.bk){if(d.bk==='exp')tx({t:'export'});else $('impfile').click();return}

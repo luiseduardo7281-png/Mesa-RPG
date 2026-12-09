@@ -76,11 +76,10 @@ Em telas estreitas aparece uma barra de abas (Mapa, Token, Combate, Rolagens, Do
 No mapa: um dedo arrasta o token ou move o mapa (se tocar no vazio), dois dedos fazem zoom (pinça); botões ＋ － ⤢ no canto.
 Ao tocar num token, uma barra rápida mostra PV, −1/+1 e "Ficha". A ficha abre em tela cheia.
 
-## Colocar coisas no mapa (mestre)
-O mapa começa vazio. No painel lateral, "Colocar no mapa": escolha um personagem ou uma criatura do livro
-(Afogado, Aughisk, Cria da Floresta, Ellén Trechend) e clique no mapa. Criaturas podem ser colocadas várias vezes.
-"Retirar" tira do mapa (personagens mantêm a ficha). Tamanho do token: 1×1 ou 2×2 (painel do token).
-Os desenhos dos tokens são as artes dos PDFs. Dá para trocar por qualquer imagem sua.
+## Tamanhos de grid, auto-detecção de imagem e colocar coisas no mapa (mestre)
+- **Tamanhos prontos:** no painel do mestre, escolha entre **Pequeno (16×10)**, **Médio (22×14)**, **Grande (32×20)**, **Enorme (44×28)** ou defina colunas e linhas personalizadas.
+- **Auto-ajuste ao enviar mapa:** ao clicar em **Mapa…** e escolher uma imagem, a plataforma analisa automaticamente as linhas do grid desenhado na imagem (por autocorrelação de gradientes) e ajusta as colunas, linhas e proporção do mapa para alinhar os quadrados perfeitamente.
+- **Colocar no mapa:** escolha um personagem ou uma criatura do livro (Afogado, Aughisk, Cria da Floresta, Ellén Trechend) e clique no mapa. Criaturas podem ser colocadas várias vezes. "Retirar" tira do mapa (personagens mantêm a ficha). Tamanho do token: 1×1 ou 2×2.
 
 ## Fichas liberadas
 Por padrão, qualquer jogador edita a ficha de qualquer personagem (opção do mestre, desmarcável).
