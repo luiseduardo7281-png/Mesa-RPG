@@ -5,7 +5,7 @@ const { presets, STD, CREATURES } = require('./chars');
 const U = require('./universus');
 
 const PORT = process.env.PORT || 3000;
-const BUILD = '2026-12-04.2';   // aparece no topo do site: confirma qual versão está rodando
+const BUILD = '2026-12-09.1';   // aparece no topo do site: confirma qual versão está rodando
 const GM_PASSWORD = process.env.GM_PASSWORD || 'mestre';
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const SYSF = { ordem: { file: path.join(DATA_DIR, 'state.json'), docs: path.join(DATA_DIR, 'docs') }, universus: { file: path.join(DATA_DIR, 'state-universus.json'), docs: path.join(DATA_DIR, 'docs-universus') } };
@@ -55,7 +55,7 @@ const blankAny = () => SYS === 'universus' ? cleanU({ sk: U.SKU.map(([n, a]) => 
 const presetsAny = () => SYS === 'universus' ? U.presets() : presets();
 const norm = () => {
   const pcRe = SYS === 'universus' ? /^u\d+$/ : /^t\d+$/;
-  state.tokens.forEach(t => { if (t.cb === undefined) t.cb = true; if (t.pc === undefined) t.pc = pcRe.test(t.id); });
+  state.tokens.forEach(t => { if (t.cb === undefined) t.cb = true; if (t.pc === undefined) t.pc = pcRe.test(t.id); if (!t.img) t.img = '/img/silhueta.png'; });
   state.docs = state.docs || [];
   if (SYS === 'ordem') {
     // migração (mesas já em andamento): adiciona personagens novos e completa fichas sem apagar nada
@@ -201,7 +201,7 @@ wss.on('connection', ws => {
           if (SYS === 'ordem' && !gm) { if (ns.rl.length !== t.s.rl.length) ns.rl = t.s.rl; else ns.rl.forEach((r, i) => { r.n = t.s.rl[i].n; }); }   // só o mestre cria, renomeia e remove relações
           t.s = ns; sheetB(t); } save(); break; }
       case 'add': if (!gm) return;
-        state.tokens.push({ id: 't' + Date.now().toString(36) + rd(99), n: 'Novo', sub: '', x: 1, y: 1, hp: 10, max: 10, c: '#c79a2b', o: '', cb: true, pc: false, on: true, z: 1, lr: 0, s: blankAny() });
+        state.tokens.push({ id: 't' + Date.now().toString(36) + rd(99), n: 'Novo', sub: '', x: 1, y: 1, hp: 10, max: 10, c: '#c79a2b', o: '', cb: true, pc: false, on: true, z: 1, lr: 0, img: '/img/silhueta.png', s: blankAny() });
         if (state.tokens.length > 60) state.tokens.shift();
         fullB(); save(); break;
       case 'reset': if (!gm) return; state.tokens = presetsAny().map(x => ({ ...x, s: cleanAny(x.s) })); state.log = []; state.combat = null; norm(); recalc();
@@ -248,7 +248,7 @@ wss.on('connection', ws => {
           return { id: t.id, n: str(t.n, 24), sub: str(t.sub, 40), x: clamp(t.x, 0, COLS - 1), y: clamp(t.y, 0, ROWS - 1), max, hp: Math.min(max, clamp(t.hp, 0, 99999)),
             c: /^#[0-9a-f]{6}$/i.test(t.c) ? t.c : '#555555', o: str(t.o, 20), cb: t.cb !== false, pc: !!t.pc, on: t.on !== false, z: t.z === 2 ? 2 : 1, lr: clamp(t.lr, 0, 12),
             cr: t.cr ? str(t.cr, 30) : undefined, grp: t.grp ? str(t.grp, 40) : undefined,
-            img: (typeof t.img === 'string' && (t.img.startsWith('/img/') || (t.img.startsWith('data:image/') && t.img.length < 450000))) ? t.img : null, s: cleanAny(t.s) }; });
+            img: (typeof t.img === 'string' && (t.img.startsWith('/img/') || (t.img.startsWith('data:image/') && t.img.length < 450000))) ? t.img : '/img/silhueta.png', s: cleanAny(t.s) }; });
         const files = d.files && typeof d.files === 'object' ? d.files : {}, docs = [];
         for (const x of (Array.isArray(S0.docs) ? S0.docs.slice(0, 60) : [])) { if (!x || typeof x.id !== 'string' || !/^[\w-]{1,40}$/.test(x.id)) continue;
           const meta = { id: x.id, name: str(x.name, 80) || 'Documento', mime: str(x.mime, 40), size: clamp(x.size, 0, 9e6), vis: !!x.vis };
@@ -269,7 +269,7 @@ wss.on('connection', ws => {
         norm(); seq = Math.max(seq, state.log.reduce((a, r) => Math.max(a, r.id || 0), 0)); save();
         liveClients(c => send(c, initMsg(c))); send(ws, { t: 'notice', msg: 'Mesa importada com sucesso.' }); break; }
       case 'img': { if (!canEdit(ws, t)) return;
-        t.img = (typeof m.data === 'string' && m.data.startsWith('data:image/') && m.data.length < 450000) ? m.data : null;
+        t.img = (typeof m.data === 'string' && m.data.startsWith('data:image/') && m.data.length < 450000) ? m.data : '/img/silhueta.png';
         bcast({ t: 'img', id: t.id, data: t.img }); save(); break; }
       case 'combat': { if (SYS !== 'ordem') return; const c = state.combat, op = m.op;
         if (op === 'pick') { if (!canEdit(ws, t)) return; const v = clamp(m.ph, -2, 2); if (v === -2) delete c.pick[t.id]; else c.pick[t.id] = v; }
