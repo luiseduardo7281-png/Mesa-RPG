@@ -1,4 +1,4 @@
-// RPG Universus – dados iniciais (modelo base de ficha + personagem Kira).
+// RPG Universus – dados iniciais (modelo base de ficha + personagens da pasta "Heróis do Acaso").
 const SKU = [['Atacar(espadas)','FOR'],['Atacar(socos)','FOR'],['Atacar(foices)','FOR'],['Atacar(machados)','FOR'],['Atacar(martelo)','FOR'],['Atacar(mangual)','FOR'],['Atacar(facas)','FOR'],['Atacar(cajados)','FOR'],['Atacar(lanças)','FOR'],
  ['Atacar(armas especiais)','FOR ou outro atributo da arma'],['Atirar(armas de fogo)','DES'],['Atirar(arcos)','DES'],['Atirar(balestras)','DES'],['Atirar(explosivos)','DES'],['Atirar(tecnologias)','INT'],['Arremessar','FOR'],
  ['Acrobacia','DES'],['Arcanismo','MAG'],['Atletismo','FOR ou VIG'],['Atuação','CAR'],['Enganação','CAR'],['Furtividade','DES'],['História','INT'],['Intimidação','CAR'],['Intuição','INT'],['Investigação','INT'],
@@ -8,7 +8,7 @@ const skills = vals => SKU.map(([n, a]) => ({ n, a, v: String(vals[n] ?? '0') })
 const ab = (g, n, t) => ({ g, n, t });
 
 const KIRA = {
-  id: 'u1', n: 'Kira', sub: '', x: 4, y: 5, hp: 57, max: 85, c: '#e4000f', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, img: '/img/kira.png',
+  id: 'u1', n: 'Kira', sub: '', x: 4, y: 5, hp: 57, max: 85, c: '#e4000f', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/kira.png',
   s: {
     idade: '156 Anos', altura: '1.91m', gen: 'Masculino', esp: 'Viltrumita/Andróide', cl: 'Combatente Berserker', tal: 'Lutador', deu: 'Satan',
     amb: 'Realizar o Pacto para trazer eles de volta', link: '',
@@ -56,4 +56,318 @@ Quando cresci e tive que lidar com a maioridade no meu planeta não foi fácil, 
     frag: `“1° role q eu dei com os cus doces”\n\n“Uma criança, querendo ficar com os brinquedos da escolinha para somente ele\neu, sem ter noção, subi em um escorregador\nquando estava descendo, eu nem consegui ver ou notar, mas, as mãos dele, com uma bola de areia, na frente\nele encheu meus olhos, boca, nariz de areia, eu não conseguia mais respirar ou enxergar, e eu sentia a areia em meus olhos, ela não queria sair”`
   }
 };
-module.exports = { SKU, GROUPS, skills, presets: () => [JSON.parse(JSON.stringify(KIRA))] };
+
+const ESME_RALDA = {
+  id: 'u2', n: 'Esme Ralda', sub: '', x: 6, y: 5, hp: 89, max: 89, c: '#2e8b57', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/silhueta.png',
+  s: {
+    idade: '167', altura: '2,01', gen: 'Indefinido/pronome feminino', esp: 'Gem', cl: 'Especialista Assassino', tal: 'Experimento', deu: 'Ateísmo',
+    amb: '???', link: '',
+    lv: 10, san: [50, 50], pe: [91, 91], pm: [20, 20],
+    def: '28', esq: '34', rd: '4 geral', mov: '22 ft', cred: 2055, pa: 0,
+    at: [1, 3, 3, 4, -1, 1],
+    sk: skills({ 'Atacar(armas especiais)': '10 + 10', 'Acrobacia': '6 + 6', 'Arcanismo': '10', 'Atletismo': '10', 'Furtividade': '15+4',
+      'Intuição': '5', 'Investigação': '5', 'Medicina': '5', 'Percepção': '10', 'Persuasão': '0 (-1D)', 'Prestidigitação': '5 (-1)', 'Sobrevivência': '5', 'Tática': '5' }),
+    cap: '2/6',
+    eq: [
+      { n: 'Garras Louva-Deus Luminosa', k: 'arma', dm: '8d10', cr: '18x3', tp: 'Cortante', md: 'Beskar(+2 no ataque e em CAR), Assassina, Maciça e Precisa', t: '' },
+      { n: 'Garras Louva-Deus Luminosa (Furtiva)', k: 'arma', dm: '10d10+3d10+25', cr: '11x4', tp: 'Cortante', md: 'Beskar, Assassina, Maciça, Precisa, deixa cego', t: 'Dano crítico: 40d10+3d10+25' },
+      { n: 'Placas Reforçadas', k: 'item', dm: '', cr: '', tp: '', md: '', t: '(Fluida: +3 em Iniciativa, fluida +2 DEF) (Pesa 1,5): Fornece +6 na defesa e 3 de penalidade.' },
+      { n: 'Máscara de Gás', k: 'item', dm: '', cr: '', tp: '', md: '', t: '(Pesa 0,5): Fornece +10 em testes de Atletismo contra efeitos que dependam de respiração.' }
+    ],
+    ab: [
+      ab(0, 'Mutação (Assimilação Vibracional)', 'Você recebe resistência a dano 4 e Característica de Anatomia ou uma Modificação Corporal à sua escolha. Entretanto, sofre −1D em Persuasão.'),
+      ab(0, 'Arma Gem', 'Gems possuem uma arma natural que elas invocam de acordo com sua personalidade e na qual combinaria mais com sua pedra. Escolha qualquer arma (exceto armas de fogo, explosivas ou especiais) para ser sua arma natural onde a cada 3 níveis o dano da arma aumenta em um passo de dano.'),
+      ab(0, '"Feita de amor"', 'Gems tem capacidade de se fundir com outra para se fortalecerem ou apenas demonstrar um ato grande de amor. Ao se fundir com uma outra Gem do mesmo tipo que o seu, seus atributos e perícias duplicam. Caso seja uma gem de outro tipo, os bônus são definidos pelo mestre de acordo com a fusão.'),
+      ab(0, 'Seres Iluminados', 'As Gems são seres feitos de pura luz sustentado por sua pedra e por isso não precisam de outras necessidades de outras raças como comer ou consumir líquidos. Gems são imunes a condições físicas, porém as condições mentais causam o dobro de efeito. Além de que caso tome metade de sua vida em um ataque, a Gem "pufa" e fica desacordada por 1d4+1 rodadas. Outro detalhe também que as Gems ao ficarem com 0 de vida não entram em morrendo, mas sim apenas viram a sua pedra, onde o inimigo precisa gastar uma ação padrão para destruir a pedra e matar a Gem permanentemente (para a Gem voltar a sua forma de luz, ela precisa receber qualquer tipo de cura externa ou espera por 1d4+1 rodadas ou mais a critério do mestre do quão grave foi o estrago).'),
+      ab(1, 'Eclético', 'Quando faz um teste de uma perícia, você pode gastar 4 PE para receber +5 nesta perícia.'),
+      ab(1, 'Crítico Fatal (Efeito Passivo)', 'Ao usar o ataque furtivo aumenta a chance de crítico em +1 para cada nível de ataque furtivo que você tenha, caso sua arma esteja envenenada aumenta a chance de crítico em 2.'),
+      ab(1, 'Ataque Furtivo', 'Você acerta alvos os quais você tenha alguma vantagem sofrem dano aumentado.\n1° Nível: Ao atingir um com um ataque corpo a corpo ou em alcance de 20ft que esteja: agarrado, desprevenido ou caído o alvo sofre 1d4 de dano adicional.\n2° Nível: Ao atingir um com um ataque corpo a corpo ou em alcance de 25ft que esteja: agarrado, desprevenido ou caído o alvo sofre 2d6 de dano adicional.\n3° Nível: Ao atingir um com um ataque corpo a corpo ou em alcance de 30ft que esteja: agarrado, desprevenido, caído, cego ou exposto o alvo sofre 3d8 de dano adicional.'),
+      ab(1, 'Manuseamento Perspicaz', '1 Nível: Penalidades de armaduras e equipamentos são reduzidas em 1 e causa +2 de dano por equipamento modificado ou equipamento especial quando dá um ataque furtivo limitado por metade do seu nível.\n2 Nível: Penalidades reduzidas em 2 e causa +5 de dano.\n3 Nível: Penalidades reduzidas em 4 e causa +10 de dano.'),
+      ab(1, 'Dos Assassinos (Níveis 1 a 5)', 'Você é um assassino treinado e que já realizou diversas missões assim aprimorando tanto o seu manuseio de equipamentos quanto os próprios equipamentos.\n1° Nível: Aprende 1 técnica de Combate, recebe 1 modificação gratuita e ataque extra com arma de uma mão gastando movimento e 12 PE.\n2° Nível: +1D de dano com armas de uma mão.\n3° Nível: +1 técnica de Combate, +2 modificações gratuitas, 2º ataque extra (+12 PE), +1D de dano e 15 PE aplica condição física no crítico/furtivo.\n4° Nível: 2º ataque extra (+10 PE), +2D de dano, margem de ameaça +2, 20 PE aplica 2 condições físicas.\n5° Nível: +1 técnica de Combate, +1 modificação gratuita, +3D de dano, multiplicador +1x, margem +2, 80 PE aplica 5 condições físicas ou mentais.'),
+      ab(2, 'Foda-se o panteão', 'Você ganha +1 PE por nível para cada pessoa no seu grupo (jogadores) que acredita em qualquer deus.'),
+      ab(2, 'Ignorante não, real sim', 'Você ganha +1D de dano contra aqueles que adoram qualquer deus.'),
+      ab(3, 'Ataque de Oportunidade', 'Se algum inimigo se mover perto de você (adjacente), você pode gastar 8 PE para atacar esse ser que se moveu. Caso seu ataque erre, você perderá a sua ação de movimento na próxima rodada.'),
+      ab(3, 'Não me ajoelho', 'Uma vez por cena, quando você for chegar a 0 pontos de vida e entrar em morrendo, você pode escolher se manter de pé e curar em 1d10+VIG de vida. Caso o dano fosse suficiente para deixar você em morrendo grave, você apenas resiste e fica com 1 de vida, caindo em morrendo com -30 de vida na próxima vez que entrar em morrendo.'),
+      ab(3, 'CAPOEIRA (Golpe de manobra / Gingado / Esquivo e te desarmo)', 'Golpe de manobra: Ao realizar um ataque contra qualquer alvo ganha uma ação de movimento.\nGingado: Gire um teste de destreza com acrobacia contra inteligência com percepção, caso o inimigo falhe, seus ataques viram ataques surpresa.\nEsquivo e te desarmo: Ao desviar de um ataque, gaste 9 de PE para dar um ataque contra a arma do usuário (força + atletismo ou destreza + acrobacia); caso falhe você lança a arma a 9 + FOR ft.'),
+      ab(4, 'Assimilação Vibracional', 'Pernas que fornecem +4 em furtividade e +6 em Acrobacia. Elas te deixam razoavelmente mais rápidas permitindo que tenha +1 de DES e permite atravessar objetos.'),
+      ab(4, 'Sandevistan', 'Ao ativar o Sandevistan, você recebe um turno inteiro (todas as rodadas de todos os inimigos que estiverem na cena) para você mesma, porém, caso tenha menos de 3 oponentes, você recebe fixamente 5 turnos a mais. Durante esses turnos todos os ataques são considerados desprevenidos e possuem a margem de ameaça aumentada em 2. Entretanto, no final que você usa essa modificação, você puffa por 1d4+Número de rodadas que realizou com o Sandevistan ligado. Ainda recebe +5 nas iniciativas. Você só pode usar essa modificação uma vez por semana.'),
+      ab(4, 'Incremental', 'Um chip que adiciona um segundo processador e uma mini IA em seu cérebro para auxiliá-lo a pensar rápido e fazer melhores escolhas. Recebe +2 em INT ou CAR a sua escolha.'),
+      ab(4, 'Natural Potence', 'Um implante posto em uma arma natural para fortalecê-la, o dado de dano dela sobe em um (d4->d6->d8...) e pode escolher qualquer tipo de dano (menos verdadeiro) para sua arma natural.'),
+      ab(5, 'Arma Natural', 'Com uma fisionomia estranha, seu corpo recebe uma arma natural. Ela pode usar tanto força quanto destreza no teste e nos cálculos, tem como dano Xd4, onde X é igual a metade do seu nível, crítico 2x e você escolhe entre um dos danos físicos para causar.')
+    ],
+    mods: [
+      { n: 'Vida Extra', t: 'Recebe +4 PV por nível.' },
+      { n: 'Perícias As. (Furtividade e Percepção)', t: 'Escolhe um número de perícias igual ao seu bônus de intelecto para elas serem aumentadas em +5, essas perícias não podem ser de ataque ou resistência, com esse bônus as perícias podem ultrapassar o seu limite natural.' },
+      { n: 'Domínio em arma (Armas Especiais)', t: 'Escolhe uma perícia de ataque, ao fazer testes dessa perícia recebe um bônus de +5.' },
+      { n: 'Maestria em arma', t: 'Armas que se apliquem em seu Domínio em arma recebem +1d de dano e o bônus no teste se torna +10.' },
+      { n: 'Renda Extra', t: 'Ganha o dobro do dinheiro inicial que recebe pela sua classe e passa a receber +250 créditos por nível, e aumenta o dinheiro recebido por realizar missões em 10%.' }
+    ], modcap: '5/5',
+    mg: [], mgdt: '', mgnote: '“O amor é a arma mais poderosa que existe — silenciosa, precisa, devastadora — mas quando você abandona quem é para executar seu golpe com perfeição, não é o outro que você destrói… é a própria essência do sangue que te mantém viva.”',
+    bio: `O nome Esme Ralda e meu corpo diferente das outras são umas das poucas coisas que carrego comigo desde minha criação em Homeworld. Aquele lugar barulhento e com todas aquelas luzes brilhando sempre trazem aquele ser… Mas meu passado não importa no momento, preciso sentir aqueles sentimentos denovo, denovo e denovo. O sangue escorrendo em minhas mãos e rosto é algo indescritível. O prazer a cada assasinato sempre melhor e mais violento que o outro. Porém, uma única regra me vem à cabeça toda vez que penso em matar alguém. A minha vítima deve ser apenas aquelas que cometeram algum ato profano.
+
+No planeta natal, lembro de quando estava ainda em treinamento pelas Diamantes e aperfeiçoando minha agilidade em combate, fui surpreendida com uma aparição repentina de um homem, com roupas de cores extravagantes e uma máscara, mesmo com essa extravagância, ele ainda parecia ser quase invisível quando quer. Ele estava conversando com as Diamantes sobre alguma coisa que não conseguia ouvir, porém, depois de um tempo, eles começaram a discutir e elas expulsaram esse homem do planeta. Após isso, lembro de começar outras daquelas malditas seções infernais…
+
+Mais um alvo, mais uma cabeça cortada. O trabalho continua cada vez mais fácil e você cada vez mais entediada. Tem alvos que não possuem quase resistência nenhuma a seus ataques e apenas caem mortos em segundos. Porém, um dia, um alvo pareceu muito interessante para você, um Diferente. Você não sabia muito sobre eles, porém, havia muito curiosidade de como eles se pareceriam durante a morte. Você planejou cada passo detalhadamente para concluir o assassinato com perfeição. Contudo, no momento do assassinato, algo inesperado aconteceu. Um outro mercenário já havia ido atrás dele antes de você. Ele já havia matado toda a tripulação e estava a caminho de terminar o serviço matando o Diferente. Chateada, mas ainda respeitando as regras de mercenário, você recuou e acabou voltando para sua base atrás de mais alvos interessantes. Depois disso, você recebeu um outro chamado para matar um outro Diferente em um tipo de cidade "Americana".`,
+    frag: `“Eu me lembro da primeira vez jogando skyrim no xbox do meu primo, eu tava fugindo dos guardas pq eu matei um porco de algum npc”\n\n“Lembro quando eu estava num acampamento perto da praia, eu encontrei uma criança e eu decidi apostar corrida contra ela, eu não era mais rápido então pra tentar ganhar eu cortei caminho passando por dentro de um salão de festas com chão de concreto, por causa da chuva de mais cedo eu escorreguei e cai, de repente minha memória corta e eu só lembro de olhar pro meu pé sangrando enquanto eu tava no chuveiro”\n\n“lembro de uma vez que meu primo tinha instalado uns bgl estranho em um computador do meu irmão/meu, eu fui mexer e abriu uma propaganda +18 e quem levou a culpa fui EU (detalhe eu tinha uns 8 anos)”\n\n"Lembro de várias vezes que eu assistia vídeos no youtube quando eu era criança, vídeos de minecraft, pokemon e outros jogos."`
+  }
+};
+
+const AYO = {
+  id: 'u3', n: 'Ayo', sub: '', x: 8, y: 5, hp: 198, max: 198, c: '#8a2be2', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/silhueta.png',
+  s: {
+    idade: '22 anos', altura: '1,90 cm', gen: 'Gênero-Fluido', esp: 'Anodita/Vampira', cl: 'Mago Druida/Mundano Fodástico', tal: 'Amigo dos Animais', deu: 'Os Guardiões',
+    amb: '(escolha a sua própria ambição Ber)', link: 'Sua vida inteira',
+    lv: 12, san: [48, 48], pe: [30, 30], pm: [115, 115],
+    def: '17 (26)', esq: '22 (31)', rd: '8 fisíca, 5 mágica, (12 de todo dano)', mov: '20 ft', cred: 6000, pa: 3,
+    at: [2, 2, 0, 1, 2, 3],
+    sk: skills({ 'Atacar(armas especiais)': '15', 'Arremessar': '3', 'Acrobacia': '10', 'Arcanismo': '20', 'Atletismo': '10',
+      'Atuação': '10', 'Enganação': '10', 'Lidar com animais': '5', 'Percepção': '5 + 8', 'Persuasão': '10' }),
+    cap: '2,5/7',
+    eq: [
+      { n: 'Socos', k: 'arma', dm: '3d6+FOR', cr: '20xMAX', tp: 'Impacto', md: '', t: '' },
+      { n: 'Runa de libertação', k: 'item', dm: '', cr: '', tp: '', md: '', t: '' },
+      { n: 'Chaveiro Canalizador (Pesa 0,2)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Tem a DT das suas habilidades ou magia aumentada em 2.' },
+      { n: 'Chaveiro Absorsor (Pesa 0,2)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Recebe 5 PM ao eliminar algum inimigo.' },
+      { n: 'Laço da Vida (Pesa 0,5)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Quando entrar em morrendo, pode usar e sair de morrendo com 1 de vida.' },
+      { n: 'Luva de Prata (Pesa 0,5)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Suas magias arcanas pessoais que concedem bônus na Defesa ou em testes de resistência têm esse bônus aumentado em +2.' },
+      { n: 'Manto de Ectonurita (Pesa 0,5)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Suas propriedades místicas aumentam o dano de magias em um dado do mesmo tipo.' },
+      { n: 'Tatuagem Iluminada (Arcanismo) (Pesa 0)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Tatua uma figura ou frase relacionada a alguma perícia e ganha +5 nela sem contar no limite.' },
+      { n: 'Tatuagem Iluminada (Atacar Armas Especiais) (Pesa 0)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Tatua uma figura ou frase relacionada a alguma perícia e ganha +5 nela sem contar no limite.' },
+      { n: '2 Símbolo da Vida (Pesa 0,3)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Ao destruir, cura 4d8+4 de vida.' },
+      { n: 'Celular Flip (Pesa 0,5)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'É um celular flip.' }
+    ],
+    ab: [
+      ab(0, 'Companheiro Animal (+5 Arcanismo / Modificado por Nascença)', 'Você consegue entender as intenções e sentimentos de animais, e pode usar Lidar de Animais para mudar a atitude deles. Além disso, possui um melhor amigo animal que fornece +5 em Arcanismo e no nível 7 fornece o bônus do talento Modificado por Nascença. Se morrer, você perde 20 de Sanidade permanentemente e fica perturbado até o fim da cena.'),
+      ab(0, 'Modificado por Nascença', 'Você obtém um MOD à sua escolha ignorando os requisitos. Porém, começa com metade da Sanidade.'),
+      ab(0, 'Ser de Mana', 'Você consegue ver e diferenciar traços de mana, recebendo +3 em testes para identificar magias ou para encontrar alguém que a tenha usado, além de receber +1 PM por nível e a cada 5 níveis aprende uma magia. Imune a doenças e venenos.'),
+      ab(0, 'Forma Anodita', 'Pode gastar 10 PM para assumir uma forma de pura energia: deslocamento de voo igual ao normal, RD física igual à MAG, ilumina como lâmpada e escolhe benefícios (PM temporários = nível+MAG; RD física/mágica = 2×MAG; reduz gasto de PM em 1/5 do nível; troca custo de habilidades por PM; +MAG na CD de magias; soma MAG+3 em testes; metade do dano mágico vira PM/PV temporário). A cada 5 níveis pode adicionar +1 benefício.'),
+      ab(0, 'Forma Gloriosa', 'Recebe +6 em testes de CAR (dobra se conquistar um alvo pelo carisma) e ganha Instinto Sanguinário, Presença Nefasta e Faro Aguçado (para cheiro de sangue).'),
+      ab(0, 'Escuridão Nefasta', 'Recebe o dobro de dano solar e possui fraquezas vampíricas.'),
+      ab(0, 'Mana Oculta', 'Toda recompensa que você receber vale o triplo, mas todos os caçadores de recompensa irão caçar você mais frequentemente.'),
+      ab(1, 'Conhecimento Arcano', 'Você começa com 2 magias iniciais e a cada nível upado, você poderá escolher uma das magias.'),
+      ab(1, 'Pessoa Normal', 'Toda jogada de carisma, você pode gastar 3 PE para ter vantagem nessa rolada.'),
+      ab(1, 'Companheiro Espiritual (Lobo Estelar)', '1° Nível: Pode agir no seu turno e realizar ações simples.\n5° Nível: Ganha +2 em ataque e defesa e pode realizar investidas ou voos curtos.\n10° Nível: Pode usar habilidades de uma classe e trilha até o nível 3.'),
+      ab(1, 'Ritual da Harmonia (Efeito Passivo)', 'Sempre que estiver em um ambiente natural (floresta, montanha, pântano, etc.), regenera 3 de PM e 2 de PV por turno.'),
+      ab(1, 'Desenvolvimento Radical', 'No primeiro nível e a cada 5 níveis pode receber um poder de outra trilha limitado ao nível 3 no máximo.'),
+      ab(1, 'Bazucas para que? Se temos os Socos (Efeito Passivo)', 'Seu dano do soco aumenta 1 passo de dano, e isso se segue a cada 5 níveis.'),
+      ab(1, 'Aura da Vida Selvagem (Níveis 1 a 3)', '1° Nível (5 PM): Aura de 10 ft onde aliados recebem +2 de DEF e 2 de cura por turno.\n2° Nível (8 PM): Aura de 15 ft onde inimigos sofrem -2 de acerto e aliados +2 DEF e 2 de cura.\n3° Nível (11 PM): Aura de 20 ft, inimigos -2 acerto, remove 1 condição negativa de um aliado e aliados +2 DEF e 2 de cura.'),
+      ab(1, 'Transmutação Selvagem (Níveis 1 a 5)', 'Altera sua forma para assumir características animais (Rato, Falcão, Escorpião, Polvo, Lobo, Pantera, Tubarão, Urso, Pterossauro) ganhando Características de Anatomia, PV e PE da forma. No nível 4/5 pode assumir a forma da raça de um ser senciente visto.'),
+      ab(1, 'Corpo Foda (Níveis 1 a 3)', 'Ganha +3 de vida e PE por nível e seus punhos causam +2 passos a mais do dano normal da sua força.'),
+      ab(1, 'Vigor do Touro (Níveis 1 a 3)', 'A cada nível você ganha +9 de vida a mais por subir de nível.'),
+      ab(2, 'Tenha Vontade', 'Gastando 8 PE, você pode retirar um efeito negativo que está te afetando (exceto Morrendo, Banho de Sangue, Submergido por Lava, Agarrado, Confuso, Doente).'),
+      ab(2, 'Potência Verde', 'Você recebe uma RD 5 contra magias, além de que suas magias causam 1d10 de dano a mais.'),
+      ab(3, 'Aura Lacerante', 'Uma criatura agressiva que terminar seu turno dentro de 15 fts de você deve realizar um teste de Atletismo com MAG (DT 25+Arcanismo). Em falha recebe Xd6 + MAG de dano mágico (X = metade do nível); em sucesso recebe metade.'),
+      ab(5, 'Instinto Sanguinário / Faro Aguçado / Olhos Sombrios', 'Instinto Sanguinário: +1/4 do nível na iniciativa.\nFaro Aguçado: vantagem em Percepção pelo olfato.\nOlhos Sombrios: ignora escuridão e recebe +5 em Percepção (+1 a cada 4 níveis).')
+    ],
+    mods: [
+      { n: 'Magia é pros Fortes', t: 'Aumenta a DT de suas magias em +5, e recebe resistência a dano físico igual ao dobro da sua MAG.' },
+      { n: 'Atributo Extra', t: 'Ganha +1 ponto de atributo instantaneamente para adicionar em qualquer atributo de sua escolha.' },
+      { n: 'Magia Extra', t: 'Recebe +2 PM por nível.' },
+      { n: 'Magia Complexa', t: 'Aumenta a DT de suas magias em +10, mas diminui a DT de suas outras habilidades não mágicas em -5.' }
+    ], modcap: '4/6',
+    mgdt: '58', mgnote: 'Círculo 1: 1 PM | Círculo 2: 5 PM | Círculo 3: 10 PM',
+    mg: [
+      { n: 'Aparatar', tp: 'Arcana 1 (Transmutação)', ex: 'Movimento', al: '30 ft', ta: 'Você', du: 'Instantânea', t: 'Você se teletransporta para qualquer direção que estiver olhando; 1/4 do nível vezes por cena pode usar como reação.' },
+      { n: 'Compreensão', tp: 'Universal 1 (Adivinhação)', ex: 'Padrão', al: 'Toque', ta: '1 criatura ou texto', du: 'Cena', t: 'Entende idiomas escritos/falados, sentimentos de animais ou ouve pensamentos (Arcanismo anula).' },
+      { n: 'Detectar Ameaças', tp: 'Divina 1 (Adivinhação)', ex: 'Padrão', al: 'Pessoal', ta: 'Esfera de 50 ft', du: 'Instantânea', t: 'Percebe a presença e localização de criaturas hostis na área, mesmo através de barreiras.' },
+      { n: 'Mísseis Mágicos', tp: 'Arcana 1 (Evocação)', ex: 'Padrão', al: 'Médio', ta: 'Até 3 criaturas', du: 'Instantânea', t: 'Lança 3 setas de energia que causam 2d6+1d10+1 pontos de dano de magia cada.' },
+      { n: 'Névoa', tp: 'Universal 1 (Convocação)', ex: 'Padrão', al: 'Curto', ta: 'Nuvem 20 ft raio', du: 'Cena', t: 'Névoa espessa obscurece a visão (camuflagem a 10 ft, camuflagem total a 15 ft).' },
+      { n: 'Controlar Plantas', tp: 'Divina 1 (Transmutação)', ex: 'Padrão', al: 'Curto', ta: 'Quadrado 30 ft', du: 'Cena', t: 'Plantas enredam criaturas na área (Acrobacia anula) e criam terreno difícil.' },
+      { n: 'Orientação', tp: 'Divina 1 (Adivinhação)', ex: 'Movimento', al: 'Curto', ta: '1 criatura', du: 'Cena', t: 'Alvo rola um dado adicional em perícias baseadas no atributo escolhido.' },
+      { n: 'Mergulho Desolador', tp: 'Arcana 2 (Evocação)', ex: 'Padrão', al: 'Pessoal', ta: 'Círculo de 10 ft', du: 'Instantânea', t: 'Explosão de mana que causa 6d12+1d10 em todas as criaturas na área (Acrobacia reduz à metade).' },
+      { n: 'Espírito Vingativo', tp: 'Arcana 2 (Evocação)', ex: 'Padrão', al: 'Médio', ta: 'Linha', du: 'Instantânea', t: 'Projétil de alma que causa 5d10+1d10+5 de dano mágico (Acrobacia reduz).' },
+      { n: 'Purificação', tp: 'Divina 2 (Evocação)', ex: 'Padrão', al: 'Toque', ta: '1 criatura', du: 'Instantânea', t: 'Remove uma condição negativa (Abalado, Apavorado, Cego, Envenenado, Paralisado, etc.).' },
+      { n: 'Velocidade Arcana', tp: 'Arcana 2 (Transmutação)', ex: 'Padrão', al: 'Curto', ta: '1 criatura', du: 'Cena', t: 'Alvo realiza uma ação padrão ou de movimento adicional por turno (não pode lançar magias).' },
+      { n: 'Chuva Ácida', tp: 'Paranormal 3 (Paranormal)', ex: 'Padrão', al: 'Curta', ta: '60 ft raio', du: 'Instantânea', t: 'Chuva de lodo causa 8d12+1d10+18 de dano de morte e deixa alvos fracos e vulneráveis pela cena.' },
+      { n: 'Corpo Fantasma', tp: 'Paranormal 3 (Necromancia)', ex: 'Padrão', al: 'Pessoal', du: 'Sustentada', ta: 'Você', t: 'Concede +7+2 de defesa e 10+2 de resistência a todos os danos físicos.' },
+      { n: 'Tentáculos de Trevas', tp: 'Arcana 3 (Necromancia)', ex: 'Padrão', al: 'Médio', ta: 'Círculo 18 ft raio', du: 'Cena', t: 'Tentáculos agarram (Arcanismo) e esmagam causando 6d12+4+1d10 de dano de trevas por turno.' },
+      { n: 'Servo Morto-Vivo', tp: 'Universal 3 (Necromancia)', ex: 'Completa', al: 'Toque', ta: '1 cadáver', du: 'Instantânea', t: 'Transforma cadáver em esqueleto ou zumbi aliado com metade dos PV reais.' }
+    ],
+    bio: '', frag: ''
+  }
+};
+
+const CICATRIZ = {
+  id: 'u4', n: 'Cicatriz', sub: '', x: 10, y: 5, hp: 118, max: 118, c: '#708090', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/silhueta.png',
+  s: {
+    idade: '22 anos', altura: '1,98 cm', gen: 'Masculino', esp: 'Osmosiano', cl: 'Especialista? Suporte?', tal: 'Bugado', deu: '???',
+    amb: '???', link: 'Cicatriz Lore',
+    lv: 10, san: [44, 44], pe: [110, 110], pm: [0, 0],
+    def: '23', esq: '17', rd: '10, imunidade à impacto.', mov: '17 ft', cred: 0, pa: 4,
+    at: [3, 2, 4, 2, 0, -1],
+    sk: skills({ 'Atacar(socos)': '20', 'Atacar(armas especiais)': '10', 'Acrobacia': '5', 'Atletismo': '10',
+      'Furtividade': '5', 'Intuição': '10', 'Medicina': '7', 'Percepção': '5', 'Profissão': '5', 'Sobrevivência': '10' }),
+    cap: '7,5/8',
+    eq: [
+      { n: 'Soco', k: 'arma', dm: '3d12+3', cr: '20x/max', tp: 'Impacto', md: '', t: '' },
+      { n: 'Fragmento de Reri (Peso 1)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Obs: Absorva Reri em casos essenciais, um material volátil demais para seu corpo.' },
+      { n: 'Fragmento de Pedra (Peso 1)', k: 'item', dm: '', cr: '', tp: '', md: '', t: '' },
+      { n: 'Fragmento de Ferro (Peso 1)', k: 'item', dm: '', cr: '', tp: '', md: '', t: '' },
+      { n: 'Fragmento de Vibranium (Peso 1)', k: 'item', dm: '', cr: '', tp: '', md: '', t: '' },
+      { n: 'Dedo de Tetramando (Peso 1)', k: 'item', dm: '', cr: '', tp: '', md: '', t: '' },
+      { n: 'Cabelo de Kryptoniano (Peso 1)', k: 'item', dm: '', cr: '', tp: '', md: '', t: '' },
+      { n: 'Fragmento da Jasper (Peso 0,5)', k: 'item', dm: '', cr: '', tp: '', md: '', t: '' },
+      { n: 'Botão de Chamado do Capitão América (Peso 1)', k: 'item', dm: '', cr: '', tp: '', md: '', t: '' }
+    ],
+    ab: [
+      ab(0, 'Modificado de Nascença', 'Você obtém um MOD à sua escolha ignorando os requisitos. Porém, começa com metade da Sanidade.'),
+      ab(0, 'Absorção Por Osmose (Material / Energética / Vital / Genética)', 'Material: Absorve um material recebendo RD, Defesa e Dano Extra desarmado (+3 a cada 5 níveis) e transforma os punhos em arma corpo a corpo (ação de movimento).\nEnergética: RD 10 a Energia/Elemental; reação + 8 PE reduz dano pela metade e converte em PE/PM temporários para disparar rajadas (1d6+1 por ponto).\nVital: Drena 2d8+MAG PV/PE/PM (ignora RD) e ganha metade em pontos temporários.\nGenética: Absorve DNA adquirindo bônus/habilidade racial na cena ou permanente (até 1/5 do nível).'),
+      ab(0, 'O Que Os Pobres Têm', 'Recebe 50% a menos dos créditos multiversais por nível até o nível 10, e caçadores de recompensa o perseguem mais frequentemente.'),
+      ab(1, 'Eclético', 'Quando faz um teste de uma perícia, você pode gastar 4 PE para receber +5 nesta perícia.'),
+      ab(1, 'Olhos Sempre Abertos', 'Recebe uma reação extra por turno (+1 a cada 5 níveis) para técnicas de combate e poderes de especialista.'),
+      ab(1, 'Desenvolvimento Radical', 'Recebe poderes de outra trilha limitado ao nível 3 (Frenesi de Combate, Resistência à Dor e Papai Ama, Papai Cuida).'),
+      ab(1, 'Frenesi de Combate (Níveis 1 e 2)', 'Gastando 5 PE, entra em frenesi por 1d4 rodadas: +5 no acerto e +10 no dano, só podendo realizar ataques.'),
+      ab(1, 'Revigorar Amigos (Níveis 1 a 4)', '1° Nível: 5 PE + completa cura 1d6 PV ou sanidade.\n2° Nível: 5 PE + padrão cura 2d6.\n3° Nível: 10 PE + padrão cura 4d6+INT/CAR em múltiplos aliados.\n4° Nível: 15 PE + padrão cura 6d8+INT/CAR de dois status (PV/sanidade) e +15 PE remove condição física.'),
+      ab(1, 'Corpo Foda (Níveis 1 a 4)', 'Ganha +4 de vida e PE por nível, punhos causam +4 passos a mais de dano, RD física 5 e +6 ft de movimento.'),
+      ab(1, 'Lutador de Artes Marciais', 'Passivo: +1d de dano e +2d no ataque desarmado.\nPoderoso Soco do Dragão (16 PE): Triplo do dano desarmado e empurra 25 ft.\nDança do Dragão (24 PE): Ataque giratório em todos adjacentes.\nDragão Inverso (32 PE): Investida longa, troca de lugar com o alvo, -15 DEF e -20 ft.\nMarra do Dragão (40 PE): Obriga inimigos a atacarem você, ficando imune e refletindo o dano.'),
+      ab(2, 'Sugalita', 'Você pode gastar 8 PM para passar um quarto do dano mágico tomado de volta para o seu oponente.'),
+      ab(2, 'Absorção Perfeita', 'Gastando 10 PE pode ganhar um quarto do dano recebido em PM temporária.'),
+      ab(3, 'Não Me Ajoelho', 'Uma vez por cena, ao chegar a 0 PV, mantém-se de pé e cura 1d10+VIG PV.'),
+      ab(3, 'Boxe (Manda Um Jab!)', 'Gastando 10 PE, pode realizar mais um ataque desarmado.'),
+      ab(5, 'Carapaça Mutante (Imunidade a Impacto)', 'Recebe RD física igual a 1/4 do nível e imunidade a dano de Impacto.')
+    ],
+    mods: [
+      { n: 'Atributo Extra', t: 'Ganha +1 ponto de atributo instantaneamente para adicionar em qualquer atributo de sua escolha.' },
+      { n: 'Domínio Em Arma (Socos)', t: 'Escolhe uma perícia de ataque, ao fazer testes dessa perícia recebe um bônus de +5.' },
+      { n: 'Maestria Em Arma', t: 'Armas que se apliquem em seu Domínio Em Arma recebem +1d de dano e o bônus no teste se torna +10.' }
+    ], modcap: '3/5',
+    mg: [], mgdt: '', mgnote: '', bio: '', frag: ''
+  }
+};
+
+const ESME = {
+  id: 'u5', n: 'Esme', sub: '', x: 12, y: 5, hp: 73, max: 73, c: '#3cb371', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/silhueta.png',
+  s: {
+    idade: '167 anos', altura: '1,97', gen: 'Feminino', esp: 'Gem', cl: 'Mundano Usuário de Stand', tal: 'Experimento', deu: 'Killbane',
+    amb: 'Ser livre, sair da vida de mercenária', link: '',
+    lv: 7, san: [41, 41], pe: [23, 23], pm: [43, 43],
+    def: '21', esq: '22', rd: '4 geral', mov: '20 FTs', cred: 0, pa: 0,
+    at: [0, 2, 1, -1, 2, 4],
+    sk: skills({ 'Atacar(socos)': '10+5', 'Atacar(armas especiais)': '5', 'Atirar(tecnologias)': '5', 'Arremessar': '5+2',
+      'Acrobacia': '10+2', 'Arcanismo': '10', 'Atletismo': '10+2', 'Atuação': '0+2', 'Enganação': '5+2', 'Furtividade': '0+2',
+      'Intimidação': '5+2', 'Lidar com animais': '5+2', 'Persuasão': '5+2', 'Prestidigitação': '5+2' }),
+    cap: '0/5',
+    eq: [
+      { n: 'Manoplas Brincalhonas', k: 'arma', dm: '10d12+12+DES', cr: '20xMAX', tp: 'Impacto', md: 'Beskar', t: 'Beskar: +2 em testes de ataque e +2d de dano; +2 em testes não-ataque baseados em CAR, DES ou FOR.' },
+      { n: 'Tatuagem Iluminada (Atacar Socos) (Pesa 0)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Ganha +5 em Atacar(socos) sem contar no limite.' },
+      { n: 'Tatuagem Iluminada (Acrobacia) (Pesa 0)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Ganha +5 em Acrobacia sem contar no limite.' }
+    ],
+    ab: [
+      ab(0, 'Mutação (Natural Potence)', 'Você recebe resistência a dano 4 e Característica de Anatomia ou Modificação Corporal à escolha. Sofre −1D em Persuasão.'),
+      ab(0, 'Arma Gem', 'Invoca arma natural de acordo com sua pedra; a cada 3 níveis o dano aumenta em um passo.'),
+      ab(0, '“Feita de Amor”', 'Capacidade de se fundir com outra Gem para se fortalecerem (duplica atributos e perícias com Gem do mesmo tipo).'),
+      ab(0, 'Seres Iluminados', 'Feita de pura luz sustentada pela pedra: imune a condições físicas, condições mentais têm dobro de efeito; ao tomar metade da vida em um ataque "pufa" por 1d4+1 rodadas; a 0 PV vira pedra.'),
+      ab(1, 'Pessoa Normal', 'Toda jogada de carisma, você pode gastar 3 PE para ter vantagem nessa rolada.'),
+      ab(1, 'Habilidade do Stand (Efeito Passivo)', 'Escolhe um poder de uma classe à sua escolha para o seu stand possuir, evoluindo com seu nível.'),
+      ab(1, 'Bacalhaça', 'Toda adversidade que você presenciar (ataque, armadilha, etc.) com o stand perto se torna algo mais engraçado e trapalhão (armadilha vira casca de banana, chão fica molhado, etc.).'),
+      ab(1, 'Vitalidade do Stand (Efeito Passivo)', 'O atributo MAG soma no ganho de vida (3+VIG+MAG por nível).'),
+      ab(1, 'Força do Stand (Níveis 1 a 4)', '1° Nível: MAGd6+3 | 2° Nível: MAGd8+6 | 3° Nível: MAGd10+9 | 4° Nível: MAGd12+12 de dano no ataque.'),
+      ab(1, 'Alcance do Stand (Níveis 1 e 2)', '1° Nível: 30 FT | 2° Nível: 50 FT.'),
+      ab(1, 'Velocidade do Stand (Níveis 1 a 4)', '1° Nível: 2 ataques (-1) | 2° Nível: 3 ataques (-1) | 3° Nível: 4 ataques (-2) | 4° Nível: 5 ataques (-2).'),
+      ab(1, 'Corpo Foda (Níveis 1 e 2)', 'Ganha +2 de vida e PE por nível e seus punhos causam +1 passo a mais de dano.'),
+      ab(2, 'Lucha Lucha', 'Você adquire a habilidade Corpo Foda no nível 2, evoluindo a cada 5 níveis.'),
+      ab(3, 'Artista Marcial · BOXE', 'Direto: Aumenta o dano de ataques desarmados em um passo e soma DES no dano desarmado.\nPosição de defesa: Gastando movimento, reduz ft pela metade e ganha +10 de defesa.\nMANDA UM JAB!: Gastando 10 PE, realiza mais um ataque desarmado.'),
+      ab(4, 'Natural Potence', 'Implante posto em uma arma natural para fortalecê-la: sobe o dado de dano em um passo e escolhe qualquer tipo de dano (menos verdadeiro).')
+    ],
+    mods: [
+      { n: 'Domínio em arma (Soco)', t: 'Escolhe uma perícia de ataque, ao fazer testes dessa perícia recebe um bônus de +5.' }
+    ], modcap: '1/3',
+    mg: [], mgdt: '', mgnote: '',
+    bio: `Me lembro de poucas coisas antes dos experimentos, apenas flashes e memórias mais afetivas para mim. Como minhas missões com minhas colegas ametistas e quando conheci a Hessonita da Colônia 413. Depois só poucos traços de momentos vividos onde a gente não era EsmeRalda. Ficar separadas tornava nossas formas instáveis e dolorosas de se manter por muito tempo. Normalmente fazemos isso para podermos discutirmos o que iríamos fazer a seguir, mesmo que EsmeRalda tivesse outras intenções. Ralda me falou que gostava do que a gente fazia, deixava ela se sentir poderosa e grande denovo, já que Esmeralda era uma das mercenárias mais temidas. Eu já acredito que devíamos dar um jeito de sair dessa vida e consertar o que nos foi quebrado.`,
+    frag: ''
+  }
+};
+
+const NULLY = {
+  id: 'u6', n: 'Nully', sub: 'Desertor Vazio', x: 14, y: 5, hp: 105, max: 105, c: '#2f3542', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/silhueta.png',
+  s: {
+    idade: '??? anos', altura: '93 cm', gen: 'Não Binário', esp: 'Vazio', cl: 'Combatente Paladino', tal: 'Profetizado', deu: '??? (Neutro)',
+    amb: 'Nully ser elu mesma', link: '',
+    lv: 11, san: [10, 10], pe: [74, 74], pm: [51, 51],
+    def: '25', esq: '22+5 (27)', rd: '6 geral / 17 físico (Ruptura: imune a armas normais/punhos livres)', mov: '17 fts', cred: 150, pa: 2,
+    at: [0, 2, 2, 1, -1, 4],
+    sk: skills({ 'Atacar(armas especiais)': '10+5', 'Arremessar': '5', 'Acrobacia': '5', 'Arcanismo': '15+5', 'Atletismo': '10',
+      'Furtividade': '5', 'História': '5', 'Intuição': '5', 'Investigação': '5', 'Percepção': '10', 'Prestidigitação': '2', 'Sobrevivência': '5', 'Tática': '5' }),
+    cap: '7/7',
+    eq: [
+      { n: 'Ferrão Amaldiçoado', k: 'arma', dm: '4d8+FOR+MAG(4)', cr: '17x3', tp: 'Cortante', md: 'Maciça, Drenadora, Escamas de Godzilla', t: 'Drenadora: Crítico deixa criatura Fraca pela cena e cura metade do dano em PV temporário.\nEscamas de Godzilla: +2d de dano e ganha metade do custo de magias recebidas em PM.' },
+      { n: 'Ferrão Magia', k: 'arma', dm: '4d8+3d6+2xMAG', cr: '17x3', tp: 'Dano vazio', md: '', t: '' },
+      { n: 'Mochila Pequena', k: 'item', dm: '', cr: '', tp: '', md: '', t: '+2 espaços de inventário.' },
+      { n: 'Placas (Delicada) (1,5)', k: 'item', dm: '', cr: '', tp: '', md: '', t: '' },
+      { n: 'Tatuagem Iluminada (Atacar especiais)', k: 'item', dm: '', cr: '', tp: '', md: '', t: '' },
+      { n: 'Manto da Hornet (0.5)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Vantagem em testes de acrobacia, +5 em esquiva, enquanto estiver vestindo poderá usar um estilo de combate (trocável a cada descanso).' },
+      { n: 'Chaveirinho de louva a deus / Cachecol vermelho de seda / Cristal Verde de Burnet / Pedaços de seda', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Bilhete do Stan Lee <3 ("tava desconfortável dormir ai")\nBilhete Esme: “se em alguma exploração vc encontrar o nome \'yoshikage joao\' me avise por favor.”' }
+    ],
+    ab: [
+      ab(0, 'Carapaça Vazia', 'Corpo inteiramente vazio: não possui barra de sanidade normal, imune a condições mentais e recebe o Ferrão dos Insetos, Devorador de Energia e Corpo Minúsculo.'),
+      ab(0, 'Vazio Controlado', 'Recebe Foco ou Vincular; todas as magias causam dano mágico de Vazio e Espírito Vingativo, Mergulho Desolador e Espectros Uivantes evoluem para Alma Sombria, Escuridão Descente e Grito do Abismo.'),
+      ab(0, 'Receptáculo Quebrado', 'Ao zerar a vida, renasce no último descanso como alma (1 PV, 0 PE) e precisa recuperar seus itens em até 5 horas ou o vazio toma sua cabeça. Limite máximo de 5 MODs.'),
+      ab(0, 'Devorador de Energia', 'Ao passar em teste de resistência contra habilidade mágica, recebe 5 PM temporários (até 1/4 do nível por cena).'),
+      ab(0, 'Corpo Minúsculo (Passiva)', 'Você recebe vantagem nos testes de resistência e perícia de DES.'),
+      ab(1, 'Ataque Especial', 'Gasta 5 PE para +5 no ataque ou dano (+3 PE para cada +5 adicional a cada 5 níveis).'),
+      ab(1, 'Luta ou Fuga / Abraçando a Escuridão', 'Recebe +5 em Arcanismo e +10 PE temporários ao ver sinal de sua premonição. Na sombra, ganha +5 de furtividade pela cena.'),
+      ab(1, 'Bênção do Guerreiro Sagrado / Crença Total / Múltipla Devoção', 'Soma MAG no ganho de PV e PE por nível e metade da MAG em VIG; pode pegar 3 bênçãos de sua divindade e adorar uma segunda divindade.'),
+      ab(1, 'Conhecimento Divino / Golpe Sagrado (Níveis 1 a 3)', 'Golpe Sagrado: Gasta 3/5/7 PE + movimento para causar +2d6/+3d6/+4d6 (ou +4d6/+5d6/+6d6 na Ruptura) de dano adicional, atacar com MAG e reduzir defesa do alvo.'),
+      ab(1, 'Aura da Justiça / Aura do Bastião / Aura Reforçada', 'Auras em 5 a 20 ft que concedem bônus de ataque, PV temporários, RD necrótica e +6 DEF para aliados (ou -6 DEF nos inimigos na Ruptura), além de RD física igual ao nível.'),
+      ab(2, 'ORDEM! / "VOCÊ NÃO PODE ALTERAR O DESTINO" / O PAI TA ON! / TELEPATIA MÍSTICA', 'ORDEM! (10 PM): Arcanismo + MAG (DT 15+Arcanismo) ou alvo perde próximo turno.\nVOCÊ NÃO PODE ALTERAR O DESTINO (15 PM): Avança uma rodada inteira.\nO PAI TA ON!: Concede Raio Solar.\nTELEPATIA MÍSTICA (6 PM): Marca até 3+INT alvos com runa telepática.')
+    ],
+    mods: [
+      { n: 'Magia Extra', t: 'Recebe +2 PM por nível.' },
+      { n: 'Magia é pros Fortes', t: 'Aumenta a DT de suas magias em +5, e recebe resistência a dano físico igual ao dobro da sua MAG.' }
+    ], modcap: '2/5',
+    mgdt: '33 (Ruptura: 37)', mgnote: 'Versão Ruptura da Casca: Nv 10, PV 195, PE 167, PM 146, MAG 8, 3 ataques por ação padrão.',
+    mg: [
+      { n: 'Foco / Absorver Vazio', tp: 'Divina 1 (Transmutação)', ex: 'Padrão', al: 'Pessoal', ta: 'Você', du: 'Instantânea', t: 'Recupera 3d6+2 PV (ou Xd6+2 PV na Ruptura, X = nível) e retira condição negativa.' },
+      { n: 'Aparatar / Avanço Sombrio', tp: 'Arcana 1 (Transmutação)', ex: 'Movimento', al: '30 ft', ta: 'Você', du: 'Instantânea', t: 'Teleporta para onde estiver olhando; pode usar como reação.' },
+      { n: 'Concentração de Combate / Consumir Destino', tp: 'Arcana 1 (Adivinhação)', ex: 'Movimento', al: 'Pessoal', ta: 'Você', du: '1 rodada', t: 'Rola dois dados no ataque e usa o melhor (três dados na Ruptura).' },
+      { n: 'Detectar Ameaças / Domínio do Vazio', tp: 'Divina 1 (Adivinhação)', ex: 'Padrão', al: 'Pessoal', ta: 'Esfera 50 ft', du: 'Instantânea', t: 'Percebe presença e localização de criaturas hostis na área.' },
+      { n: 'Raio Solar / Raio Vazio', tp: 'Divina 2 (Evocação)', ex: 'Padrão', al: 'Médio', ta: 'Linha', du: 'Instantânea', t: 'Causa 3d8+5 (6d8+5 na Ruptura) de dano e deixa Ofuscado por 1 rodada.' },
+      { n: 'Espírito Vingativo / Alma Sombria', tp: 'Arcana 2 (Evocação)', ex: 'Padrão', al: 'Médio', ta: 'Linha', du: 'Instantânea', t: 'Causa 4d10+5 de dano mágico. Alma Sombria (+5 PM): 8d10+10 sem resistência.' },
+      { n: 'Velocidade Arcana / Velocidade Obscura', tp: 'Arcana 2 (Transmutação)', ex: 'Padrão', al: 'Curto', ta: '1 criatura', du: 'Cena', t: 'Alvo realiza uma ação padrão ou de movimento adicional por turno.' },
+      { n: 'Espectros Uivantes / Gritos do Abismo', tp: 'Arcana 2 (Evocação)', ex: 'Padrão', al: 'Pessoal', ta: 'Cone de 15 ft', du: 'Instantânea', t: 'Causa 12d6+5 divididos na área. Gritos do Abismo (+5 PM): 16d8+10 de dano.' }
+    ],
+    bio: `Desde de meu nascimento minha família sempre foi destinada a um destino maior e glorioso em prol do povo de Hollownest. Eu nunca acreditei nisso, meus irmãos se matavam e eram abandonados todos os dias atrás dessa meta que nosso pai propôs. Era apenas um genocidio colocado pela justificativa de evitar mais mortes. Mas isso para mim era um absurdo, e a cada dia, uma voz dentro de mim dizia para largar e seguir meu próprio rumo, sem depender da profecia ou o propósito maior que família tanto insistia em seguir.
+
+Em uma das suas viagens atrás de respostas qual seria seu objetivo, já que a voz é enigmática demais pro seu gosto, você acabou encontrando um grupo bem exótico chamado Anti Nexus. Eles aparentemente não possuem nenhum objetivo em mente, apenas buscam prazer no caos e na destruição nos lugares que eles passam. Você acha esse conceito muito divertido, mas às vezes pode ser perigoso demais por não ser um caos muito organizado. Eles te mostraram uma fonte de recursos ilimitada que haviam obtido em uma das excursões caóticas. Um ser, feito totalmente do material que você colocasse para ele absorver. Você precisava de mais geo para fazer um aprimoramento no seu ferrão, então você colocou para absorver e depois extraiu do corpo dele. Após isso, você agradeceu pelo uso e deixou que qualquer dia que eles precisarem da sua ajuda para 1 da excursões, eles poderiam te chamar.
+
+Em uma das suas viagens pelo universo, você acabou chegando num planeta pacato que parecia vazio. Quando estava quase desistindo, encontra uma cabana no alto de uma montanha, lá dentro, uma mulher cega com cicatrizes vermelhas nos olhos totalmente brancos. Ela conta histórias da guerra que destruiu o planeta e fala de um homem que buscava coletar informações de Marcados, dizendo que eram a chave da origem de tudo. Ela lhe mandou a localização de um amigo dela.
+
+Uma esperança surgiu quando uma voz do além começou a conversar comigo e entender meu lado, ensinando a quebrar a profecia do Rei Pálido. Hornet tentou me impedir quando fiz o ritual, mas um portal colorido mágico se abriu e entrei rapidamente. Sem boca para falar nesse novo mundo, a voz ensinou a falar usando magia, criando runas que representavam o som de sua voz.
+
+Chegando no destino falado — um espaço branco flutuante cheio de páginas brilhantes — encontrou um pequeno esqueleto chamado “Ink”, que protegia os mundos. Perguntou diretamente onde encontrar o homem; Ink abriu um portal de tinta para uma cidade grande e contemporânea. Ao sair, um homem o agarrou dizendo: “O seu destino pode ter sido alterado, mas sua utilidade continua a mesma. Você será útil para mim e para *($@&$#&”.`,
+    frag: `- Quando eu tava com o meu pai num parque de diversões, num brinquedo, ele tava me baloiçando e eu chorei, mas com um sorriso, eu tinha uns 7-5 anos. Era um parque de diversão bem velho e a gente sempre ia lá por ser perto, tinha uma roda gigante q a gente sempre ia também, muitas árvores outonais com folhas amarelas e muitas bétulas.\n- Uma vez eu pensei eu não estar mais aqui, não tinha com quem falar sobre pq pensei que iriam pensar q era por atenção, fiquei chorando até faltar ar, fiquei com medo do escuro pq anoiteceu, e dormi tendo muitos pesadelos.\n- Tenho que colocar a memória do Cornelius sendo torturado pelo Lobo e o sentimento de imponência.\n- Acho que foi na primeira vez que ele viu o mar junto do Steiner, naquele momento eles se trataram como igual. E por causa do mar o Cornelius conseguiu talvez sentiu que poderia se sentir mais livre um dia.\n- Ruptura da Casca: "Ao abandonar todo o seu passado e se desprender das amarras do seu lar original, nada mais importa e tudo se torna vazio..."`
+  }
+};
+
+const RALDA = {
+  id: 'u7', n: 'Ralda', sub: '', x: 16, y: 5, hp: 10, max: 10, c: '#20b2aa', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/silhueta.png',
+  s: {
+    idade: '', altura: '', gen: '', esp: '', cl: '', tal: '', deu: '',
+    amb: '', link: '',
+    lv: 1, san: [0, 0], pe: [0, 0], pm: [0, 0],
+    def: '', esq: '', rd: '', mov: '', cred: 0, pa: 0,
+    at: [0, 0, 0, 0, 0, 0],
+    sk: skills({}),
+    cap: '0/0',
+    eq: [
+      { n: 'Arma 1', k: 'arma', dm: '', cr: '', tp: 'Cortante', md: '', t: '' },
+      { n: 'Item 1: Abuble', k: 'item', dm: '', cr: '', tp: '', md: '', t: '' }
+    ],
+    ab: [
+      ab(0, 'Habilidade 1 - Abuble', ''),
+      ab(1, 'Habilidade 1 - Abuble', ''),
+      ab(2, 'Habilidade 1 - Abuble', ''),
+      ab(3, 'Habilidade 1 - Abuble', ''),
+      ab(4, 'Habilidade 1 - Abuble', ''),
+      ab(5, 'Habilidade 1 - Abuble', '')
+    ],
+    mods: [], modcap: '',
+    mg: [], mgdt: '', mgnote: '',
+    bio: '', frag: ''
+  }
+};
+
+module.exports = {
+  SKU, GROUPS, skills,
+  presets: () => [KIRA, ESME_RALDA, AYO, CICATRIZ, ESME, NULLY, RALDA].map(x => JSON.parse(JSON.stringify(x)))
+};

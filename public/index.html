@@ -235,6 +235,8 @@ body.sys-universus #mini button.g{border-color:#4f7bff}
 .rl.gm .rnm{grid-area:n;font:800 13px Cinzel,serif;letter-spacing:.06em;text-transform:uppercase}.rl.gm .rp{grid-area:p}.rl.gm .rdel{grid-area:d}.rl.gm input.rlb{grid-area:l}.rl.gm input.rtx{grid-area:t}
 @media (max-width:820px){.rl.gm{grid-template-columns:1fr auto 34px;grid-template-areas:"n p d" "l l l" "t t t"}}
 .mob .rl.gm input.rlb{grid-area:l}.mob .rl.gm input.rtx{grid-area:t}
+#musicbar{background:rgba(15,21,19,.92);border-bottom:1px solid var(--line);padding:6px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;z-index:4}
+#musicframe iframe{border:0;border-radius:6px;display:block}
 </style>
 </head>
 <body>
@@ -250,6 +252,7 @@ body.sys-universus #mini button.g{border-color:#4f7bff}
 <div id="err"></div><button style="width:100%">Entrar</button>
 <button type="button" class="g" id="lback" style="width:100%;margin-top:8px">‹ Trocar sistema</button></form></div>
 <header><h1 id="ttl">Mesa de RPG</h1><span id="st">Conectando…</span><span id="who"></span><span style="flex:1"></span><button id="swsys" class="g" hidden style="padding:2px 10px">Trocar sistema</button></header>
+<div id="musicbar" hidden><span style="font:800 12px Cinzel,serif;color:var(--acc);letter-spacing:.08em">🎵 MÚSICA DA MESA</span><div id="musicframe"></div><button id="mstop" class="g" hidden>⏹ Parar música</button></div>
 <main>
 <div id="wrap"><canvas id="cv"></canvas>
  <div id="zm"><button id="zin" title="Aproximar">＋</button><button id="zout" title="Afastar">－</button><button id="zfit" title="Ajustar ao mapa">⤢</button></div>
@@ -293,7 +296,8 @@ const blankO=()=>({cl:'executor',or:'',lv:1,ag:0,ds:'',at:[6,6,6],up:[0,0,0],sk:
 const blankS=()=>sysKey==='universus'?{cl:'',esp:'',lv:1,cred:0,pa:0,san:[0,0],pe:[0,0],pm:[0,0],at:[0,0,0,0,0,0],sk:[],eq:[],ab:[],mods:[],mg:[],bio:'',frag:'',idade:'',altura:'',gen:'',tal:'',deu:'',amb:'',link:'',def:'',esq:'',rd:'',mov:'',cap:'',modcap:'',mgdt:'',mgnote:''}:blankO();
 const sec=s=>sysKey==='universus'?`SAN ${s.san[0]}/${s.san[1]}`:`PD ${s.pd[0]}/${s.pd[1]}`;
 let fog={on:false,mist:false,seen:'0'.repeat(N),walls:'0'.repeat(N)},cfg={open:true},lib=[],placing=null,tool='move',paint=null,doff={x:0,y:0};
-let sysKey='ordem',autoGridInfo='';
+let sysKey='ordem',autoGridInfo='',musicState=null;
+let vfxList=[],vfxPick=null,vfxStart=null,vfxRaf=null;
 let docs=[],pendingDoc=null,view={s:1,x:0,y:0,user:false},cw=W,ch=H,dpr=1,ptrs=new Map(),pinch=null,pan=null,mob=false;
 let combat={on:false,round:1,phase:0,mode:'perfil',pick:{},done:{}},imgTarget=null,IM={};
 let ws=null,me=null,tokens=[],mapImg=null,sel=null,drag=null,joined=null,lastMove=0,logs=[],tab=0,ft=null;
@@ -322,9 +326,213 @@ function applyGridDim(g, resetView=true){
   if(resetView){view.user=false;fitView(true);clampView()}
 }
 
+/* ---------- Áudio: Música de Fundo (YouTube / Spotify) & Efeitos Sonoros (Ordem 2) ---------- */
+function parseMusicLink(raw){
+  const u=String(raw||'').trim();
+  if(!u)return null;
+  let m=/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,15})/.exec(u);
+  if(m)return{kind:'yt',id:m[1],url:u};
+  m=/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|playlist|album)\/([A-Za-z0-9]+)/.exec(u);
+  if(m)return{kind:'sp',id:m[1]+'/'+m[2],url:u};
+  return null;
+}
+function renderMusicBar(ms){
+  musicState=ms||null;
+  const bar=$('musicbar'),fr=$('musicframe'),st=$('mstop');
+  if(!bar)return;
+  if(!musicState||sysKey!=='ordem'){bar.hidden=true;fr.innerHTML='';return}
+  bar.hidden=false;
+  st.hidden=!(me&&me.gm);
+  if(musicState.kind==='yt'){
+    fr.innerHTML=`<iframe width="260" height="48" src="https://www.youtube.com/embed/${encodeURIComponent(musicState.id)}?autoplay=1&loop=1&playlist=${encodeURIComponent(musicState.id)}" allow="autoplay; encrypted-media"></iframe>`;
+  }else if(musicState.kind==='sp'){
+    fr.innerHTML=`<iframe width="300" height="80" src="https://open.spotify.com/embed/${musicState.id}?utm_source=generator&theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`;
+  }
+}
+$('mstop').onclick=()=>tx({t:'music',music:null});
+
+/* ---------- Sintetizador Web Audio API para Efeitos Sonoros Curtos (Ordem 2) ---------- */
+let actx=null;
+function getAC(){if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx}
+function noiseBuf(ac,dur){
+  const len=Math.floor(ac.sampleRate*dur),b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+  return b;
+}
+const SFX_LIST=[
+  {id:'gun',label:'🔫 Disparo'},
+  {id:'punch',label:'👊 Soco / Briga'},
+  {id:'tension',label:'🎻 Tensão'},
+  {id:'scream',label:'😱 Grito / Horror'},
+  {id:'door',label:'🚪 Porta rangendo'},
+  {id:'heartbeat',label:'💓 Batimento cardíaco'}
+];
+function playSfx(kind){
+  try{
+    const ac=getAC(),now=ac.currentTime;
+    if(kind==='gun'){
+      const n=ac.createBufferSource();n.buffer=noiseBuf(ac,.45);
+      const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(2400,now);f.frequency.exponentialRampToValueAtTime(140,now+.42);
+      const g=ac.createGain();g.gain.setValueAtTime(.9,now);g.gain.exponentialRampToValueAtTime(.001,now+.45);
+      n.connect(f);f.connect(g);g.connect(ac.destination);n.start(now);
+      const o=ac.createOscillator();o.type='triangle';o.frequency.setValueAtTime(160,now);o.frequency.exponentialRampToValueAtTime(32,now+.2);
+      const og=ac.createGain();og.gain.setValueAtTime(.8,now);og.gain.exponentialRampToValueAtTime(.001,now+.22);
+      o.connect(og);og.connect(ac.destination);o.start(now);o.stop(now+.23);
+    }else if(kind==='punch'){
+      for(let k=0;k<2;k++){
+        const t0=now+k*.18;
+        const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(135,t0);o.frequency.exponentialRampToValueAtTime(35,t0+.16);
+        const g=ac.createGain();g.gain.setValueAtTime(.85,t0);g.gain.exponentialRampToValueAtTime(.001,t0+.17);
+        o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+.18);
+        const n=ac.createBufferSource();n.buffer=noiseBuf(ac,.09);
+        const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=650;
+        const ng=ac.createGain();ng.gain.setValueAtTime(.45,t0);ng.gain.exponentialRampToValueAtTime(.001,t0+.09);
+        n.connect(f);f.connect(ng);ng.connect(ac.destination);n.start(t0);
+      }
+    }else if(kind==='tension'){
+      [55,58.27,110].forEach(freq=>{
+        const o=ac.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(freq,now);o.frequency.linearRampToValueAtTime(freq*.94,now+2.2);
+        const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(320,now);f.frequency.linearRampToValueAtTime(950,now+1.4);
+        const g=ac.createGain();g.gain.setValueAtTime(.001,now);g.gain.linearRampToValueAtTime(.22,now+.9);g.gain.exponentialRampToValueAtTime(.001,now+2.3);
+        o.connect(f);f.connect(g);g.connect(ac.destination);o.start(now);o.stop(now+2.35);
+      });
+    }else if(kind==='scream'){
+      const o=ac.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(720,now);o.frequency.linearRampToValueAtTime(1180,now+.25);o.frequency.exponentialRampToValueAtTime(320,now+1.1);
+      const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1100;f.Q.value=3;
+      const g=ac.createGain();g.gain.setValueAtTime(.01,now);g.gain.linearRampToValueAtTime(.35,now+.12);g.gain.exponentialRampToValueAtTime(.001,now+1.15);
+      o.connect(f);f.connect(g);g.connect(ac.destination);o.start(now);o.stop(now+1.2);
+    }else if(kind==='door'){
+      const o=ac.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(190,now);o.frequency.linearRampToValueAtTime(125,now+.5);o.frequency.linearRampToValueAtTime(240,now+1.1);
+      const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=420;f.Q.value=8;
+      const g=ac.createGain();g.gain.setValueAtTime(.01,now);g.gain.linearRampToValueAtTime(.25,now+.15);g.gain.exponentialRampToValueAtTime(.001,now+1.15);
+      o.connect(f);f.connect(g);g.connect(ac.destination);o.start(now);o.stop(now+1.2);
+    }else if(kind==='heartbeat'){
+      for(let b=0;b<3;b++){
+        [0,.22].forEach((dt,idx)=>{
+          const t0=now+b*.85+dt;
+          const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(idx?52:68,t0);o.frequency.exponentialRampToValueAtTime(28,t0+.16);
+          const g=ac.createGain();g.gain.setValueAtTime(idx?.5:.85,t0);g.gain.exponentialRampToValueAtTime(.001,t0+.18);
+          o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+.19);
+        });
+      }
+    }
+  }catch(e){}
+}
+
+/* ---------- Efeitos Especiais Visuais no Mapa (RPG Universus) ---------- */
+const VFX_LIST=[
+  {id:'laser',label:'🔴 Raio Laser',mode:'line',color:'#ff2a2a'},
+  {id:'flame',label:'🔥 Bafo de Chamas',mode:'line',color:'#ff7b00'},
+  {id:'slash',label:'⚔️ Corte / Lâmina',mode:'point',color:'#70e1ff'},
+  {id:'boom',label:'💥 Explosão',mode:'point',color:'#ffaa00'},
+  {id:'bolt',label:'⚡ Relâmpago',mode:'line',color:'#ffe600'},
+  {id:'wave',label:'🌀 Onda de Energia',mode:'point',color:'#b84dff'},
+  {id:'ice',label:'❄️ Rajada de Gelo',mode:'line',color:'#4deeea'}
+];
+function spawnVfx(v){
+  vfxList.push({...v,t0:performance.now(),dur:v.kind==='flame'||v.kind==='bolt'?1100:850});
+  if(!vfxRaf){
+    const step=()=>{
+      const now=performance.now();
+      vfxList=vfxList.filter(x=>now-x.t0<x.dur);
+      draw();
+      if(vfxList.length)vfxRaf=requestAnimationFrame(step);
+      else vfxRaf=null;
+    };
+    vfxRaf=requestAnimationFrame(step);
+  }
+}
+function drawVfx(){
+  if(!vfxList.length)return;
+  const now=performance.now();
+  ctx.save();
+  for(const v of vfxList){
+    const p=Math.min(1,Math.max(0,(now-v.t0)/v.dur));
+    const fade=p<.75?1:1-(p-.75)/.25;
+    const dx=v.x2-v.x1,dy=v.y2-v.y1,dist=Math.hypot(dx,dy)||1,ang=Math.atan2(dy,dx);
+    ctx.globalAlpha=fade;
+    if(v.kind==='laser'){
+      const prog=Math.min(1,p*3.5),ex=v.x1+dx*prog,ey=v.y1+dy*prog;
+      ctx.shadowColor='#ff1a1a';ctx.shadowBlur=18;
+      ctx.strokeStyle='rgba(255,40,40,.55)';ctx.lineWidth=14*(1-p*.4);ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(v.x1,v.y1);ctx.lineTo(ex,ey);ctx.stroke();
+      ctx.strokeStyle='#ffffff';ctx.lineWidth=5*(1-p*.4);
+      ctx.beginPath();ctx.moveTo(v.x1,v.y1);ctx.lineTo(ex,ey);ctx.stroke();
+      ctx.fillStyle='#ff5555';ctx.beginPath();ctx.arc(ex,ey,12*(1-p*.5),0,7);ctx.fill();
+    }else if(v.kind==='flame'){
+      const len=Math.max(dist,90);
+      for(let i=0;i<26;i++){
+        const seed=(i*73+Math.floor(p*12)*17)%100/100;
+        const t=(p*1.4+seed)%1;
+        const spread=(Math.sin(i*19.3)*0.34)*t*len;
+        const px=v.x1+Math.cos(ang)*len*t-Math.sin(ang)*spread;
+        const py=v.y1+Math.sin(ang)*len*t+Math.cos(ang)*spread;
+        const rad=(8+t*26)*(1-t*.35);
+        const g=ctx.createRadialGradient(px,py,1,px,py,rad);
+        g.addColorStop(0,'rgba(255,250,180,.9)');
+        g.addColorStop(.45,'rgba(255,110,10,.75)');
+        g.addColorStop(1,'rgba(180,20,0,0)');
+        ctx.fillStyle=g;ctx.beginPath();ctx.arc(px,py,rad,0,7);ctx.fill();
+      }
+    }else if(v.kind==='slash'){
+      const cx=v.x2||v.x1,cy=v.y2||v.y1,r=46;
+      ctx.translate(cx,cy);ctx.rotate(ang||-.6);
+      ctx.shadowColor='#00e5ff';ctx.shadowBlur=16;
+      for(const s of[-1,1]){
+        ctx.save();ctx.scale(1,s);
+        ctx.strokeStyle='#00d4ff';ctx.lineWidth=10*(1-p);ctx.lineCap='round';
+        ctx.beginPath();ctx.arc(0,0,r,-Math.PI*.45,Math.PI*.45);ctx.stroke();
+        ctx.strokeStyle='#ffffff';ctx.lineWidth=4*(1-p);
+        ctx.beginPath();ctx.arc(0,0,r,-Math.PI*.4,Math.PI*.4);ctx.stroke();
+        ctx.restore();
+      }
+      ctx.setTransform(dpr*view.s,0,0,dpr*view.s,dpr*view.x,dpr*view.y);
+    }else if(v.kind==='boom'){
+      const cx=v.x2||v.x1,cy=v.y2||v.y1,r=18+p*85;
+      const g=ctx.createRadialGradient(cx,cy,2,cx,cy,r);
+      g.addColorStop(0,'rgba(255,255,220,.95)');
+      g.addColorStop(.4,'rgba(255,140,0,.85)');
+      g.addColorStop(.75,'rgba(210,30,0,.45)');
+      g.addColorStop(1,'rgba(60,10,0,0)');
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();
+      ctx.strokeStyle='rgba(255,220,120,'+fade+')';ctx.lineWidth=4*(1-p);
+      ctx.beginPath();ctx.arc(cx,cy,r*1.12,0,7);ctx.stroke();
+    }else if(v.kind==='bolt'){
+      ctx.shadowColor='#ffe600';ctx.shadowBlur=16;
+      ctx.strokeStyle='#ffe600';ctx.lineWidth=6*(1-p*.4);
+      ctx.beginPath();ctx.moveTo(v.x1,v.y1);
+      const steps=9;
+      for(let s=1;s<steps;s++){
+        const f=s/steps,jit=(Math.sin(s*11+p*40)*18);
+        ctx.lineTo(v.x1+dx*f-Math.sin(ang)*jit,v.y1+dy*f+Math.cos(ang)*jit);
+      }
+      ctx.lineTo(v.x2,v.y2);ctx.stroke();
+      ctx.strokeStyle='#ffffff';ctx.lineWidth=2.5*(1-p*.4);ctx.stroke();
+    }else if(v.kind==='wave'){
+      const cx=v.x2||v.x1,cy=v.y2||v.y1;
+      for(let k=0;k<3;k++){
+        const rk=Math.max(4,(p*110)-(k*18));
+        ctx.strokeStyle=k===1?'#ffffff':'#c77dff';
+        ctx.lineWidth=(5-k)*(1-p*.6);
+        ctx.beginPath();ctx.arc(cx,cy,rk,0,7);ctx.stroke();
+      }
+    }else if(v.kind==='ice'){
+      const len=Math.max(dist,80);
+      for(let i=0;i<22;i++){
+        const seed=(i*53)%100/100,t=(p*1.3+seed)%1;
+        const spread=(Math.cos(i*13.7)*0.28)*t*len;
+        const px=v.x1+Math.cos(ang)*len*t-Math.sin(ang)*spread;
+        const py=v.y1+Math.sin(ang)*len*t+Math.cos(ang)*spread;
+        ctx.fillStyle='rgba(160,248,255,.85)';
+        ctx.beginPath();ctx.moveTo(px,py-7);ctx.lineTo(px+6,py);ctx.lineTo(px,py+7);ctx.lineTo(px-6,py);ctx.closePath();ctx.fill();
+      }
+    }
+  }
+  ctx.restore();
+}
+
 /* ---------- detecção automática do grid da imagem enviada ---------- */
 function detectGridFromImage(im){
-  // Analisa a imagem em resolução até 1000px para encontrar linhas periódicas horizontais e verticais
   const maxS=1000,scale=Math.min(1,maxS/Math.max(im.width,im.height));
   const sw=Math.max(40,Math.round(im.width*scale)),sh=Math.max(40,Math.round(im.height*scale));
   const c=document.createElement('canvas');c.width=sw;c.height=sh;
@@ -333,19 +541,15 @@ function detectGridFromImage(im){
   const gray=new Float32Array(sw*sh);
   for(let i=0,j=0;i<d.length;i+=4,j++)gray[j]=d[i]*.299+d[i+1]*.587+d[i+2]*.114;
 
-  // Perfil de bordas verticais (colunas) e horizontais (linhas)
   const vx=new Float32Array(sw),hy=new Float32Array(sh);
   for(let y=1;y<sh-1;y++){
     const row=y*sw;
     for(let xx=1;xx<sw-1;xx++){
-      const gx=Math.abs(gray[row+xx+1]-gray[row+xx-1]);
-      const gy=Math.abs(gray[row+sw+xx]-gray[row-sw+xx]);
-      vx[xx]+=gx;
-      hy[y]+=gy;
+      vx[xx]+=Math.abs(gray[row+xx+1]-gray[row+xx-1]);
+      hy[y]+=Math.abs(gray[row+sw+xx]-gray[row-sw+xx]);
     }
   }
   const bestPeriod=(sig,len,minCell,maxCell)=>{
-    // Remove tendência suave (média móvel) para destacar apenas linhas finas de grade
     const w=Math.max(3,Math.round(minCell*.4));
     const hp=new Float32Array(len);
     for(let i=0;i<len;i++){
@@ -356,7 +560,6 @@ function detectGridFromImage(im){
     let bestP=0,bestScore=0,avgScore=0,tests=0;
     const hi=Math.min(maxCell,Math.floor(len/6));
     for(let p=minCell;p<=hi;p++){
-      // Autocorrelação em múltiplos lags (p, 2p, 3p) para confirmar periodicidade de grade
       let sc=0,norm=0;
       for(const mult of [1,2,3]){
         const lag=p*mult;
@@ -371,7 +574,6 @@ function detectGridFromImage(im){
       if(sc>bestScore){bestScore=sc;bestP=p}
     }
     const mean=tests?avgScore/tests:0;
-    // Confiança: pico precisa se destacar claramente acima da média
     const conf=bestP>0&&mean>0?bestScore/mean:0;
     return {period:bestP,score:bestScore,conf};
   };
@@ -381,7 +583,6 @@ function detectGridFromImage(im){
   const rx=bestPeriod(vx,sw,minC,maxC);
   const ry=bestPeriod(hy,sh,minC,maxC);
 
-  // Se detectou grade nas duas direções com boa confiança, usa o passo médio quadrado
   if(rx.conf>1.45&&ry.conf>1.45&&rx.score>.18&&ry.score>.18){
     const ratio=rx.period/ry.period;
     const cellPx=(ratio>.82&&ratio<1.22)?(rx.period+ry.period)/2:rx.period;
@@ -399,7 +600,6 @@ function detectGridFromImage(im){
     const cols=clamp(Math.round(sw/ry.period),6,80);
     return {cols,rows,detected:true};
   }
-  // Fallback inteligente: preserva a proporção exata da imagem com base no tamanho atual
   const aspect=im.width/Math.max(1,im.height);
   let cols=COLS,rows=Math.max(4,Math.round(COLS/aspect));
   if(rows>60){rows=60;cols=clamp(Math.round(rows*aspect),6,80)}
@@ -436,9 +636,12 @@ function connect(){
   ws.onclose=()=>{$('st').textContent='Desconectado – reconectando…';setTimeout(connect,2000)};
   ws.onmessage=e=>{const m=JSON.parse(e.data);
     if(m.t==='error'){joined=null;me=null;$('login').hidden=false;$('err').textContent=m.msg}
-    else if(m.t==='init'){me=m.me;if(m.sys)applySys(m.sys);if(m.grid)applyGridDim(m.grid,true);$('swsys').hidden=false;$('st').textContent='Conectado como '+(me.gm?'MESTRE':'jogador')+(m.build?' · versão '+m.build:'');$('login').hidden=true;$('gmbar').hidden=!me.gm;tokens=m.tokens.map(fix);tokens.forEach(setImg);combat=m.combat||combat;docs=m.docs||[];if(!view.user)setTimeout(()=>{fitView(false);clampView();draw()},0);$('tabgm').hidden=!me.gm;renderDocs();fog=m.fog||fog;syncMistAnim();cfg.open=m.open!==false;lib=m.lib||[];setMap(m.map);logs=m.log;
+    else if(m.t==='init'){me=m.me;if(m.sys)applySys(m.sys);if(m.grid)applyGridDim(m.grid,true);$('swsys').hidden=false;$('st').textContent='Conectado como '+(me.gm?'MESTRE':'jogador')+(m.build?' · versão '+m.build:'');$('login').hidden=true;$('gmbar').hidden=!me.gm;tokens=m.tokens.map(fix);tokens.forEach(setImg);combat=m.combat||combat;docs=m.docs||[];if(!view.user)setTimeout(()=>{fitView(false);clampView();draw()},0);$('tabgm').hidden=!me.gm;renderDocs();fog=m.fog||fog;syncMistAnim();cfg.open=m.open!==false;lib=m.lib||[];renderMusicBar(m.music);setMap(m.map);logs=m.log;
       if(!sel&&tokens.length)sel=(tokens.find(t=>t.o===me.name)||tokens[0]).id;quick();renderLog();draw()}
     else if(m.t==='grid'){applyGridDim(m.grid,true);if(m.fog)fog=m.fog;syncMistAnim();renderLib();draw()}
+    else if(m.t==='music'){renderMusicBar(m.music);renderLib()}
+    else if(m.t==='sfx'){playSfx(m.kind)}
+    else if(m.t==='vfx'){spawnVfx(m)}
     else if(m.t==='full'){tokens=m.tokens.map(fix);tokens.forEach(setImg);if(!tokens.some(t=>t.id===sel))sel=null;quick();rerender();draw()}
     else if(m.t==='state'){const dl=drag&&tokens.find(k=>k.id===drag),keep=dl&&{x:dl.x,y:dl.y},old=Object.fromEntries(tokens.map(t=>[t.id,t.s]));
       tokens=m.tokens.map(t=>fix({...t,s:old[t.id],img:(tokens.find(o=>o.id===t.id)||{}).img}));if(keep){const t=tokens.find(k=>k.id===drag);if(t){t.x=keep.x;t.y=keep.y}}
@@ -518,6 +721,7 @@ function draw(){
   if(gm){ctx.fillStyle='rgba(170,70,40,.5)';for(let i=0;i<N;i++)if(fog.walls[i]==='1')ctx.fillRect((i%COLS)*CELL,((i/COLS)|0)*CELL,CELL,CELL)}
   const lit=fog.on?computeLit():null;
   for(const t of tokens){if(t.on===false)continue;if(lit&&!gm&&t.pc===false&&!(lit[t.y*COLS+t.x]>=0))continue;drawToken(t)}
+  drawVfx();
   if(fog.mist)drawMist();
   if(lit){fctx.clearRect(0,0,COLS,ROWS);
     for(let i=0;i<N;i++){let a;if(lit[i]>=0){const d=lit[i];a=d<.5?0:(d-.5)/.5*.3}else a=fog.seen[i]==='1'?.62:.97;if(gm)a*=.45;
@@ -546,9 +750,22 @@ cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientR
 $('zin').onclick=()=>zoomAt(1.3,cw/2,ch/2);$('zout').onclick=()=>zoomAt(1/1.3,cw/2,ch/2);$('zfit').onclick=()=>{view.user=true;fitView(true);clampView();draw()};
 cv.addEventListener('pointerdown',e=>{
   ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(_){}
-  if(ptrs.size===2){drag=null;paint=null;pan=null;const[a,b]=[...ptrs.values()],r=cv.getBoundingClientRect();
+  if(ptrs.size===2){drag=null;paint=null;pan=null;vfxStart=null;const[a,b]=[...ptrs.values()],r=cv.getBoundingClientRect();
     pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,s:view.s,mx:(a.x+b.x)/2-r.left,my:(a.y+b.y)/2-r.top,vx:view.x,vy:view.y};return}
   const p=pos(e),c=cellOf(p),gm=me&&me.gm;
+  if(vfxPick){
+    const spec=VFX_LIST.find(x=>x.id===vfxPick);
+    const st=cur();
+    const ox=st?(st.x+(st.z||1)/2)*CELL:p.x;
+    const oy=st?(st.y+(st.z||1)/2)*CELL:p.y;
+    if(spec&&spec.mode==='point'){
+      tx({t:'vfx',kind:vfxPick,x1:ox,y1:oy,x2:p.x,y2:p.y});
+      vfxPick=null;cv.style.cursor='';quick();
+    }else{
+      vfxStart={x1:st?ox:p.x,y1:st?oy:p.y};
+    }
+    return;
+  }
   if(placing&&gm){tx({t:'place',...placing,x:c.x,y:c.y});placing=null;cv.style.cursor='';renderLib();return}
   if(gm&&tool!=='move'){paint={kind:tool.startsWith('wall')?'wall':'seen',v:tool.endsWith('1')?1:0,cells:new Set()};paintAt(c);return}
   const t=hit(p);
@@ -565,12 +782,13 @@ cv.addEventListener('pointermove',e=>{
   const z=t.z||1,nx=clamp(c.x-doff.x,0,COLS-z),ny=clamp(c.y-doff.y,0,ROWS-z);
   if(nx!==t.x||ny!==t.y){t.x=nx;t.y=ny;draw();const n=Date.now();if(n-lastMove>60){lastMove=n;tx({t:'move',id:t.id,x:nx,y:ny})}}});
 const up=e=>{ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2)pinch=null;return}
+  if(vfxStart&&vfxPick){const p=pos(e);tx({t:'vfx',kind:vfxPick,x1:vfxStart.x1,y1:vfxStart.y1,x2:p.x,y2:p.y});vfxStart=null;vfxPick=null;cv.style.cursor='';quick();return}
   if(pan){const pn=pan;pan=null;if(!pn.moved){sel=null;quick();renderLog();draw()}return}
   if(paint){tx({t:'fogop',op:'paint',kind:paint.kind,v:paint.v,cells:[...paint.cells]});paint=null;return}
   const t=drag&&tokens.find(k=>k.id===drag);drag=null;if(t)tx({t:'move',id:t.id,x:t.x,y:t.y})};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 document.addEventListener('keydown',e=>{const t=cur();if((e.key==='Delete')&&me&&me.gm&&t&&t.pc===false&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')&&confirm('Remover '+t.n+' do mapa?')){tx({t:'unplace',id:t.id});sel=null;return}
-  if(e.key==='Escape'&&placing){placing=null;cv.style.cursor='';renderLib()}});
+  if(e.key==='Escape'){if(placing){placing=null;cv.style.cursor='';renderLib()}if(vfxPick){vfxPick=null;vfxStart=null;cv.style.cursor='';quick()}}});
 
 const patch=(t,f,now)=>{clearTimeout(ft);const go=()=>tx({t:'patch',id:t.id,f});now?go():ft=setTimeout(go,350)};
 const pips=(cur,max,k,ed)=>Array.from({length:Math.min(max,40)},(_,i)=>`<i class="bx${i<cur?' on':''}"${ed?` data-box="${k}:${i}"`:''}></i>`).join('');
@@ -578,8 +796,9 @@ const pips=(cur,max,k,ed)=>Array.from({length:Math.min(max,40)},(_,i)=>`<i class
 /* ----- painel rápido (lateral) ----- */
 function quick(){
   renderCombat();renderLib();renderMini();const box=$('sel'),t=cur();
-  if(!t){box.innerHTML='<p class="mut">Clique num token para selecionar. Duplo clique abre a ficha.</p>';return}
-  if(hidden(t)){box.innerHTML=`<div class="row">${av(t,42)}<h2 style="margin:0">${esc(t.n)}</h2></div><div class="bar"><i style="width:${Math.max(0,t.hp/t.max*100)}%"></i></div><p class="mut">Criatura. A ficha é visível apenas para o mestre.</p>`;return}
+  const vfxHtml=sysKey==='universus'?`<div class="lib" style="margin-top:8px"><b>✨ Efeitos Especiais no Mapa</b>${vfxPick?`<p class="mut" style="color:var(--acc);margin:4px 0">Clique (ou arraste) no mapa para disparar <b>${esc((VFX_LIST.find(x=>x.id===vfxPick)||{}).label||'efeito')}</b> (Esc cancela)</p>`:'<p class="mut" style="margin:4px 0">Escolha um efeito e clique/arraste no mapa a partir do personagem:</p>'}<div class="row sm">${VFX_LIST.map(v=>`<button class="${vfxPick===v.id?'':'g'}" data-vfx="${v.id}">${v.label}</button>`).join('')}</div></div>`:'';
+  if(!t){box.innerHTML='<p class="mut">Clique num token para selecionar. Duplo clique abre a ficha.</p>'+vfxHtml;return}
+  if(hidden(t)){box.innerHTML=`<div class="row">${av(t,42)}<h2 style="margin:0">${esc(t.n)}</h2></div><div class="bar"><i style="width:${Math.max(0,t.hp/t.max*100)}%"></i></div><p class="mut">Criatura. A ficha é visível apenas para o mestre.</p>`+vfxHtml;return}
   const s=t.s,ed=can(t);
   box.innerHTML=`<div class="row">${av(t,42)}<h2 style="margin:0">${esc(t.n)} <span class="mut" style="text-transform:none;letter-spacing:0">${esc(CLS[s.cl]||s.cl||'')} ${esc(s.or||'')}</span></h2></div>
   <div>PV ${t.hp}/${t.max}</div><div class="bar"><i style="width:${Math.max(0,t.hp/t.max*100)}%"></i></div>
@@ -591,9 +810,11 @@ function quick(){
   ${ed?`<div class="row sm"><button class="g" data-img="1">Imagem do token…</button>${t.img&&t.img!=='/img/silhueta.png'?'<button class="g" data-img="0">Remover imagem</button>':''}</div>`:''}
   ${me.gm&&t.pc!==false?`<div class="row sm"><span class="mut">Pasta</span><select data-grp>${folderNames().map(g=>`<option${g===(t.grp||'Personagens')?' selected':''}>${esc(g)}</option>`).join('')}<option value="__new">+ Nova pasta…</option></select></div>`:''}
   ${me.gm?`<div class="row sm"><label><input type="checkbox" data-cbx${t.cb!==false?' checked':''}> No combate</label><label><input type="checkbox" data-pcx${t.pc!==false?' checked':''}> Personagem (desmarque p/ NPC)</label></div>`:''}
-  ${me.gm?`<div class="row"><span class="mut">Jogador:</span><input id="ow" maxlength="20" value="${esc(t.o||'')}" placeholder="nome do jogador" style="flex:1"><button class="g" id="del">${t.pc!==false?'Retirar do mapa':'Remover'}</button></div>`:`<p class="mut">${t.o?'Jogador: '+esc(t.o):'Sem jogador'}</p>`}`;
+  ${me.gm?`<div class="row"><span class="mut">Jogador:</span><input id="ow" maxlength="20" value="${esc(t.o||'')}" placeholder="nome do jogador" style="flex:1"><button class="g" id="del">${t.pc!==false?'Retirar do mapa':'Remover'}</button></div>`:`<p class="mut">${t.o?'Jogador: '+esc(t.o):'Sem jogador'}</p>`}`+vfxHtml;
 }
-$('sel').addEventListener('click',e=>{const t=cur(),b=e.target.closest('button');if(!t||!b)return;
+$('sel').addEventListener('click',e=>{const t=cur(),b=e.target.closest('button');if(!b)return;
+  if(b.dataset.vfx){vfxPick=vfxPick===b.dataset.vfx?null:b.dataset.vfx;vfxStart=null;cv.style.cursor=vfxPick?'crosshair':'';quick();return}
+  if(!t)return;
   if(b.dataset.img!==undefined){if(b.dataset.img==='1'){imgTarget=t.id;$('tkfile').click()}else tx({t:'img',id:t.id,data:null});return}
   if(b.dataset.sv){dl('ficha-'+slug(t.n)+'.json',{app:'mesa-rpg-ficha',v:1,sys:sysKey,n:t.n,sub:t.sub,hp:t.hp,max:t.max,c:t.c,img:(t.img&&t.img.startsWith('data:'))?t.img:undefined,s:t.s});return}
   if(b.dataset.ld){ldTarget=t.id;$('ldfile').click();return}
@@ -889,7 +1110,7 @@ function showDoc(m){
   fetch(m.data).then(r=>r.blob()).then(b=>{dUrl=URL.createObjectURL(b);dl.href=dUrl;dl.hidden=false;dl.download=m.name+'.pdf';
     db.innerHTML=`<iframe src="${dUrl}" title="${esc(m.name)}"></iframe>`}).catch(()=>{db.innerHTML='<p class="mut">Não foi possível exibir o arquivo.</p>'})}
 $('dx').onclick=()=>{$('dv').hidden=true;$('db').innerHTML=''};
-/* ----- biblioteca (mestre) + tamanho do grid + névoa ----- */
+/* ----- biblioteca (mestre) + tamanho do grid + áudio + névoa ----- */
 const closedF=new Set();
 function folders(pcs){const order=[];pcs.forEach(t=>{const g=t.grp||'Personagens',i=order.indexOf(g);if(i>=0)order.splice(i,1);order.push(g)});order.reverse();
   return order.map(g=>{const list=pcs.filter(t=>(t.grp||'Personagens')===g);
@@ -901,10 +1122,15 @@ function renderLib(){
   const pcs=tokens.filter(t=>t.pc!==false);
   const T=(k,l)=>`<button class="g${tool===k?' on':''}" data-tool="${k}">${l}</button>`;
   const curPreset=GRID_PRESETS.find(p=>p.cols===COLS&&p.rows===ROWS);
+  const audioBox=sysKey==='ordem'?`<div class="lib"><b>🎵 Música e Efeitos Sonoros</b>
+   <div class="row sm"><input id="murl" placeholder="Link do YouTube ou Spotify" value="${esc((musicState&&musicState.url)||'')}" style="flex:1"><button data-mplay="1">▶ Tocar</button>${musicState?'<button class="g" data-mplay="0">⏹</button>':''}</div>
+   <div class="mut" style="margin-top:4px">Sons curtos (tocam para todos na mesa):</div>
+   <div class="row sm">${SFX_LIST.map(s=>`<button class="g" data-sfx="${s.id}">${s.label}</button>`).join('')}</div></div>`:'';
   el.innerHTML=`<div class="lib"><b>Tamanho do Grid (${COLS}×${ROWS})</b>
    <div class="row sm">${GRID_PRESETS.map(p=>`<button class="${curPreset&&curPreset.id===p.id?'':'g'}" data-gpre="${p.cols}:${p.rows}">${p.label}</button>`).join('')}</div>
    <div class="row sm"><span class="mut">Personalizado</span><input id="gcols" type="number" min="6" max="80" value="${COLS}" style="width:54px"><span>×</span><input id="grows" type="number" min="4" max="80" value="${ROWS}" style="width:54px"><button class="g" data-gapply="1">Aplicar</button></div>
    ${autoGridInfo?`<p class="mut" style="color:var(--acc);margin:4px 0 0">${esc(autoGridInfo)}</p>`:'<p class="mut" style="margin:4px 0 0">Ao enviar uma imagem em <b>Mapa…</b>, o grid identifica e ajusta o tamanho automaticamente.</p>'}</div>
+  ${audioBox}
   <div class="lib"><b>Colocar no mapa</b>${placing?`<p class="mut">Clique no mapa para colocar <b>${esc(placing.name)}</b> (Esc cancela)</p>`:'<p class="mut">Escolha e clique no mapa onde quer colocar.</p>'}
    <div class="mut" style="margin-top:4px">Personagens</div>
    ${folders(pcs)}
@@ -923,6 +1149,13 @@ $('lib').addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.datas
 $('lib').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.gpre){const[c,r]=d.gpre.split(':').map(Number);autoGridInfo='';tx({t:'grid',cols:c,rows:r});return}
   if(d.gapply){const c=clamp($('gcols').value,6,80),r=clamp($('grows').value,4,80);autoGridInfo='';tx({t:'grid',cols:c,rows:r});return}
+  if(d.mplay!==undefined){
+    if(d.mplay==='0'){tx({t:'music',music:null});return}
+    const parsed=parseMusicLink($('murl').value);
+    if(!parsed){alert('Cole um link válido do YouTube ou do Spotify.');return}
+    tx({t:'music',music:parsed});return;
+  }
+  if(d.sfx){tx({t:'sfx',kind:d.sfx});return}
   if(d.placepc){const t=tokens.find(k=>k.id===d.placepc);placing={kind:'pc',id:d.placepc,name:t?t.n:''};cv.style.cursor='crosshair';tool='move'}
   else if(d.placecr){const c=lib.find(k=>k.key===d.placecr);placing={kind:'cr',key:d.placecr,name:c?c.name:''};cv.style.cursor='crosshair';tool='move'}
   else if(d.bk){if(d.bk==='exp')tx({t:'export'});else $('impfile').click();return}
@@ -946,7 +1179,7 @@ $('ldfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)retur
     if(!confirm('Substituir a ficha de '+t.n+' pela ficha salva de '+(d.n||'?')+'?'))return;
     patch(t,{n:d.n,sub:d.sub,hp:d.hp,max:d.max,s:d.s},1);if(d.img&&String(d.img).startsWith('data:image/'))tx({t:'img',id:t.id,data:d.img})})};
 function applySys(k){sysKey=k;document.body.classList.remove('sys-ordem','sys-universus');document.body.classList.add('sys-'+k);
-  $('ttl').textContent=k==='universus'?'RPG Universus':'Mesa de RPG';$('lh1').textContent=$('ttl').textContent;document.title=k==='universus'?'RPG Universus':'Mesa de RPG – Ordem Paranormal 2';draw()}
+  $('ttl').textContent=k==='universus'?'RPG Universus':'Mesa de RPG';$('lh1').textContent=$('ttl').textContent;document.title=k==='universus'?'RPG Universus':'Mesa de RPG – Ordem Paranormal 2';renderMusicBar(musicState);draw()}
 document.querySelectorAll('.sysc').forEach(b=>b.onclick=()=>{applySys(b.dataset.sys);$('syssel').hidden=true;$('lf').hidden=false;$('ln').focus()});
 $('lback').onclick=()=>{$('lf').hidden=true;$('syssel').hidden=false;document.body.classList.remove('sys-ordem','sys-universus');$('ttl').textContent='Mesa de RPG'};
 $('swsys').onclick=()=>location.reload();

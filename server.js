@@ -1,11 +1,11 @@
-// Mesa de RPG – servidor (Node.js + WebSocket). Regras de teste: Ordem Paranormal II (playtest).
+// Mesa de RPG – servidor (Node.js + WebSocket). Regras de teste: Ordem Paranormal II (playtest) e RPG Universus.
 const http = require('http'), fs = require('fs'), path = require('path');
 const { WebSocketServer } = require('ws');
 const { presets, STD, CREATURES } = require('./chars');
 const U = require('./universus');
 
 const PORT = process.env.PORT || 3000;
-const BUILD = '2026-12-09.3';   // aparece no topo do site: confirma qual versão está rodando
+const BUILD = '2026-12-10.1';   // aparece no topo do site: confirma qual versão está rodando
 const GM_PASSWORD = process.env.GM_PASSWORD || 'mestre';
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const SYSF = { ordem: { file: path.join(DATA_DIR, 'state.json'), docs: path.join(DATA_DIR, 'docs') }, universus: { file: path.join(DATA_DIR, 'state-universus.json'), docs: path.join(DATA_DIR, 'docs-universus') } };
@@ -105,6 +105,7 @@ const norm = () => {
     if (rv && rv.s && rp && rv.s.ab.some(a => a.n === 'Faro de Repórter')) { const c = cleanS(rp.s); rv.s.ab = c.ab; rv.s.sk = c.sk; }
   } else {
     U.presets().forEach(p => { if (!state.tokens.find(t => t.id === p.id)) state.tokens.push({ ...p, s: cleanU(p.s) }); });
+    state.tokens.forEach(t => { if (t.pc && t.grp === undefined) t.grp = 'Heróis do Acaso'; });
   }
   if (!state.fog || typeof state.fog.seen !== 'string' || state.fog.seen.length !== n || typeof state.fog.walls !== 'string' || state.fog.walls.length !== n) {
     state.fog = resizeFogData(state.fog, cols, rows, cols, rows);
@@ -112,10 +113,11 @@ const norm = () => {
   if (state.fog.mist === undefined) state.fog.mist = false;
   if (state.open === undefined) state.open = true;
   state.combat = state.combat || { on: false, round: 1, phase: 0, mode: 'perfil', pick: {}, done: {} };
+  state.music = state.music || null;
 };
 function loadTable(k) {
-  const fresh = k === 'universus' ? { ver: 1, grid: { cols: DEF_COLS, rows: DEF_ROWS }, tokens: U.presets().map(t => ({ ...t, s: cleanU(t.s) })), map: null, log: [], open: true }
-                                  : { ver: VER, grid: { cols: DEF_COLS, rows: DEF_ROWS }, tokens: presets().map(t => ({ ...t, s: cleanS(t.s) })), map: null, log: [], open: true };
+  const fresh = k === 'universus' ? { ver: 1, grid: { cols: DEF_COLS, rows: DEF_ROWS }, tokens: U.presets().map(t => ({ ...t, s: cleanU(t.s) })), map: null, log: [], open: true, music: null }
+                                  : { ver: VER, grid: { cols: DEF_COLS, rows: DEF_ROWS }, tokens: presets().map(t => ({ ...t, s: cleanS(t.s) })), map: null, log: [], open: true, music: null };
   let st = fresh;
   try { const d = JSON.parse(fs.readFileSync(SYSF[k].file, 'utf8')); if (d.ver === fresh.ver) st = d; } catch (e) {}
   TB[k] = { state: st, saveT: null }; use(k); norm();
@@ -220,7 +222,7 @@ function setGridSize(newCols, newRows) {
   recalc();
 }
 
-const initMsg = ws => ({ build: BUILD, t: 'init', me: ws.me, grid: state.grid, tokens: state.tokens.map(t => viewTok(ws, t, true)), map: state.map, log: state.log, combat: state.combat, fog: state.fog, open: state.open, docs: docsFor(ws), sys: SYS, lib: (SYS === 'universus' ? [] : CREATURES).map(c => ({ key: c.key, name: c.name, img: c.img, z: c.z, hp: c.hp })) });
+const initMsg = ws => ({ build: BUILD, t: 'init', me: ws.me, grid: state.grid, tokens: state.tokens.map(t => viewTok(ws, t, true)), map: state.map, log: state.log, combat: state.combat, fog: state.fog, open: state.open, music: state.music, docs: docsFor(ws), sys: SYS, lib: (SYS === 'universus' ? [] : CREATURES).map(c => ({ key: c.key, name: c.name, img: c.img, z: c.z, hp: c.hp })) });
 wss.on('connection', ws => {
   ws.on('message', raw => {
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
@@ -271,6 +273,18 @@ wss.on('connection', ws => {
         statB(); save(); break; }
       case 'open': if (!gm) return; state.open = !!m.v; bcast({ t: 'cfg', open: state.open }); save(); break;
       case 'grid': { if (!gm) return; setGridSize(m.cols, m.rows); save(); break; }
+      case 'music': { if (!gm) return;
+        state.music = m.music && typeof m.music === 'object' ? { kind: str(m.music.kind, 20), id: str(m.music.id, 120), url: str(m.music.url, 300), title: str(m.music.title, 80) } : null;
+        bcast({ t: 'music', music: state.music }); save(); break; }
+      case 'sfx': { if (!gm) return;
+        const kind = str(m.kind, 30);
+        if (kind) bcast({ t: 'sfx', kind });
+        break; }
+      case 'vfx': {
+        const kind = str(m.kind, 30);
+        const x1 = clamp(m.x1, 0, cols * 40), y1 = clamp(m.y1, 0, rows * 40), x2 = clamp(m.x2, 0, cols * 40), y2 = clamp(m.y2, 0, rows * 40);
+        if (kind) bcast({ t: 'vfx', kind, x1, y1, x2, y2, color: str(m.color, 20) });
+        break; }
       case 'fogop': { if (!gm) return; const f = state.fog;
         if (m.op === 'on') f.on = !!m.v; else if (m.op === 'mist') f.mist = !!m.v; else if (m.op === 'clear') f.seen = '0'.repeat(n); else if (m.op === 'all') f.seen = '1'.repeat(n); else if (m.op === 'clearwalls') f.walls = '0'.repeat(n);
         else if (m.op === 'paint') { const k = m.kind === 'wall' ? 'walls' : 'seen', a = f[k].split(''); for (const i of (Array.isArray(m.cells) ? m.cells : []).slice(0, 600)) a[clamp(i, 0, n - 1)] = m.v ? '1' : '0'; f[k] = a.join(''); }
