@@ -8,11 +8,11 @@ const skills = vals => SKU.map(([n, a]) => ({ n, a, v: String(vals[n] ?? '0') })
 const ab = (g, n, t) => ({ g, n, t });
 
 const KIRA = {
-  id: 'u1', n: 'Kira', sub: '', x: 4, y: 5, hp: 57, max: 85, c: '#e4000f', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/kira.png',
+  id: 'u1', n: 'Kira', sub: 'Filho das Estrelas', x: 4, y: 5, hp: 57, max: 85, c: '#b83227', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/u_kira.png',
   s: {
     idade: '156 Anos', altura: '1.91m', gen: 'Masculino', esp: 'Viltrumita/Andróide', cl: 'Combatente Berserker', tal: 'Lutador', deu: 'Satan',
     amb: 'Realizar o Pacto para trazer eles de volta', link: '',
-    lv: 8, san: [32, 32], pe: [1, 1], pm: [1, 1],
+    lv: 8, sp: [10, 10], san: [32, 32], pe: [1, 1], pm: [1, 1],
     def: '20 (25 com algum parceiro por perto)', esq: '22',
     rd: '20 físico (15 com algum parceiro por perto) (20 em frenesi, 25 com algum parceiro por perto)', mov: '18 fts', cred: 250, pa: 5,
     at: [4, 2, 3, 0, 2, -1],
@@ -58,11 +58,11 @@ Quando cresci e tive que lidar com a maioridade no meu planeta não foi fácil, 
 };
 
 const ESME_RALDA = {
-  id: 'u2', n: 'Esme Ralda', sub: '', x: 6, y: 5, hp: 89, max: 89, c: '#2e8b57', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/silhueta.png',
+  id: 'u2', n: 'Esme Ralda', sub: 'Fusão Luminosa', x: 6, y: 5, hp: 89, max: 89, c: '#2e8b57', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/u_esme_ralda.jpg',
   s: {
     idade: '167', altura: '2,01', gen: 'Indefinido/pronome feminino', esp: 'Gem', cl: 'Especialista Assassino', tal: 'Experimento', deu: 'Ateísmo',
     amb: '???', link: '',
-    lv: 10, san: [50, 50], pe: [91, 91], pm: [20, 20],
+    lv: 10, sp: [10, 10], san: [50, 50], pe: [91, 91], pm: [20, 20],
     def: '28', esq: '34', rd: '4 geral', mov: '22 ft', cred: 2055, pa: 0,
     at: [1, 3, 3, 4, -1, 1],
     sk: skills({ 'Atacar(armas especiais)': '10 + 10', 'Acrobacia': '6 + 6', 'Arcanismo': '10', 'Atletismo': '10', 'Furtividade': '15+4',
@@ -113,11 +113,11 @@ Mais um alvo, mais uma cabeça cortada. O trabalho continua cada vez mais fácil
 };
 
 const AYO = {
-  id: 'u3', n: 'Ayo', sub: '', x: 8, y: 5, hp: 198, max: 198, c: '#8a2be2', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/silhueta.png',
+  id: 'u3', n: 'Ayo', sub: 'Anodita Carmesim', x: 8, y: 5, hp: 198, max: 198, c: '#7a287b', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/u_ayo.png',
   s: {
     idade: '22 anos', altura: '1,90 cm', gen: 'Gênero-Fluido', esp: 'Anodita/Vampira', cl: 'Mago Druida/Mundano Fodástico', tal: 'Amigo dos Animais', deu: 'Os Guardiões',
     amb: '(escolha a sua própria ambição Ber)', link: 'Sua vida inteira',
-    lv: 12, san: [48, 48], pe: [30, 30], pm: [115, 115],
+    lv: 12, sp: [10, 10], san: [48, 48], pe: [30, 30], pm: [115, 115],
     def: '17 (26)', esq: '22 (31)', rd: '8 fisíca, 5 mágica, (12 de todo dano)', mov: '20 ft', cred: 6000, pa: 3,
     at: [2, 2, 0, 1, 2, 3],
     sk: skills({ 'Atacar(armas especiais)': '15', 'Arremessar': '3', 'Acrobacia': '10', 'Arcanismo': '20', 'Atletismo': '10',
@@ -188,11 +188,11 @@ const AYO = {
 };
 
 const CICATRIZ = {
-  id: 'u4', n: 'Cicatriz', sub: '', x: 10, y: 5, hp: 118, max: 118, c: '#708090', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/silhueta.png',
+  id: 'u4', n: 'Cicatriz', sub: 'Cicatrizado pelos cosmos', x: 10, y: 5, hp: 118, max: 118, c: '#6e655f', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/u_cicatriz.png',
   s: {
     idade: '22 anos', altura: '1,98 cm', gen: 'Masculino', esp: 'Osmosiano', cl: 'Especialista? Suporte?', tal: 'Bugado', deu: '???',
     amb: '???', link: 'Cicatriz Lore',
-    lv: 10, san: [44, 44], pe: [110, 110], pm: [0, 0],
+    lv: 10, sp: [10, 10], san: [44, 44], pe: [110, 110], pm: [0, 0],
     def: '23', esq: '17', rd: '10, imunidade à impacto.', mov: '17 ft', cred: 0, pa: 4,
     at: [3, 2, 4, 2, 0, -1],
     sk: skills({ 'Atacar(socos)': '20', 'Atacar(armas especiais)': '10', 'Acrobacia': '5', 'Atletismo': '10',
@@ -236,11 +236,11 @@ const CICATRIZ = {
 };
 
 const ESME = {
-  id: 'u5', n: 'Esme', sub: '', x: 12, y: 5, hp: 73, max: 73, c: '#3cb371', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/silhueta.png',
+  id: 'u5', n: 'Esme', sub: 'Usuário de Stand', x: 12, y: 5, hp: 73, max: 73, c: '#6a4c93', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/u_esme.jpg',
   s: {
     idade: '167 anos', altura: '1,97', gen: 'Feminino', esp: 'Gem', cl: 'Mundano Usuário de Stand', tal: 'Experimento', deu: 'Killbane',
     amb: 'Ser livre, sair da vida de mercenária', link: '',
-    lv: 7, san: [41, 41], pe: [23, 23], pm: [43, 43],
+    lv: 7, sp: [10, 10], san: [41, 41], pe: [23, 23], pm: [43, 43],
     def: '21', esq: '22', rd: '4 geral', mov: '20 FTs', cred: 0, pa: 0,
     at: [0, 2, 1, -1, 2, 4],
     sk: skills({ 'Atacar(socos)': '10+5', 'Atacar(armas especiais)': '5', 'Atirar(tecnologias)': '5', 'Arremessar': '5+2',
@@ -279,11 +279,11 @@ const ESME = {
 };
 
 const NULLY = {
-  id: 'u6', n: 'Nully', sub: 'Desertor Vazio', x: 14, y: 5, hp: 105, max: 105, c: '#2f3542', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/silhueta.png',
+  id: 'u6', n: 'Nully', sub: 'Desertor Vazio', x: 14, y: 5, hp: 105, max: 105, c: '#2f3542', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/u_nully.png',
   s: {
     idade: '??? anos', altura: '93 cm', gen: 'Não Binário', esp: 'Vazio', cl: 'Combatente Paladino', tal: 'Profetizado', deu: '??? (Neutro)',
     amb: 'Nully ser elu mesma', link: '',
-    lv: 11, san: [10, 10], pe: [74, 74], pm: [51, 51],
+    lv: 11, sp: [10, 10], san: [10, 10], pe: [74, 74], pm: [51, 51],
     def: '25', esq: '22+5 (27)', rd: '6 geral / 17 físico (Ruptura: imune a armas normais/punhos livres)', mov: '17 fts', cred: 150, pa: 2,
     at: [0, 2, 2, 1, -1, 4],
     sk: skills({ 'Atacar(armas especiais)': '10+5', 'Arremessar': '5', 'Acrobacia': '5', 'Arcanismo': '15+5', 'Atletismo': '10',
@@ -340,11 +340,11 @@ Chegando no destino falado — um espaço branco flutuante cheio de páginas bri
 };
 
 const RALDA = {
-  id: 'u7', n: 'Ralda', sub: '', x: 16, y: 5, hp: 10, max: 10, c: '#20b2aa', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/silhueta.png',
+  id: 'u7', n: 'Ralda', sub: 'Gem Dourada', x: 16, y: 5, hp: 10, max: 10, c: '#c78c20', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/u_ralda.png',
   s: {
     idade: '', altura: '', gen: '', esp: '', cl: '', tal: '', deu: '',
     amb: '', link: '',
-    lv: 1, san: [0, 0], pe: [0, 0], pm: [0, 0],
+    lv: 1, sp: [10, 10], san: [0, 0], pe: [0, 0], pm: [0, 0],
     def: '', esq: '', rd: '', mov: '', cred: 0, pa: 0,
     at: [0, 0, 0, 0, 0, 0],
     sk: skills({}),

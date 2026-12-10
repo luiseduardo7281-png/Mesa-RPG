@@ -5,7 +5,7 @@ const { presets, STD, CREATURES } = require('./chars');
 const U = require('./universus');
 
 const PORT = process.env.PORT || 3000;
-const BUILD = '2026-12-10.1';   // aparece no topo do site: confirma qual versão está rodando
+const BUILD = '2026-12-10.2';   // aparece no topo do site: confirma qual versão está rodando
 const GM_PASSWORD = process.env.GM_PASSWORD || 'mestre';
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const SYSF = { ordem: { file: path.join(DATA_DIR, 'state.json'), docs: path.join(DATA_DIR, 'docs') }, universus: { file: path.join(DATA_DIR, 'state-universus.json'), docs: path.join(DATA_DIR, 'docs-universus') } };
@@ -42,7 +42,7 @@ function cleanU(s) {
   if (!s || typeof s !== 'object') s = {};
   const pr = a => { const m = clamp(a && a[1], 0, 99999); return [Math.min(clamp(a && a[0], 0, 99999), m), m]; };
   return { idade: str(s.idade, 30), altura: str(s.altura, 30), gen: str(s.gen, 40), esp: str(s.esp, 60), cl: str(s.cl, 60), tal: str(s.tal, 60), deu: str(s.deu, 80), amb: str(s.amb, 200), link: str(s.link, 300),
-    lv: clamp(s.lv, 1, 999), san: pr(s.san), pe: pr(s.pe), pm: pr(s.pm), def: str(s.def, 120), esq: str(s.esq, 120), rd: str(s.rd, 200), mov: str(s.mov, 60), cred: clamp(s.cred, -999999, 9999999), pa: clamp(s.pa, 0, 9999),
+    lv: clamp(s.lv, 1, 999), sp: pr(s.sp || [10, 10]), san: pr(s.san), pe: pr(s.pe), pm: pr(s.pm), def: str(s.def, 120), esq: str(s.esq, 120), rd: str(s.rd, 200), mov: str(s.mov, 60), cred: clamp(s.cred, -999999, 9999999), pa: clamp(s.pa, 0, 9999),
     at: [0, 1, 2, 3, 4, 5].map(i => clamp(s.at && s.at[i], -99, 999)),
     sk: lst(s.sk, 60, x => ({ n: str(x.n, 60) || 'Perícia', a: str(x.a, 60), v: str(x.v, 80) })),
     cap: str(s.cap, 20),
@@ -104,7 +104,7 @@ const norm = () => {
     const rv = state.tokens.find(t => t.id === 't9'), rp = PR.find(p => p.id === 't9');
     if (rv && rv.s && rp && rv.s.ab.some(a => a.n === 'Faro de Repórter')) { const c = cleanS(rp.s); rv.s.ab = c.ab; rv.s.sk = c.sk; }
   } else {
-    U.presets().forEach(p => { if (!state.tokens.find(t => t.id === p.id)) state.tokens.push({ ...p, s: cleanU(p.s) }); });
+    U.presets().forEach(p => { const ex = state.tokens.find(t => t.id === p.id); if (!ex) state.tokens.push({ ...p, s: cleanU(p.s) }); else { if (!ex.img || ex.img === '/img/silhueta.png' || ex.img === '/img/kira.png') ex.img = p.img; if (ex.s && !ex.s.sp) ex.s.sp = [10, 10]; } });
     state.tokens.forEach(t => { if (t.pc && t.grp === undefined) t.grp = 'Heróis do Acaso'; });
   }
   if (!state.fog || typeof state.fog.seen !== 'string' || state.fog.seen.length !== n || typeof state.fog.walls !== 'string' || state.fog.walls.length !== n) {
