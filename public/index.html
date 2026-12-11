@@ -266,14 +266,47 @@ body.sys-universus #sh .shtop{background:#e6dcc8;border-bottom:2px solid #2b2620
 .u-dot{width:14px;height:14px;border-radius:50%;border:2px solid #2b2620;background:#d8cbb3;cursor:pointer;display:inline-block}
 .u-dot.on{background:repeating-linear-gradient(45deg,#3b3630,#3b3630 2px,#696055 2px,#696055 4px)}
 .u-pipval{font:800 15px Cinzel,Georgia,serif;margin-left:2px}
-/* Barra inferior de personagens (Roster Strip) */
-.u-roster{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 2px;margin-top:12px;border-top:2px solid #2b2620}
-.u-rcard{flex:0 0 116px;background:#efe5d1;border:2px solid #2b2620;box-shadow:2px 2px 0 #2b2620;display:flex;flex-direction:column;align-items:center;cursor:pointer;position:relative;transition:transform .1s}
-.u-rcard:hover{transform:translateY(-2px)}
-.u-rcard.on{outline:3px solid #a83226;background:#fbf7ef}
-.u-rcard img{width:100%;height:102px;object-fit:cover;object-position:top;background:#d8cbb3;display:block}
-.u-rcard .rtag{width:100%;background:#dfd0b4;border-top:2px solid #2b2620;text-align:center;font:800 11px Cinzel,Georgia,serif;padding:3px 2px;color:#231f1a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.u-rcard.dead::after{content:"✕";position:absolute;inset:0 0 22px 0;display:grid;place-items:center;font:900 72px/1 sans-serif;color:#c91c1c;text-shadow:0 2px 4px rgba(0,0,0,.5);pointer-events:none}
+/* Botões especiais de personagem e caixas modais internas */
+.u-specbar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 10px}
+.u-specbtn{font:800 12px Cinzel,Georgia,serif!important;letter-spacing:.07em;text-transform:uppercase;padding:5px 12px!important;display:inline-flex;align-items:center;gap:6px}
+.u-specbtn.void-btn{background:#11131a!important;color:#f4f7ff!important;border:2px solid #7d8da6!important;box-shadow:0 0 12px rgba(180,210,255,.35),2px 2px 0 #000!important}
+.u-specbtn.void-btn.on{background:#f4f7ff!important;color:#0b0d13!important;border-color:#fff!important;box-shadow:0 0 18px rgba(255,255,255,.8)!important}
+.u-specbtn.primal-btn{background:#7d1919!important;color:#fff4e6!important;border:2px solid #2b2620!important}
+.u-specbtn.primal-btn.on{background:#b82525!important;box-shadow:0 0 14px rgba(220,40,40,.65),2px 2px 0 #2b2620!important}
+.u-specbtn.arsenal-btn{background:#2d4739!important;color:#f4ecdc!important;border:2px solid #2b2620!important}
+.u-modalbox{background:#fbf7ef;border:2.5px solid #2b2620;box-shadow:inset 0 0 0 2px #d8cbb3,4px 4px 0 #2b2620;padding:12px 14px;margin:10px 0;border-radius:4px}
+.u-modalhead{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1.5px solid #4a4236;padding-bottom:6px;margin-bottom:8px}
+.u-modalhead b{font:800 15px Cinzel,Georgia,serif;text-transform:uppercase;letter-spacing:.06em}
+.u-arsenal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;max-height:360px;overflow:auto;padding-right:4px}
+.u-arcard{background:rgba(255,255,255,.65);border:1.5px solid #4a4236;border-left:4px solid #2d4739;padding:8px 10px;border-radius:3px;display:flex;flex-direction:column;gap:4px}
+.u-arcard .artop{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.u-arcard .arsrc{font:800 10px Cinzel,serif;text-transform:uppercase;background:#dfd0b4;border:1px solid #4a4236;padding:1px 6px;border-radius:2px}
+.u-arcard p{margin:2px 0 4px;font-size:12.5px;line-height:1.35;white-space:pre-wrap}
+
+/* ============ TEMA VAZIO (HOLLOW KNIGHT) PARA A FICHA DO NULLY ============ */
+body.sys-universus #sh.void-theme{--ink:#eef2fa;--mut:#9aa6be;--line:#4a556e;--acc:#d6e4ff;--bg:#090b10;
+ background:radial-gradient(circle at 50% 15%,#181d2b 0,#090b10 68%,#040508 100%)!important;
+ border:3px solid #cdd8ec!important;box-shadow:inset 0 0 0 4px #090b10,inset 0 0 0 6px #4a556e,0 0 45px rgba(180,210,255,.35)!important;color:#eef2fa}
+body.sys-universus #sh.void-theme .u-topbanner{border-bottom-color:#5b6885}
+body.sys-universus #sh.void-theme .u-logo{background:#0e1118;color:#f5f8ff;border-color:#cdd8ec;box-shadow:inset 0 0 0 2px #3b4459,0 0 14px rgba(210,230,255,.35)}
+body.sys-universus #sh.void-theme .u-nav button{color:#b8c4dc!important}
+body.sys-universus #sh.void-theme .u-nav button.on{background:#1c2233!important;color:#fff!important;border-color:#cdd8ec!important;box-shadow:0 0 10px rgba(205,216,236,.35)!important}
+body.sys-universus #sh.void-theme .u-box{background:rgba(13,16,24,.92);border-color:#8e9bb5;box-shadow:inset 0 0 0 2px #262e40,0 4px 18px rgba(0,0,0,.65)}
+body.sys-universus #sh.void-theme .u-box::before,body.sys-universus #sh.void-theme .u-box::after{border-color:#cdd8ec}
+body.sys-universus #sh.void-theme .u-art{filter:drop-shadow(0 0 14px rgba(220,235,255,.55)) drop-shadow(0 4px 8px #000);background:radial-gradient(circle at 50% 52%,rgba(220,235,255,.22) 0,rgba(10,12,18,0) 68%)}
+body.sys-universus #sh.void-theme .u-badge{background:#161b29;border-color:#9aa6be;color:#f5f8ff;box-shadow:2px 2px 0 #000}
+body.sys-universus #sh.void-theme .u-badge input{color:#f5f8ff!important}
+body.sys-universus #sh.void-theme .u-line b,body.sys-universus #sh.void-theme .u-node small,body.sys-universus #sh.void-theme .u-piprow b{color:#e6eeff}
+body.sys-universus #sh.void-theme .u-line input{color:#fff!important;border-bottom-color:#5b6885!important}
+body.sys-universus #sh.void-theme .u-histbox textarea{background:rgba(8,10,16,.8)!important;border-color:#4a556e!important;color:#e6eeff!important}
+body.sys-universus #sh.void-theme .u-orb{background:#f2f5fc;color:#090b10;border-color:#7d8da6;box-shadow:0 0 14px rgba(230,240,255,.65)}
+body.sys-universus #sh.void-theme .u-dot{background:#161b29;border-color:#9aa6be}
+body.sys-universus #sh.void-theme .u-dot.on{background:radial-gradient(circle,#ffffff 25%,#9cb4db 85%);box-shadow:0 0 6px #d6e4ff}
+body.sys-universus #sh.void-theme .bn{background:#181e2e;color:#f5f8ff;border-color:#9aa6be;box-shadow:2px 2px 0 #000}
+body.sys-universus #sh.void-theme .card{background:rgba(16,20,30,.88);border-color:#4a556e;border-left-color:#cdd8ec}
+body.sys-universus #sh.void-theme input,body.sys-universus #sh.void-theme select,body.sys-universus #sh.void-theme textarea{background:rgba(8,10,16,.85);border-color:#4a556e;color:#f5f8ff}
+body.sys-universus #sh.void-theme button.g{background:#181e2e;color:#eef2fa;border-color:#6e7d9c;box-shadow:1px 1px 0 #000}
+body.sys-universus #sh.void-theme #rb{background:#0b0e16;border-top-color:#8e9bb5;color:#eef2fa}
 /* ordem 2: nada muda (tema escuro padrão) */
 body.sys-universus [data-sec="cmb"],body.sys-universus #tabs [data-tab="cmb"]{display:none!important}
 body.sys-universus h2 .mut,body.sys-universus h2 small{color:#231f1a}
@@ -343,10 +376,10 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const blankO=()=>({cl:'executor',or:'',lv:1,ag:0,ds:'',at:[6,6,6],up:[0,0,0],sk:Object.keys(ATTR).filter(n=>n!=='Bruxaria').map(n=>({n,d:4})),pd:[10,10],im:0,an:0,ar:0,ab:[],eq:[],rl:[],bio:''});
-const blankS=()=>sysKey==='universus'?{cl:'',esp:'',lv:1,cred:0,pa:0,sp:[10,10],san:[0,0],pe:[0,0],pm:[0,0],at:[0,0,0,0,0,0],sk:[],eq:[],ab:[],mods:[],mg:[],bio:'',frag:'',idade:'',altura:'',gen:'',tal:'',deu:'',amb:'',link:'',def:'',esq:'',rd:'',mov:'',cap:'',modcap:'',mgdt:'',mgnote:''}:blankO();
+const blankS=()=>sysKey==='universus'?{cl:'',esp:'',lv:1,cred:0,pa:0,san:[0,0],pe:[0,0],pm:[0,0],at:[0,0,0,0,0,0],sk:[],eq:[],ab:[],mods:[],mg:[],bio:'',frag:'',idade:'',altura:'',gen:'',tal:'',deu:'',amb:'',link:'',def:'',esq:'',rd:'',mov:'',cap:'',modcap:'',mgdt:'',mgnote:''}:blankO();
 const sec=s=>sysKey==='universus'?`SAN ${s.san[0]}/${s.san[1]}`:`PD ${s.pd[0]}/${s.pd[1]}`;
 let fog={on:false,mist:false,seen:'0'.repeat(N),walls:'0'.repeat(N)},cfg={open:true},lib=[],placing=null,tool='move',paint=null,doff={x:0,y:0};
-let sysKey='ordem',autoGridInfo='',musicState=null;
+let sysKey='ordem',autoGridInfo='',musicState=null,arsenalList=[],showPrimalBox=false,showArsenalBox=false,arsenalFilter='Todos';
 let vfxList=[],vfxPick=null,vfxStart=null,vfxRaf=null;
 let docs=[],pendingDoc=null,view={s:1,x:0,y:0,user:false},cw=W,ch=H,dpr=1,ptrs=new Map(),pinch=null,pan=null,mob=false;
 let combat={on:false,round:1,phase:0,mode:'perfil',pick:{},done:{}},imgTarget=null,IM={};
@@ -686,7 +719,7 @@ function connect(){
   ws.onclose=()=>{$('st').textContent='Desconectado – reconectando…';setTimeout(connect,2000)};
   ws.onmessage=e=>{const m=JSON.parse(e.data);
     if(m.t==='error'){joined=null;me=null;$('login').hidden=false;$('err').textContent=m.msg}
-    else if(m.t==='init'){me=m.me;if(m.sys)applySys(m.sys);if(m.grid)applyGridDim(m.grid,true);$('swsys').hidden=false;$('st').textContent='Conectado como '+(me.gm?'MESTRE':'jogador')+(m.build?' · versão '+m.build:'');$('login').hidden=true;$('gmbar').hidden=!me.gm;tokens=m.tokens.map(fix);tokens.forEach(setImg);combat=m.combat||combat;docs=m.docs||[];if(!view.user)setTimeout(()=>{fitView(false);clampView();draw()},0);$('tabgm').hidden=!me.gm;renderDocs();fog=m.fog||fog;syncMistAnim();cfg.open=m.open!==false;lib=m.lib||[];renderMusicBar(m.music);setMap(m.map);logs=m.log;
+    else if(m.t==='init'){me=m.me;if(m.sys)applySys(m.sys);if(m.grid)applyGridDim(m.grid,true);$('swsys').hidden=false;$('st').textContent='Conectado como '+(me.gm?'MESTRE':'jogador')+(m.build?' · versão '+m.build:'');$('login').hidden=true;$('gmbar').hidden=!me.gm;tokens=m.tokens.map(fix);tokens.forEach(setImg);combat=m.combat||combat;docs=m.docs||[];if(!view.user)setTimeout(()=>{fitView(false);clampView();draw()},0);$('tabgm').hidden=!me.gm;renderDocs();fog=m.fog||fog;syncMistAnim();cfg.open=m.open!==false;lib=m.lib||[];arsenalList=m.arsenal||[];renderMusicBar(m.music);setMap(m.map);logs=m.log;
       if(!sel&&tokens.length)sel=(tokens.find(t=>t.o===me.name)||tokens[0]).id;quick();renderLog();draw()}
     else if(m.t==='grid'){applyGridDim(m.grid,true);if(m.fog)fog=m.fog;syncMistAnim();renderLib();draw()}
     else if(m.t==='music'){renderMusicBar(m.music);renderLib()}
@@ -893,7 +926,7 @@ $('file').onchange=()=>{const f=$('file').files[0];if(!f)return;const im=new Ima
 /* ----- ficha completa ----- */
 function openSheet(id){const tk=tokens.find(k=>k.id===id);if(tk&&hidden(tk))return;sel=id;tab=0;$('ov').hidden=false;rerender();quick();draw();renderLog()}
 let mtab='res';
-function rerender(){if($('ov').hidden)return;const t=cur();if(!t||hidden(t)){$('ov').hidden=true;return}$('sh').className=mob?'mob':'';$('sh').innerHTML=sheetHTML(t);renderLog()}
+function rerender(){if($('ov').hidden)return;const t=cur();if(!t||hidden(t)){$('ov').hidden=true;return}$('sh').className=(mob?'mob ':'')+(sysKey==='universus'&&t.s&&t.s.voidOn?'void-theme':'');$('sh').innerHTML=sheetHTML(t);renderLog()}
 /* ===== RPG Universus: ficha estilo Pergaminho HQ + Estrela de 6 Pontas ===== */
 const AT6=['FOR','DES','VIG','INT','CAR','MAG'],UGR=['Espécie/Talento','Classe/Trilha','Divindades','Técnicas de Combate','Modificação Corporal','Características de Anatomia'];
 const numSum=v=>{const x=String(v||'').replace(/\([^)]*\)/g,'');return(x.match(/[+-]?\s*\d+/g)||[]).reduce((a,b)=>a+parseInt(b.replace(/\s/g,''),10),0)};
@@ -901,7 +934,6 @@ const attrIdx=a=>{const m=/FOR|DES|VIG|INT|CAR|MAG/.exec(String(a||'').toUpperCa
 let ur={n:1,m:0},utab='geral';
 function rollbarU(){return `<div id="rb"><div class="row sm">Dados d20 <select id="u_n">${[1,2,3,4,5,6].map(v=>`<option${v===ur.n?' selected':''}>${v}</option>`).join('')}</select> Bônus extra <input id="u_m" type="number" value="${ur.m}" style="width:72px"> <button data-ur="x:0">🎲 Rolar d20</button></div><div id="ovlog"></div></div>`}
 function starHexHTML(s,dis){
-  // Posições dos 6 vértices da estrela de Davi / hexagrama (DES topo, VIG sup-dir, MAG inf-dir, CAR baixo, INT inf-esq, FOR sup-esq)
   const nodes=[
     {i:1,lbl:'DES',x:50,y:13,lpos:'top'},
     {i:2,lbl:'VIG',x:84,y:33,lpos:'top'},
@@ -910,12 +942,13 @@ function starHexHTML(s,dis){
     {i:3,lbl:'INT',x:16,y:68,lpos:'bot'},
     {i:0,lbl:'FOR',x:16,y:33,lpos:'top'}
   ];
+  const dark=!!s.voidOn;
   return `<div class="u-starwrap"><div class="u-star">
     <svg viewBox="0 0 200 200" aria-hidden="true">
-      <polygon points="100,26 168,142 32,142" fill="none" stroke="#2b2620" stroke-width="5.5" stroke-linejoin="round"/>
-      <polygon points="100,26 168,142 32,142" fill="none" stroke="#d8cbb3" stroke-width="2" stroke-linejoin="round"/>
-      <polygon points="100,174 168,58 32,58" fill="none" stroke="#2b2620" stroke-width="5.5" stroke-linejoin="round"/>
-      <polygon points="100,174 168,58 32,58" fill="none" stroke="#d8cbb3" stroke-width="2" stroke-linejoin="round"/>
+      <polygon points="100,26 168,142 32,142" fill="none" stroke="${dark?'#cdd8ec':'#2b2620'}" stroke-width="5.5" stroke-linejoin="round"/>
+      <polygon points="100,26 168,142 32,142" fill="none" stroke="${dark?'#262e40':'#d8cbb3'}" stroke-width="2" stroke-linejoin="round"/>
+      <polygon points="100,174 168,58 32,58" fill="none" stroke="${dark?'#cdd8ec':'#2b2620'}" stroke-width="5.5" stroke-linejoin="round"/>
+      <polygon points="100,174 168,58 32,58" fill="none" stroke="${dark?'#262e40':'#d8cbb3'}" stroke-width="2" stroke-linejoin="round"/>
     </svg>
     ${nodes.map(nd=>`<div class="u-node" style="left:${nd.x}%;top:${nd.y}%">
       ${nd.lpos==='top'?`<small>${nd.lbl}</small>`:''}
@@ -932,21 +965,77 @@ function pipDotsHTML(cur,max,k,ed){
 }
 function sheetU(t){
   const s=t.s,E=esc,ed=can(t),dis=ed?'':' disabled';
-  if(!s.sp)s.sp=[10,10];
   const thh=x=>Math.max(54,Math.ceil(String(x).length/60+String(x).split('\n').length)*19+8);
   const fld=(l,p,v,w)=>`<label class="fld"${w?` style="grid-column:span ${w}"`:''}><small>${l}</small><input data-p="${p}" value="${E(v)}"${dis}></label>`;
   const nfld=(l,p)=>`<label class="fld"><small>${l}</small><input type="number" data-p="${p}" data-num="1" value="${s[p]}"${dis}></label>`;
   const bar=(l,k)=>`<div class="stp"><b>${l}</b><button class="g" data-upd="${k}:-1"${dis}>−1</button><span><big>${s[k][0]}</big> / ${s[k][1]}</span><button class="g" data-upd="${k}:1"${dis}>+1</button></div>`;
 
-  // Abas internas da ficha Universus
+  // Botões especiais exclusivos por personagem
+  let specBtns='';
+  if(t.id==='u6'){
+    specBtns+=`<button class="u-specbtn void-btn${s.voidOn?' on':''}" data-toggle-void="1"${dis}>${s.voidOn?'☀️ Voltar à Forma Normal':'🌑 Vazio (Ruptura da Casca)'}</button>`;
+  }
+  if(t.id==='u2'){
+    specBtns+=`<button class="u-specbtn primal-btn${s.primalOn?' on':''}" data-open-primal="1">🔥 Instinto Primal${s.primalOn?' (ATIVO)':''}</button>`;
+  }
+  if(t.id==='u4'){
+    specBtns+=`<button class="u-specbtn arsenal-btn" data-open-arsenal="1">🧬 Arsenal de Habilidades Absorvidas</button>`;
+  }
+
+  // Box interativa do Instinto Primal (Esme Ralda)
+  let specialBox='';
+  if(t.id==='u2'&&showPrimalBox){
+    specialBox=`<div class="u-modalbox">
+      <div class="u-modalhead">
+        <b>🔥 Instinto Primal — Esme Ralda</b>
+        <button class="g" data-close-spec="1">✕ Fechar</button>
+      </div>
+      <p style="margin:4px 0 8px;font-size:14px;line-height:1.45">
+        <b>Efeito:</b> Esme Ralda libera sua natureza selvagem e predadora de fusão Gem. Enquanto o <b>Instinto Primal</b> estiver ativo (custo: <b>6 PE</b> por ativação), ela recebe <b>+2 em FOR e DES</b>, <b>+10 ft de deslocamento</b>, <b>+4 em Esquiva</b> e seus ataques corpo a corpo causam <b>+1D de dano adicional</b>.
+      </p>
+      <div class="row sm">
+        ${s.primalOn
+          ? `<button class="g" data-act-primal="0"${dis}>⏹ Desativar Instinto Primal (reverter bônus)</button>`
+          : `<button class="u-specbtn primal-btn" data-act-primal="1"${dis}>⚡ Ativar Instinto Primal (−6 PE e aplicar bônus)</button>`}
+        <span class="mut">PE atual: <b>${s.pe[0]}/${s.pe[1]}</b></span>
+      </div>
+    </div>`;
+  }
+
+  // Box interativa do Arsenal de Habilidades Absorvidas (Cicatriz)
+  if(t.id==='u4'&&showArsenalBox){
+    const sources=['Todos',...new Set(arsenalList.map(x=>x.src))];
+    const filtered=arsenalFilter==='Todos'?arsenalList:arsenalList.filter(x=>x.src===arsenalFilter);
+    specialBox=`<div class="u-modalbox">
+      <div class="u-modalhead">
+        <b>🧬 Arsenal de Habilidades Naturais Absorvidas — Cicatriz</b>
+        <button class="g" data-close-spec="1">✕ Fechar</button>
+      </div>
+      <div class="row sm" style="margin-bottom:8px">
+        <span class="mut">Filtrar por origem:</span>
+        ${sources.map(src=>`<button class="${arsenalFilter===src?'':'g'}" data-afilter="${E(src)}">${E(src)}</button>`).join('')}
+      </div>
+      <div class="u-arsenal-grid">
+        ${filtered.map((item,idx)=>{
+          const realIdx=arsenalList.indexOf(item);
+          const already=s.ab.some(a=>a.n===item.n);
+          return `<div class="u-arcard">
+            <div class="artop"><b>${E(item.n)}</b><span class="arsrc">${E(item.src)}</span></div>
+            <p>${E(item.t)}</p>
+            <div><button class="${already?'g':''}" data-add-arsenal="${realIdx}"${dis}>${already?'✓ Já na ficha (adicionar de novo)':'+ Adicionar à ficha'}</button></div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }
+
   const navTabs=[['geral','Ficha Geral'],['per','Perícias'],['hab','Habilidades'],['inv','Inventário & Mods'],['mag','Magias'],['his','Lembranças']];
   const topBanner=`<div class="u-topbanner">
-    <div class="u-logo">RPG UNIVERSUS</div>
+    <div class="u-logo">${s.voidOn?'O VAZIO · UNIVERSUS':'RPG UNIVERSUS'}</div>
     <div class="u-nav">${navTabs.map(([k,l])=>`<button data-ut="${k}" class="${utab===k?'on':''}">${l}</button>`).join('')}</div>
     <button id="x" class="g" style="position:static">✕ Fechar</button>
-  </div>`;
+  </div>${specBtns?`<div class="u-specbar">${specBtns}</div>`:''}${specialBox}`;
 
-  // Cartão principal (Retrato + Dados + História curta) e Estrela de 6 Pontas
   const idCard=`<div class="u-box u-idcard">
     <div class="u-artwrap">
       <img class="u-art" src="${t.img||'/img/silhueta.png'}" alt="${E(t.n)}">
@@ -971,7 +1060,6 @@ function sheetU(t){
 
   const starCard=`<div class="u-box">${starHexHTML(s,dis)}</div>`;
 
-  // Resumo rápido de Habilidades & Técnicas, Equipamento e Pips (SP, SAN, PE, PM)
   const habSummary=s.ab.slice(0,6).map(a=>`<li>${E(a.n)}</li>`).join('')||'<li>—</li>';
   const eqSummary=s.eq.slice(0,6).map(q=>`<li>${E(q.n)}${q.dm?` (${E(q.dm)})`:''}</li>`).join('')||'<li>—</li>';
   const midGrid=`<div class="u-midgrid">
@@ -979,7 +1067,7 @@ function sheetU(t){
     <div class="u-box"><b style="font:800 15px Cinzel,serif">Equipamento</b><ul class="u-sumlist">${eqSummary}</ul></div>
     <div class="u-box">
       <div class="u-pipsgrid">
-        <div class="u-piprow"><b>SP</b>${pipDotsHTML(s.sp[0],s.sp[1],'sp',ed)}<span class="u-pipval">${s.sp[0]}</span></div>
+        <div class="u-piprow"><b>PV</b>${pipDotsHTML(t.hp,t.max,'hp',ed)}<span class="u-pipval">${t.hp}</span></div>
         <div class="u-piprow"><b>PE</b>${pipDotsHTML(s.pe[0],s.pe[1],'pe',ed)}<span class="u-pipval">${s.pe[0]}</span></div>
         <div class="u-piprow"><b>SAN</b>${pipDotsHTML(s.san[0],s.san[1],'san',ed)}<span class="u-pipval">${s.san[0]}</span></div>
         <div class="u-piprow"><b>PM</b>${pipDotsHTML(s.pm[0],s.pm[1],'pm',ed)}<span class="u-pipval">${s.pm[0]}</span></div>
@@ -993,18 +1081,10 @@ function sheetU(t){
     </div>
   </div>`;
 
-  // Barra inferior de retratos dos personagens da mesa (Roster Strip)
-  const pcs=tokens.filter(k=>k.pc!==false);
-  const rosterStrip=`<div class="u-roster">${pcs.map(k=>`<div class="u-rcard${k.id===t.id?' on':''}${k.hp<=0?' dead':''}" data-uswitch="${k.id}" title="Abrir ficha de ${E(k.n)}">
-    <img src="${k.img||'/img/silhueta.png'}" alt="${E(k.n)}">
-    <div class="rtag">${E(k.n)}</div>
-  </div>`).join('')}</div>`;
-
-  // Conteúdo detalhado das sub-abas
   const baseDetails=`<div class="bn">Status &amp; Combate</div>
     <div class="stp"><b>Vida (PV)</b><button class="g" data-hpd="-5"${dis}>−5</button><button class="g" data-hpd="-1"${dis}>−1</button><span><big>${t.hp}</big> / ${t.max}</span><button class="g" data-hpd="1"${dis}>+1</button><button class="g" data-hpd="5"${dis}>+5</button></div>
-    ${bar('SP','sp')}${bar('Sanidade','san')}${bar('PE','pe')}${bar('PM','pm')}
-    <div class="row sm"><span class="mut">PV máx</span><input data-tk="max" type="number" min="1" style="width:66px" value="${t.max}"${dis}><span class="mut">SP máx</span><input data-p="sp.1" data-num="1" type="number" style="width:58px" value="${s.sp[1]}"${dis}><span class="mut">SAN máx</span><input data-p="san.1" data-num="1" type="number" style="width:58px" value="${s.san[1]}"${dis}><span class="mut">PE máx</span><input data-p="pe.1" data-num="1" type="number" style="width:58px" value="${s.pe[1]}"${dis}><span class="mut">PM máx</span><input data-p="pm.1" data-num="1" type="number" style="width:58px" value="${s.pm[1]}"${dis}></div>
+    ${bar('Sanidade','san')}${bar('PE','pe')}${bar('PM','pm')}
+    <div class="row sm"><span class="mut">PV máx</span><input data-tk="max" type="number" min="1" style="width:66px" value="${t.max}"${dis}><span class="mut">SAN máx</span><input data-p="san.1" data-num="1" type="number" style="width:58px" value="${s.san[1]}"${dis}><span class="mut">PE máx</span><input data-p="pe.1" data-num="1" type="number" style="width:58px" value="${s.pe[1]}"${dis}><span class="mut">PM máx</span><input data-p="pm.1" data-num="1" type="number" style="width:58px" value="${s.pm[1]}"${dis}></div>
     <div class="ugrid" style="margin-top:8px">${nfld('Nível','lv')}${nfld('Créditos','cred')}${nfld('PAs','pa')}${fld('Gênero','gen',s.gen)}${fld('Talento','tal',s.tal)}${fld('Deuses','deu',s.deu)}${fld('Defesa','def',s.def,2)}${fld('Esquiva','esq',s.esq)}${fld('Movimento','mov',s.mov)}${fld('RD','rd',s.rd,3)}</div>`;
 
   const skl=s.sk.map((k,i)=>{const ai=attrIdx(k.a),tot=(ai>=0?s.at[ai]:0)+numSum(k.v);
@@ -1037,9 +1117,9 @@ function sheetU(t){
   else body=`<div class="bn">Lembranças &amp; Fragmentos</div>${hist}`;
 
   if(mob){
-    return `<div class="shtop"><div class="row" style="flex-wrap:nowrap;margin:0"><button id="x" class="g">‹ Voltar</button><b class="ctl">${E(t.n)}</b><span class="chip">${E(s.cl||'Herói')} · Nv ${s.lv}</span></div><div class="seg">${navTabs.map(([k,l])=>`<button data-ut="${k}" class="${curTab===k?'on':''}">${l}</button>`).join('')}</div></div><div class="shbody">${body}${rosterStrip}</div>`+rollbarU();
+    return `<div class="shtop"><div class="row" style="flex-wrap:nowrap;margin:0"><button id="x" class="g">‹ Voltar</button><b class="ctl">${E(t.n)}</b><span class="chip">${E(s.cl||'Herói')} · Nv ${s.lv}</span></div><div class="seg">${navTabs.map(([k,l])=>`<button data-ut="${k}" class="${curTab===k?'on':''}">${l}</button>`).join('')}</div></div><div class="shbody">${specBtns?`<div class="u-specbar">${specBtns}</div>`:''}${specialBox}${body}</div>`+rollbarU();
   }
-  return topBanner+body+rosterStrip+rollbarU();
+  return topBanner+body+rollbarU();
 }
 function relRow(r,i,ed,dis){
   const pips=`<span class="rp">${[0,1,2].map(j=>`<i class="${j<r.p?'on':''}"${ed?` data-rp="${i}:${j}"`:''}></i>`).join('')}</span>`;
@@ -1124,8 +1204,10 @@ $('ov').addEventListener('click',e=>{
   if(d.tab!==undefined){tab=+d.tab;rerender();return}
   if(d.mt){mtab=d.mt;rerender();return}
   if(d.ut){utab=d.ut;rerender();return}
-  const swEl=e.target.closest('[data-uswitch]');
-  if(swEl){sel=swEl.dataset.uswitch;rerender();quick();draw();renderLog();return}
+  if(d.openPrimal){showPrimalBox=!showPrimalBox;rerender();return}
+  if(d.openArsenal){showArsenalBox=!showArsenalBox;rerender();return}
+  if(d.closeSpec){showPrimalBox=false;showArsenalBox=false;rerender();return}
+  if(d.afilter){arsenalFilter=d.afilter;rerender();return}
   if(d.adj){const[r,i,dir]=d.adj.split(':');tx({t:'adj',id:t.id,rid:+r,di:+i,dir:+dir});return}
   if(d.rr){const[r,i]=d.rr.split(':');tx({t:'reroll',id:t.id,rid:+r,di:+i});return}
   if(d.roll!==undefined){tx({t:'roll',id:t.id,i:+d.roll,...ro});return}
@@ -1140,8 +1222,55 @@ $('ov').addEventListener('click',e=>{
     const A={ab:{g:+g,n:'Nova habilidade',t:''},eqa:{n:'Nova arma',k:'arma',dm:'',cr:'',tp:'',md:'',t:''},eqi:{n:'Novo item',k:'item',dm:'',cr:'',tp:'',md:'',t:''},mod:{n:'Nova modificação',t:''},mg:{n:'',tp:'',ex:'',al:'',ta:'',du:'',t:''},sk:{n:'Nova perícia',a:'',v:'0'}};
     (k==='ab'?s.ab:k==='eqa'||k==='eqi'?s.eq:k==='mod'?s.mods:k==='mg'?s.mg:s.sk).push(A[k]);patch(t,{s},1);rerender();quick();return}
   if(d.ua){const[i,dv]=d.ua.split(':').map(Number);s.at[i]=clamp(s.at[i]+dv,-99,999);patch(t,{s},1);rerender();return}
-  if(d.upd){const[k,dv]=d.upd.split(':');if(!s[k])s[k]=[10,10];s[k][0]=clamp(s[k][0]+ +dv,0,s[k][1]);patch(t,{s},1);quick();rerender();return}
-  if(d.upip){const[k,idx,tot]=d.upip.split(':');if(!s[k])s[k]=[10,10];const targetVal=Math.round((+idx/+tot)*s[k][1]);s[k][0]=s[k][0]===targetVal?Math.max(0,Math.round(((+idx-1)/+tot)*s[k][1])):targetVal;patch(t,{s},1);quick();rerender();return}
+  if(d.upd){const[k,dv]=d.upd.split(':');if(!s[k])s[k]=[0,0];s[k][0]=clamp(s[k][0]+ +dv,0,s[k][1]);patch(t,{s},1);quick();rerender();return}
+  if(d.upip){const[k,idx,tot]=d.upip.split(':');
+    if(k==='hp'){const tv=Math.round((+idx/+tot)*t.max);t.hp=t.hp===tv?Math.max(0,Math.round(((+idx-1)/+tot)*t.max)):tv;patch(t,{hp:t.hp},1);draw();quick();rerender();return}
+    if(!s[k])s[k]=[0,0];const targetVal=Math.round((+idx/+tot)*s[k][1]);s[k][0]=s[k][0]===targetVal?Math.max(0,Math.round(((+idx-1)/+tot)*s[k][1])):targetVal;patch(t,{s},1);quick();rerender();return}
+  if(d.toggleVoid){
+    const alt=s.voidAlt||{};
+    const nextAlt={lv:s.lv,hp:t.hp,max:t.max,san:[...s.san],pe:[...s.pe],pm:[...s.pm],def:s.def,esq:s.esq,rd:s.rd,mov:s.mov,at:[...s.at],mgdt:s.mgdt,mgnote:s.mgnote,ab:JSON.parse(JSON.stringify(s.ab)),mg:JSON.parse(JSON.stringify(s.mg))};
+    s.voidOn=!s.voidOn;
+    if(alt.lv!==undefined)s.lv=alt.lv;
+    if(alt.hp!==undefined)t.hp=alt.hp;
+    if(alt.max!==undefined)t.max=alt.max;
+    if(alt.san)s.san=[...alt.san];
+    if(alt.pe)s.pe=[...alt.pe];
+    if(alt.pm)s.pm=[...alt.pm];
+    if(alt.def!==undefined)s.def=alt.def;
+    if(alt.esq!==undefined)s.esq=alt.esq;
+    if(alt.rd!==undefined)s.rd=alt.rd;
+    if(alt.mov!==undefined)s.mov=alt.mov;
+    if(alt.at)s.at=[...alt.at];
+    if(alt.mgdt!==undefined)s.mgdt=alt.mgdt;
+    if(alt.mgnote!==undefined)s.mgnote=alt.mgnote;
+    if(alt.ab)s.ab=alt.ab;
+    if(alt.mg)s.mg=alt.mg;
+    s.voidAlt=nextAlt;
+    t.sub=s.voidOn?'Ruptura da Casca · Vazio':'Desertor Vazio';
+    t.c=s.voidOn?'#0b0d13':'#2f3542';
+    patch(t,{sub:t.sub,c:t.c,hp:t.hp,max:t.max,s},1);draw();quick();rerender();return;
+  }
+  if(d.actPrimal!==undefined){
+    const on=d.actPrimal==='1';
+    if(on&&!s.primalOn){
+      if(s.pe[0]<6){alert('PE insuficiente para ativar Instinto Primal (requer 6 PE).');return}
+      s.pe[0]-=6;s.primalOn=true;s.at[0]+=2;s.at[1]+=2;
+      s.esq=String((parseInt(s.esq,10)||34)+4)+' (Instinto Primal)';
+      s.mov='32 ft (Instinto Primal)';
+    }else if(!on&&s.primalOn){
+      s.primalOn=false;s.at[0]-=2;s.at[1]-=2;
+      s.esq='34';s.mov='22 ft';
+    }
+    patch(t,{s},1);quick();rerender();return;
+  }
+  if(d.addArsenal!==undefined){
+    const item=arsenalList[+d.addArsenal];
+    if(item){
+      s.ab.push({g:item.g,n:`${item.n} (${item.src})`,t:item.t});
+      patch(t,{s},1);quick();rerender();
+    }
+    return;
+  }
   if(d.hpd){t.hp=clamp(t.hp+ +d.hpd,0,t.max);patch(t,{hp:t.hp},1);draw();quick();rerender();return}
   if(d.pdd){s.pd[0]=clamp(s.pd[0]+ +d.pdd,0,s.pd[1]);patch(t,{s},1);quick();rerender();return}
   if(d.box){const[k,i]=d.box.split(':'),n=+i+1;if(k==='pv'){t.hp=t.hp===n?n-1:n;patch(t,{hp:t.hp},1);draw();quick()}else{s.pd[0]=s.pd[0]===n?n-1:n;patch(t,{s},1);quick()}rerender();return}

@@ -12,7 +12,7 @@ const KIRA = {
   s: {
     idade: '156 Anos', altura: '1.91m', gen: 'Masculino', esp: 'Viltrumita/Andróide', cl: 'Combatente Berserker', tal: 'Lutador', deu: 'Satan',
     amb: 'Realizar o Pacto para trazer eles de volta', link: '',
-    lv: 8, sp: [10, 10], san: [32, 32], pe: [1, 1], pm: [1, 1],
+    lv: 8, san: [32, 32], pe: [1, 1], pm: [1, 1],
     def: '20 (25 com algum parceiro por perto)', esq: '22',
     rd: '20 físico (15 com algum parceiro por perto) (20 em frenesi, 25 com algum parceiro por perto)', mov: '18 fts', cred: 250, pa: 5,
     at: [4, 2, 3, 0, 2, -1],
@@ -62,7 +62,7 @@ const ESME_RALDA = {
   s: {
     idade: '167', altura: '2,01', gen: 'Indefinido/pronome feminino', esp: 'Gem', cl: 'Especialista Assassino', tal: 'Experimento', deu: 'Ateísmo',
     amb: '???', link: '',
-    lv: 10, sp: [10, 10], san: [50, 50], pe: [91, 91], pm: [20, 20],
+    primalOn: false, lv: 10, san: [50, 50], pe: [91, 91], pm: [20, 20],
     def: '28', esq: '34', rd: '4 geral', mov: '22 ft', cred: 2055, pa: 0,
     at: [1, 3, 3, 4, -1, 1],
     sk: skills({ 'Atacar(armas especiais)': '10 + 10', 'Acrobacia': '6 + 6', 'Arcanismo': '10', 'Atletismo': '10', 'Furtividade': '15+4',
@@ -117,7 +117,7 @@ const AYO = {
   s: {
     idade: '22 anos', altura: '1,90 cm', gen: 'Gênero-Fluido', esp: 'Anodita/Vampira', cl: 'Mago Druida/Mundano Fodástico', tal: 'Amigo dos Animais', deu: 'Os Guardiões',
     amb: '(escolha a sua própria ambição Ber)', link: 'Sua vida inteira',
-    lv: 12, sp: [10, 10], san: [48, 48], pe: [30, 30], pm: [115, 115],
+    lv: 12, san: [48, 48], pe: [30, 30], pm: [115, 115],
     def: '17 (26)', esq: '22 (31)', rd: '8 fisíca, 5 mágica, (12 de todo dano)', mov: '20 ft', cred: 6000, pa: 3,
     at: [2, 2, 0, 1, 2, 3],
     sk: skills({ 'Atacar(armas especiais)': '15', 'Arremessar': '3', 'Acrobacia': '10', 'Arcanismo': '20', 'Atletismo': '10',
@@ -192,7 +192,7 @@ const CICATRIZ = {
   s: {
     idade: '22 anos', altura: '1,98 cm', gen: 'Masculino', esp: 'Osmosiano', cl: 'Especialista? Suporte?', tal: 'Bugado', deu: '???',
     amb: '???', link: 'Cicatriz Lore',
-    lv: 10, sp: [10, 10], san: [44, 44], pe: [110, 110], pm: [0, 0],
+    lv: 10, san: [44, 44], pe: [110, 110], pm: [0, 0],
     def: '23', esq: '17', rd: '10, imunidade à impacto.', mov: '17 ft', cred: 0, pa: 4,
     at: [3, 2, 4, 2, 0, -1],
     sk: skills({ 'Atacar(socos)': '20', 'Atacar(armas especiais)': '10', 'Acrobacia': '5', 'Atletismo': '10',
@@ -240,7 +240,7 @@ const ESME = {
   s: {
     idade: '167 anos', altura: '1,97', gen: 'Feminino', esp: 'Gem', cl: 'Mundano Usuário de Stand', tal: 'Experimento', deu: 'Killbane',
     amb: 'Ser livre, sair da vida de mercenária', link: '',
-    lv: 7, sp: [10, 10], san: [41, 41], pe: [23, 23], pm: [43, 43],
+    lv: 7, san: [41, 41], pe: [23, 23], pm: [43, 43],
     def: '21', esq: '22', rd: '4 geral', mov: '20 FTs', cred: 0, pa: 0,
     at: [0, 2, 1, -1, 2, 4],
     sk: skills({ 'Atacar(socos)': '10+5', 'Atacar(armas especiais)': '5', 'Atirar(tecnologias)': '5', 'Arremessar': '5+2',
@@ -283,7 +283,37 @@ const NULLY = {
   s: {
     idade: '??? anos', altura: '93 cm', gen: 'Não Binário', esp: 'Vazio', cl: 'Combatente Paladino', tal: 'Profetizado', deu: '??? (Neutro)',
     amb: 'Nully ser elu mesma', link: '',
-    lv: 11, sp: [10, 10], san: [10, 10], pe: [74, 74], pm: [51, 51],
+    voidOn: false,
+    voidAlt: {
+      lv: 10, hp: 195, max: 195, san: [10, 10], pe: [167, 167], pm: [146, 146],
+      def: '25', esq: '22+5 (27)',
+      rd: 'Imune a ataques físicos de armas normais ou punhos livres (exceto armas especiais ou imbuídas em magia)',
+      mov: 'Onde conseguir olhar (3 ataques na ação padrão)',
+      at: [0, 2, 2, 1, -1, 8],
+      mgdt: '37',
+      mgnote: 'Ruptura da Casca: "Ao abandonar todo o seu passado e se desprender das amarras do seu lar original, nada mais importa e tudo se torna vazio..."',
+      ab: [
+        ab(0, 'Ruptura da Casca (Vazio Absoluto)', 'Ao abandonar todo o seu passado e se desprender das amarras do seu lar original, nada mais importa e tudo se torna vazio... Imune a ataques físicos de armas normais ou punhos livres, deslocamento para onde conseguir olhar e 3 ataques por ação padrão.'),
+        ab(1, 'Aura do Vazio (Níveis 1 a 3)', 'Uma aura vazia emana de você, fortalecendo você e enfraquecendo inimigos.
+Nível 1: Para cada ser em um raio de 5 ft, você recebe +2 de ataque e RD geral.
+Nível 2: Para cada ser em um raio de 10 ft, você recebe +3 de ataque e RD geral. Inimigos perdem -1 de acerto no alcance.
+Nível 3: Para cada ser em um raio de 15 ft, você recebe +3 de ataque e RD geral, regenera 5 de vida a cada rodada por cada ser no alcance da aura e inimigos perdem -2 de acerto.'),
+        ab(1, 'Aura do Bastião (Vazio)', 'Todo inimigo dentro de 10 ft de você recebe -3 na DEF (-6 no nível 10, +9 no nível 15, +12 no nível 20).'),
+        ab(1, 'Golpe Sagrado / Profano do Vazio (Níveis 1 a 3)', 'Nível 1 (3 PE + mov): +4D6 de dano, ataca com MAG e causa -1 na defesa do alvo por 1 turno.
+Nível 2 (5 PE + mov): +5D6 de dano, ataca com MAG e causa -2 na defesa por 1 turno.
+Nível 3 (7 PE + mov): +6D6 de dano, ataca com MAG, causa -3 na defesa e alvo não pode ser curado por 2 turnos.')
+      ],
+      mg: [
+        { n: 'Absorver Vazio (Foco)', tp: 'Divina 1 (Transmutação)', ex: 'Padrão', al: 'Pessoal', ta: 'Você', du: 'Instantânea', t: 'Recupera Xd6+2 de vida, onde X é o seu nível, e se estiver com alguma condição, retira ela.' },
+        { n: 'Avanço Sombrio (Aparatar)', tp: 'Arcana 1 (Transmutação)', ex: 'Movimento', al: '30 ft', ta: 'Você', du: 'Instantânea', t: 'Você se teletransporta para qualquer direção que estiver olhando; metade do seu nível vezes por cena pode usar como reação.' },
+        { n: 'Consumir Destino (Concentração de Combate)', tp: 'Arcana 1 (Adivinhação)', ex: 'Movimento', al: 'Pessoal', ta: 'Você', du: '1 rodada (ou Cena +2 PM)', t: 'Você rola três vezes o teste de ataque e usa o melhor resultado.' },
+        { n: 'Domínio do Vazio (Detectar Ameaças)', tp: 'Divina 1 (Adivinhação)', ex: 'Padrão', al: 'Pessoal', ta: 'Esfera de 50 ft de raio', du: 'Instantânea', t: 'Você percebe a presença e a localização de criaturas inamistosas ou hostis na área, mesmo através de barreiras físicas.' },
+        { n: 'Raio Vazio (Raio Solar)', tp: 'Divina 2 (Evocação)', ex: 'Padrão', al: 'Médio', ta: 'Linha', du: 'Instantânea', t: 'Rajada de energia vazia que escurece o campo de batalha: 6d8+5 de dano (ou 5d12 em mortos-vivos) e deixa Ofuscado por 1 rodada (Acrobacia reduz à metade).' },
+        { n: 'Velocidade Obscura (Velocidade)', tp: 'Arcana 2 (Transmutação)', ex: 'Padrão', al: 'Curto', ta: '1 criatura', du: 'Cena', t: 'O alvo pode realizar uma ação padrão ou de movimento adicional por turno.' },
+        { n: 'Espírito Vingativo / Alma Sombria', tp: 'Arcana 2 (Evocação)', ex: 'Padrão', al: 'Médio', ta: 'Linha', du: 'Instantânea', t: 'Causa 4d10+5 de dano mágico. Alma Sombria: passa a causar 8d10+10 de dano mágico e não possui mais resistência.' }
+      ]
+    },
+    lv: 11, san: [10, 10], pe: [74, 74], pm: [51, 51],
     def: '25', esq: '22+5 (27)', rd: '6 geral / 17 físico (Ruptura: imune a armas normais/punhos livres)', mov: '17 fts', cred: 150, pa: 2,
     at: [0, 2, 2, 1, -1, 4],
     sk: skills({ 'Atacar(armas especiais)': '10+5', 'Arremessar': '5', 'Acrobacia': '5', 'Arcanismo': '15+5', 'Atletismo': '10',
@@ -344,7 +374,7 @@ const RALDA = {
   s: {
     idade: '', altura: '', gen: '', esp: '', cl: '', tal: '', deu: '',
     amb: '', link: '',
-    lv: 1, sp: [10, 10], san: [0, 0], pe: [0, 0], pm: [0, 0],
+    lv: 1, san: [0, 0], pe: [0, 0], pm: [0, 0],
     def: '', esq: '', rd: '', mov: '', cred: 0, pa: 0,
     at: [0, 0, 0, 0, 0, 0],
     sk: skills({}),
@@ -367,7 +397,36 @@ const RALDA = {
   }
 };
 
+
+const CICATRIZ_ARSENAL = [
+  { src: 'Àlvaro', n: 'Aura Lacerante', g: 3, t: 'Afiada e ardente, sua aura causa danos apenas no contato, tornando se um lugar difícil de se ficar. Uma criatura agressiva que terminar seu turno dentro de 15 fts de você deve realizar um teste de Atletismo com MAG (DT 25+Arcanismo). Em uma falha, ela recebe Xd6 + MAG de dano mágico, onde X é metade do seu nível. Em um sucesso, recebe metade do dano.' },
+  { src: 'Àlvaro', n: 'Subir na hierarquia', g: 0, t: 'Os pecadores se fortalecem ao realizar pactos com demônios e humanos assim aumentando drasticamente seus poderes e capacidades assim lhes permitindo subir na hierarquia infernal. Sempre que o pecador realizar um pacto envolvendo almas ele sobe de nível (Os níveis que irá subir variam a critério do mestre). Também recebe imunidade a dano de fogo e no primeiro nível recebe 15 de resistência a um dano à sua escolha; a cada 10 níveis pode escolher outro tipo de dano para receber resistência.' },
+  { src: 'Amélia', n: 'Companheiro Animal', g: 0, t: 'Você consegue entender as intenções e sentimentos de animais, e pode usar Lidar de Animais para mudar a atitude deles. Além disso, você possui um melhor amigo, um animal que cresceu com você e pelo qual tem profundo apego. Ele conta como um aliado que fornece +5 em uma perícia à sua escolha (aprovada pelo mestre). Quando você alcança nível 7, ele também passa a fornecer o bônus de um talento (aprovado pelo mestre). Por fim, quando você alcança o nível 15, ele fornece a habilidade de uma classe à sua escolha. Perder seu parceiro é muito doloroso: se ele morrer, você perde 20 pontos de Sanidade permanentemente, além de ficar perturbado até o fim da cena. (+5 em Arcanismo e fornece Modificado por Nascença)' },
+  { src: 'Amélia', n: 'Forma Anodita', g: 0, t: 'Pode gastar 10 PM para assumir uma forma de mais pura energia; nessa forma recebe deslocamento de voo igual ao seu normal, RD física igual à sua MAG, passa a iluminar como uma lâmpada e escolhe um dos benefícios a seguir (escolhe ao se transformar):\n• Receber PM temporários igual ao seu nível+MAG. (V)\n• Receber RD física ou Mágica igual ao dobro da sua MAG.\n• Sempre que gasta PM diminui um quinto do seu nível no gasto.\n• Escolher um quarto do seu nível em habilidades e trocar seu custo por PM.\n• Aumentar a CD de suas magias em um valor igual à sua MAG. (V)\n• Somar sua MAG+3 em testes. (V)\n• Ao sofrer dano mágico recebe metade dele em PM ou PV temporários.\nA cada 5 níveis ao se transformar pode adicionar +1 benefício.' },
+  { src: 'Amélia', n: 'Transmutação Selvagem', g: 1, t: 'Você altera sua forma para assumir características animais, melhorando suas capacidades físicas. Você pode escolher 4 formas animais pequenas, 3 formas animais médias e 2 formas animais grandes para se transformar à sua escolha; você ganha Características de Anatomia, PV e PE de acordo com a forma. Custa 8 PM para transformar em formas pequenas / 14 PM para formas médias / 20 PM para formas grandes, gasta ação de movimento e dura até o final da cena (máximo 5 vezes por combate). Além disso, 1 vez por dia pode ver um ser senciente e se transformar na raça dele o quanto você quiser, até descartar essa transformação por outra.' },
+  { src: 'Burnet', n: 'Estrelas de Fogo', g: 0, t: 'Você recebe deslocamento de voo igual ao seu normal, e pode gastar 6 PM ou PE para realizar investidas com deslocamento de Voo gastando uma ação padrão (em vez de completa) e não sofrendo penalidades por isso. Recebe RD a dano de fogo e/ou calor igual ao seu nível+2 e é imune à condição em chamas.' },
+  { src: 'Burnet', n: 'Feixes de Luz', g: 1, t: 'Você pode conjurar as magias Brilho, Luz e Disparo Frenesim e a cada 5 níveis pode aprender mais uma magia desde que ela cause dano ou efeitos provenientes de fogo ou luz ou tenha algo relacionado a isso em seu nome; alternativamente pode no lugar de uma magia aprender uma técnica de combate.' },
+  { src: 'Esme Ralda', n: 'Arma Gem', g: 0, t: 'Gems possuem uma arma natural que elas invocam de acordo com sua personalidade e na qual combinaria mais com sua pedra. Escolha qualquer arma (exceto armas de fogo, explosivas ou especiais) para ser sua arma natural onde a cada 3 níveis o dano da arma aumenta em um passo de dano.' },
+  { src: 'Esme Ralda', n: 'Manuseamento Perspicaz', g: 1, t: 'Penalidades de armaduras e equipamentos são reduzidas em 4 e causa +10 de dano por equipamento modificado ou equipamento especial (de acordo com o mestre) quando dá um ataque furtivo limitado por metade do seu nível.' },
+  { src: 'Kira', n: 'Adaptação Viltrumita', g: 0, t: 'Uma quantidade de vezes totais em sua vida igual a um quinto do seu nível após entrar Morrendo Grave ou sofrer uma Consequência Grave (Perder um Membro) pode escolher um desses bônus:\n• Receber seu Nível de RD física.\n• Receber seu Nível em alguma Barra (PV ou PE).\n• Receber +2 em um Atributo (menos MAG) à sua escolha.\n• Receber um oitavo+2 do seu nível em 1d4 perícias.\n• Receber um sexto do seu nível em defesa.\nCada vez que escolhe o mesmo bônus para a mesma coisa o bônus é reduzido em um quarto ou pela metade caso não seja possível retirar um quarto.' },
+  { src: 'Kira', n: 'Só se aprende com a dor (Efeito Passivo)', g: 1, t: 'Ao comprar essa habilidade, a cada efeito negativo que você tiver no seu personagem durante o combate, o dano dos ataques do personagem aumenta em +1D de dano. E ganha +1D de dano também ao estar com metade da vida máxima.' },
+  { src: 'Kira', n: 'Frenesi de Combate', g: 1, t: 'Gastando 8 PE, pode ativar o modo de Frenesi, que dura 1d8 rodadas, onde você só poderá causar ataques, não podendo usar qualquer perícia mental ou magias. Os seus ataques passam a dar +12 no acerto, +25 no dano, +40 de vida temporária e fica imune a qualquer condição por 1d4 rodadas.' },
+  { src: 'Kira', n: 'Resistência à Dor', g: 1, t: 'Enquanto estiver com o Frenesi de Combate ativo, ganhará 15 de RD a todos os danos físicos. Isso inclui corte, balístico, impacto, perfurante e etc…' },
+  { src: 'Luiz Felipe', n: 'Simbionte', g: 0, t: 'Você pode se transformar na forma de simbionte sem precisar gastar ações; durante essa forma, você ganhará +90 de vida, +20 de PE, +1 em todos os atributos físicos, +5 em todos os testes físicos, 5 de RD a danos físicos, Imunidade a dano Balístico e acesso a habilidades exclusivas dessa forma. Mas em contrapartida, você toma 3x de dano de fogo e sonoro, além de que enquanto transformado, a próxima rodada é controlada pelo Simbionte e depois volta a ser você e assim por diante.' },
+  { src: 'Luiz Felipe', n: 'Bolha', g: 0, t: 'Sua fisionomia lhe permite criar uma esfera de luz, que defende você de ataques externos. Gastando 8 PE e uma ação padrão, cria uma bolha com 60 de vida que evita ataques e caso passe por cima de alguém com ela, causa Xd12 de dano, onde X é a sua FOR.' },
+  { src: 'Luiz Felipe', n: 'Cura Gem', g: 0, t: 'Seus fluidos corporais possuem uma capacidade anormal, onde eles são capazes de curar ferimentos e deixar feridas como novas. Gastando uma ação padrão, pode curar 5d12+MAG de vida de um ser adjacente.' },
+  { src: 'Luiz Felipe', n: 'Armadura Corajosa', g: 1, t: 'Pode gastar 8 PM e sua reação para adicionar o seu Arcanismo em RD física ou pode gastar 12 PM para adicionar metade do seu Arcanismo (arredondado para baixo) na sua defesa.' },
+  { src: 'Haddle', n: 'Físico Sapoide', g: 0, t: 'Pequeno, porém ágil, seu físico é de surpreender seus inimigos com habilidade e resiliência. Você recebe a Característica de Anatomia Corpo Minúsculo, recebe +5 em testes de acrobacia e atletismo, pode somar sua MAG ao invés de FOR em seus PE por nível.' },
+  { src: 'Haddle', n: 'Anciãos da Força', g: 1, t: 'Para você Jedi é uma trilha de qualquer classe à sua escolha e caso escolha ela do mesmo jeito as habilidades têm o dobro de efeito, recebe sua MAG em Sanidade por nível, e enquanto sob o efeito de algum poder da força pode usar MAG como atributo para testes de ataque, cálculo de defesa e movimentação, e somatório de dano.' },
+  { src: 'Haddle', n: 'Sense', g: 3, t: 'Ao usar essa habilidade não pode ser pego desprevenido por qualquer ser (exceto caso o inimigo tenha habilidade que anule essa) e fica imune às seguintes condições: Abalado, Alquebrado, Apavorado, Atordoado, Confuso, Desorientado, Encantado, Esmorecido, Fascinado, Ofuscado e Surpreendido. Custo 10 PM ou PE por rodada.' },
+  { src: 'Haddle', n: 'Force Velocity', g: 3, t: 'Gastando 10 PM ou PE por rodada, ganha +24 ft de movimento, +4 em todos os ataques utilizando uma arma (de preferência um sabre de luz), ganha 1 reação a mais e passa a poder atacar com ação de movimento.' },
+  { src: 'Nully', n: 'Vazio Controlado', g: 0, t: 'O Vazio se tornou um com você e você sabe como controlá-lo para lhe ajudar. Recebe a magia Foco ou a magia Vincular, todas as magias passam a causar dano mágico de Vazio, caso pegue as magias Espírito Vingativo, Mergulho Desolador e Espectros Uivantes elas se tornam automaticamente as versões Alma Sombria, Escuridão Descente e Grito do Abismo deles.' },
+  { src: 'Nully', n: 'Devorador de Energia', g: 0, t: 'Tendo surgido da própria energia, você pode a devorar quando resiste a uma habilidade originada dela. Quando passa em um teste de resistência para resistir a uma habilidade mágica, você recebe 5 PMs temporários. Você pode receber energia temporária igual a um quarto do seu nível, por cena.' },
+  { src: 'Nully', n: 'Golpe Sagrado', g: 1, t: 'Gastando 7 PE e ação de movimento, sua arma começa a causar +4D6 de dano angelical, demoníaco ou do mesmo dano (dependendo se o seu deus for benigno, neutro ou maligno), e também começa a atacar com atributo MAG, causa -3 na defesa do alvo e o alvo não pode ser curado por 2 turnos.' },
+  { src: 'Nully', n: 'Aura do Bastião', g: 1, t: 'Sua aura é protetiva e auxilia seus aliados a não serem acertados. Todo aliado dentro de 10 ft de você recebe um bônus de +3 na DEF. No nível 10, esse bônus se torna +6, no nível 15 se torna +9 e no nível 20 se torna +12.' }
+];
+
 module.exports = {
-  SKU, GROUPS, skills,
+  SKU, GROUPS, skills, CICATRIZ_ARSENAL,
   presets: () => [KIRA, ESME_RALDA, AYO, CICATRIZ, ESME, NULLY, RALDA].map(x => JSON.parse(JSON.stringify(x)))
 };
