@@ -294,14 +294,9 @@ const NULLY = {
       mgnote: 'Ruptura da Casca: "Ao abandonar todo o seu passado e se desprender das amarras do seu lar original, nada mais importa e tudo se torna vazio..."',
       ab: [
         ab(0, 'Ruptura da Casca (Vazio Absoluto)', 'Ao abandonar todo o seu passado e se desprender das amarras do seu lar original, nada mais importa e tudo se torna vazio... Imune a ataques físicos de armas normais ou punhos livres, deslocamento para onde conseguir olhar e 3 ataques por ação padrão.'),
-        ab(1, 'Aura do Vazio (Níveis 1 a 3)', 'Uma aura vazia emana de você, fortalecendo você e enfraquecendo inimigos.
-Nível 1: Para cada ser em um raio de 5 ft, você recebe +2 de ataque e RD geral.
-Nível 2: Para cada ser em um raio de 10 ft, você recebe +3 de ataque e RD geral. Inimigos perdem -1 de acerto no alcance.
-Nível 3: Para cada ser em um raio de 15 ft, você recebe +3 de ataque e RD geral, regenera 5 de vida a cada rodada por cada ser no alcance da aura e inimigos perdem -2 de acerto.'),
+        ab(1, 'Aura do Vazio (Níveis 1 a 3)', 'Uma aura vazia emana de você, fortalecendo você e enfraquecendo inimigos.\nNível 1: Para cada ser em um raio de 5 ft, você recebe +2 de ataque e RD geral.\nNível 2: Para cada ser em um raio de 10 ft, você recebe +3 de ataque e RD geral. Inimigos perdem -1 de acerto no alcance.\nNível 3: Para cada ser em um raio de 15 ft, você recebe +3 de ataque e RD geral, regenera 5 de vida a cada rodada por cada ser no alcance da aura e inimigos perdem -2 de acerto.'),
         ab(1, 'Aura do Bastião (Vazio)', 'Todo inimigo dentro de 10 ft de você recebe -3 na DEF (-6 no nível 10, +9 no nível 15, +12 no nível 20).'),
-        ab(1, 'Golpe Sagrado / Profano do Vazio (Níveis 1 a 3)', 'Nível 1 (3 PE + mov): +4D6 de dano, ataca com MAG e causa -1 na defesa do alvo por 1 turno.
-Nível 2 (5 PE + mov): +5D6 de dano, ataca com MAG e causa -2 na defesa por 1 turno.
-Nível 3 (7 PE + mov): +6D6 de dano, ataca com MAG, causa -3 na defesa e alvo não pode ser curado por 2 turnos.')
+        ab(1, 'Golpe Sagrado / Profano do Vazio (Níveis 1 a 3)', 'Nível 1 (3 PE + mov): +4D6 de dano, ataca com MAG e causa -1 na defesa do alvo por 1 turno.\nNível 2 (5 PE + mov): +5D6 de dano, ataca com MAG e causa -2 na defesa por 1 turno.\nNível 3 (7 PE + mov): +6D6 de dano, ataca com MAG, causa -3 na defesa e alvo não pode ser curado por 2 turnos.')
       ],
       mg: [
         { n: 'Absorver Vazio (Foco)', tp: 'Divina 1 (Transmutação)', ex: 'Padrão', al: 'Pessoal', ta: 'Você', du: 'Instantânea', t: 'Recupera Xd6+2 de vida, onde X é o seu nível, e se estiver com alguma condição, retira ela.' },
