@@ -5,7 +5,7 @@ const { presets, STD, CREATURES } = require('./chars');
 const U = require('./universus');
 
 const PORT = process.env.PORT || 3000;
-const BUILD = '2026-12-14.1';   // aparece no topo do site: confirma qual versão está rodando
+const BUILD = '2026-12-14.2';   // aparece no topo do site: confirma qual versão está rodando
 const GM_PASSWORD = process.env.GM_PASSWORD || 'mestre';
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const SYSF = { ordem: { file: path.join(DATA_DIR, 'state.json'), docs: path.join(DATA_DIR, 'docs') }, universus: { file: path.join(DATA_DIR, 'state-universus.json'), docs: path.join(DATA_DIR, 'docs-universus') } };
@@ -104,7 +104,7 @@ const norm = () => {
     }
     const rf = state.tokens.find(t => t.id === 't10'), rfp = PR.find(p => p.id === 't10');
     if (rf && rf.s && Array.isArray(rf.s.eq) && !rf.s.eq.length && rfp) rf.s.eq = cleanS(rfp.s).eq;
-    state.tokens.forEach(t => { if (t.pc && t.grp === undefined) t.grp = +t.id.slice(1) >= 9 ? 'Véu de Cinzas' : 'Contos da Vigília'; });
+    state.tokens.forEach(t => { if (t.pc && (t.grp === undefined || (+t.id.slice(1) >= 15 && t.grp === 'Investigadores (Nv 2)'))) t.grp = +t.id.slice(1) >= 15 ? 'Ídolo de Pedra' : (+t.id.slice(1) >= 9 ? 'Véu de Cinzas' : 'Contos da Vigília'); });
     const rv = state.tokens.find(t => t.id === 't9'), rp = PR.find(p => p.id === 't9');
     if (rv && rv.s && rp && rv.s.ab.some(a => a.n === 'Faro de Repórter')) { const c = cleanS(rp.s); rv.s.ab = c.ab; rv.s.sk = c.sk; }
   } else {
@@ -402,6 +402,34 @@ wss.on('connection', ws => {
       case 'void_anim': {
         if (SYS !== 'universus' || !canEdit(ws, t)) return;
         bcast({ t: 'void_anim', id: t.id, on: !!m.on });
+        break; }
+      case 'fuse_op': {
+        if (SYS !== 'universus') return;
+        const { cols: gc, rows: gr } = gridDim();
+        const er = state.tokens.find(k => k.id === 'u2');
+        const es = state.tokens.find(k => k.id === 'u5');
+        const ra = state.tokens.find(k => k.id === 'u7');
+        if (!er || !es || !ra) return;
+        if (m.mode === 'unfuse') {
+          if (!canEdit(ws, er)) return;
+          const bx = clamp(er.x, 0, gc - 1), by = clamp(er.y, 0, gr - 1);
+          const rx = bx + 1 < gc ? bx + 1 : Math.max(0, bx - 1);
+          er.on = false;
+          es.on = true; es.x = bx; es.y = by;
+          ra.on = true; ra.x = rx; ra.y = by;
+          bcast({ t: 'fuse_anim', mode: 'unfuse', pts: [{ x: bx, y: by }, { x: rx, y: by }] });
+          fullB(); recalc(); save();
+        } else if (m.mode === 'fuse') {
+          if (!canEdit(ws, es) && !canEdit(ws, ra)) return;
+          const bx = es.on ? es.x : ra.x, by = es.on ? es.y : ra.y;
+          const pts = [];
+          if (es.on) pts.push({ x: es.x, y: es.y });
+          if (ra.on) pts.push({ x: ra.x, y: ra.y });
+          es.on = false; ra.on = false;
+          er.on = true; er.x = clamp(bx, 0, gc - (er.z || 1)); er.y = clamp(by, 0, gr - (er.z || 1));
+          bcast({ t: 'fuse_anim', mode: 'fuse', pts, to: { x: er.x, y: er.y } });
+          fullB(); recalc(); save();
+        }
         break; }
       case 'roll': { if (SYS !== 'ordem' || !canEdit(ws, t) || !t.s.sk.length) return;
         const r = rollTest(t, clamp(m.i, 0, t.s.sk.length - 1), { dt: clamp(m.dt, 1, 99) || 7, step: clamp(m.step, -2, 2), bonus: str(m.bonus, 4), pav: !!m.pav, w: m.w == null ? -1 : clamp(m.w, -1, 13) });

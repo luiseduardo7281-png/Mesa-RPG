@@ -274,6 +274,7 @@ body.sys-universus #sh .shtop{background:#e6dcc8;border-bottom:2px solid #2b2620
 .u-specbtn.primal-btn{background:#7d1919!important;color:#fff4e6!important;border:2px solid #2b2620!important}
 .u-specbtn.primal-btn.on{background:#b82525!important;box-shadow:0 0 14px rgba(220,40,40,.65),2px 2px 0 #2b2620!important}
 .u-specbtn.arsenal-btn{background:#2d4739!important;color:#f4ecdc!important;border:2px solid #2b2620!important}
+.u-specbtn.fuse-btn{background:linear-gradient(135deg,#3da86b,#8ce0a8)!important;color:#14281d!important;border:2px solid #2b2620!important;box-shadow:0 0 12px rgba(155,245,190,.65),2px 2px 0 #2b2620!important}
 .u-modalbox{background:#fbf7ef;border:2.5px solid #2b2620;box-shadow:inset 0 0 0 2px #d8cbb3,4px 4px 0 #2b2620;padding:12px 14px;margin:10px 0;border-radius:4px}
 .u-modalhead{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1.5px solid #4a4236;padding-bottom:6px;margin-bottom:8px}
 .u-modalhead b{font:800 15px Cinzel,Georgia,serif;text-transform:uppercase;letter-spacing:.06em}
@@ -379,7 +380,7 @@ const blankO=()=>({cl:'executor',or:'',lv:1,ag:0,ds:'',at:[6,6,6],up:[0,0,0],sk:
 const blankS=()=>sysKey==='universus'?{cl:'',esp:'',lv:1,cred:0,pa:0,san:[0,0],pe:[0,0],pm:[0,0],at:[0,0,0,0,0,0],sk:[],eq:[],ab:[],mods:[],mg:[],bio:'',frag:'',idade:'',altura:'',gen:'',tal:'',deu:'',amb:'',link:'',def:'',esq:'',rd:'',mov:'',cap:'',modcap:'',mgdt:'',mgnote:''}:blankO();
 const sec=s=>sysKey==='universus'?`SAN ${s.san[0]}/${s.san[1]}`:`PD ${s.pd[0]}/${s.pd[1]}`;
 let fog={on:false,mist:false,seen:'0'.repeat(N),walls:'0'.repeat(N)},cfg={open:true},lib=[],placing=null,tool='move',paint=null,doff={x:0,y:0};
-let sysKey='ordem',autoGridInfo='',musicState=null,arsenalList=[],savedMaps=[],showPrimalBox=false,showArsenalBox=false,arsenalFilter='Todos',voidAnims={},tokAnimRaf=null;
+let sysKey='ordem',autoGridInfo='',musicState=null,arsenalList=[],savedMaps=[],showPrimalBox=false,showArsenalBox=false,arsenalFilter='Todos',voidAnims={},fuseAnims=[],tokAnimRaf=null;
 let vfxList=[],vfxPick=null,vfxStart=null,vfxRaf=null;
 let docs=[],pendingDoc=null,view={s:1,x:0,y:0,user:false},cw=W,ch=H,dpr=1,ptrs=new Map(),pinch=null,pan=null,mob=false;
 let combat={on:false,round:1,phase:0,mode:'perfil',pick:{},done:{}},imgTarget=null,IM={};
@@ -727,6 +728,7 @@ function connect(){
     else if(m.t==='vfx'){spawnVfx(m)}
     else if(m.t==='maps'){savedMaps=m.list||[];renderLib()}
     else if(m.t==='void_anim'){startVoidAnim(m.id,m.on)}
+    else if(m.t==='fuse_anim'){startFuseAnim(m)}
     else if(m.t==='full'){tokens=m.tokens.map(fix);tokens.forEach(setImg);if(!tokens.some(t=>t.id===sel))sel=null;ensureTokLoop();quick();rerender();draw()}
     else if(m.t==='state'){const dl=drag&&tokens.find(k=>k.id===drag),keep=dl&&{x:dl.x,y:dl.y},old=Object.fromEntries(tokens.map(t=>[t.id,t.s]));
       tokens=m.tokens.map(t=>fix({...t,s:old[t.id],img:(tokens.find(o=>o.id===t.id)||{}).img}));if(keep){const t=tokens.find(k=>k.id===drag);if(t){t.x=keep.x;t.y=keep.y}}
@@ -772,6 +774,8 @@ function ensureTokLoop(){
       if(now-voidAnims[k].t0>=voidAnims[k].dur)delete voidAnims[k];
       else active=true;
     }
+    fuseAnims=fuseAnims.filter(fa=>now-fa.t0<fa.dur);
+    if(fuseAnims.length)active=true;
     if(tokens.some(tk=>tk.on!==false&&tk.s&&tk.s.primalOn))active=true;
     draw();
     if(active)tokAnimRaf=requestAnimationFrame(loop);
@@ -782,6 +786,49 @@ function ensureTokLoop(){
 function startVoidAnim(id,on){
   voidAnims[id]={t0:performance.now(),dur:2600,on:!!on};
   ensureTokLoop();
+}
+function startFuseAnim(m){
+  fuseAnims.push({...m,t0:performance.now(),dur:2200});
+  ensureTokLoop();
+}
+function drawFuseAnims(){
+  if(!fuseAnims.length)return;
+  const now=performance.now();
+  ctx.save();
+  for(const fa of fuseAnims){
+    const p=Math.min(1,Math.max(0,(now-fa.t0)/fa.dur));
+    const fade=p<0.25?p/0.25:(p>0.7?1-(p-0.7)/0.3:1);
+    const pts=(fa.pts||[]).map(pt=>({x:(pt.x+0.5)*CELL,y:(pt.y+0.5)*CELL}));
+    const to=fa.to?{x:(fa.to.x+0.5)*CELL,y:(fa.to.y+0.5)*CELL}:(pts[0]||{x:W/2,y:H/2});
+    ctx.globalAlpha=fade;
+    // Feixe de luz suave branco-esverdeada conectando os pontos
+    if(pts.length>=2){
+      ctx.save();
+      ctx.shadowColor='rgba(170,255,205,0.95)';ctx.shadowBlur=22;
+      ctx.strokeStyle='rgba(220,255,235,0.85)';
+      ctx.lineWidth=10*(1-Math.abs(p-0.5));
+      ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);ctx.lineTo(pts[1].x,pts[1].y);ctx.stroke();
+      ctx.restore();
+    }
+    const drawList=fa.mode==='fuse'?[...pts,to]:pts;
+    drawList.forEach((pt,idx)=>{
+      const rad=CELL*(0.7+Math.sin(p*Math.PI)*1.15);
+      const g=ctx.createRadialGradient(pt.x,pt.y,2,pt.x,pt.y,rad);
+      g.addColorStop(0,'rgba(255,255,255,0.96)');
+      g.addColorStop(0.45,'rgba(185,255,212,0.75)');
+      g.addColorStop(0.8,'rgba(110,235,165,0.28)');
+      g.addColorStop(1,'rgba(110,235,165,0)');
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(pt.x,pt.y,rad,0,7);ctx.fill();
+      // Partículas de luz suave branco-esverdeada subindo
+      for(let s=0;s<10;s++){
+        const ang=(s/10)*Math.PI*2+now*0.005+idx;
+        const dist=CELL*(0.2+((s*0.09+p*0.8)%0.95));
+        ctx.fillStyle=s%2===0?'rgba(255,255,255,0.9)':'rgba(175,255,205,0.85)';
+        ctx.beginPath();ctx.arc(pt.x+Math.cos(ang)*dist,pt.y+Math.sin(ang)*dist-p*16,2.6,0,7);ctx.fill();
+      }
+    });
+  }
+  ctx.restore();
 }
 function drawToken(t){
   const z=t.z||1,baseX=t.x*CELL,baseY=t.y*CELL,S=z*CELL,im=IM[t.id];
@@ -899,8 +946,6 @@ function draw(){
   ctx.setTransform(dpr*view.s,0,0,dpr*view.s,dpr*view.x,dpr*view.y);
   ctx.fillStyle=cs.getPropertyValue('--map');ctx.fillRect(0,0,W,H);
   if(mapImg)ctx.drawImage(mapImg,0,0,W,H);
-  if(sysKey==='universus'&&!mapImg){for(let cy=0;cy<ROWS;cy++)for(let cx=0;cx<COLS;cx++){const X=cx*CELL+CELL/2,Y=cy*CELL+CELL/2;
-    ctx.beginPath();ctx.arc(X,Y+2,11,0,7);ctx.fillStyle='rgba(0,0,50,.35)';ctx.fill();ctx.beginPath();ctx.arc(X,Y,11,0,7);ctx.fillStyle='rgba(255,255,255,.14)';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='rgba(255,255,255,.25)';ctx.stroke()}}
   ctx.strokeStyle=cs.getPropertyValue('--grid');ctx.lineWidth=1;ctx.globalAlpha=mapImg?.42:1;ctx.beginPath();
   for(let i=0;i<=COLS;i++){ctx.moveTo(i*CELL+.5,0);ctx.lineTo(i*CELL+.5,H)}
   for(let j=0;j<=ROWS;j++){ctx.moveTo(0,j*CELL+.5);ctx.lineTo(W,j*CELL+.5)}
@@ -909,6 +954,7 @@ function draw(){
   const lit=fog.on?computeLit():null;
   for(const t of tokens){if(t.on===false)continue;if(lit&&!gm&&t.pc===false&&!(lit[t.y*COLS+t.x]>=0))continue;drawToken(t)}
   drawVfx();
+  drawFuseAnims();
   if(fog.mist)drawMist();
   if(lit){fctx.clearRect(0,0,COLS,ROWS);
     for(let i=0;i<N;i++){let a;if(lit[i]>=0){const d=lit[i];a=d<.5?0:(d-.5)/.5*.3}else a=fog.seen[i]==='1'?.62:.97;if(gm)a*=.45;
@@ -1082,6 +1128,10 @@ function sheetU(t){
   }
   if(t.id==='u2'){
     specBtns+=`<button class="u-specbtn primal-btn${s.primalOn?' on':''}" data-open-primal="1">🔥 Instinto Primal${s.primalOn?' (ATIVO)':''}</button>`;
+    specBtns+=`<button class="u-specbtn fuse-btn" data-fuse-op="unfuse"${dis}>💎 Desfundir (Esme + Ralda)</button>`;
+  }
+  if(t.id==='u5'){
+    specBtns+=`<button class="u-specbtn fuse-btn" data-fuse-op="fuse"${dis}>💚 Fundir (Esme Ralda)</button>`;
   }
   if(t.id==='u4'){
     specBtns+=`<button class="u-specbtn arsenal-btn" data-open-arsenal="1">🧬 Arsenal de Habilidades Absorvidas</button>`;
@@ -1311,6 +1361,12 @@ $('ov').addEventListener('click',e=>{
   if(d.ut){utab=d.ut;rerender();return}
   if(d.openPrimal){showPrimalBox=!showPrimalBox;rerender();return}
   if(d.openArsenal){showArsenalBox=!showArsenalBox;rerender();return}
+  if(d.fuseOp){
+    tx({t:'fuse_op',mode:d.fuseOp});
+    if(d.fuseOp==='unfuse'){sel='u5';rerender();quick();draw();}
+    else if(d.fuseOp==='fuse'){sel='u2';rerender();quick();draw();}
+    return;
+  }
   if(d.closeSpec){showPrimalBox=false;showArsenalBox=false;rerender();return}
   if(d.afilter){arsenalFilter=d.afilter;rerender();return}
   if(d.adj){const[r,i,dir]=d.adj.split(':');tx({t:'adj',id:t.id,rid:+r,di:+i,dir:+dir});return}

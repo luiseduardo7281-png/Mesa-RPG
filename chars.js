@@ -105,31 +105,31 @@ function presets(){
    {n:'Melhor Amigo',t:'Graças ao seu trabalho, você sabe que precisa cuidar do seu carro e tratar ele com o máximo cuidado. Você inicia o RPG com um carro, podendo reduzir o tempo de locomoção entre lugares.'}],
   eq:[{n:'Chave do carro',k:'i',dm:'',t:'Permite utilizar seu carro.'},{n:'Chave inglesa',k:'c',dm:'RA+1',t:'Arma corpo a corpo.'}],
   rl:[rel('HELENA',3,'SAUDADE','Esposa, falecida há cerca de cinco anos, vítima da violência da repressão. Moacir raramente fala sobre ela.')]})},
- {id:'t15',n:'Victor',sub:'',x:3,y:8,hp:14,max:14,c:'#3f7cac',o:'',grp:'Investigadores (Nv 2)',s:P({cl:'vigilante',or:'Professor',lv:2,at:[8,6,8],pd:[14,14],
+ {id:'t15',n:'Victor',sub:'',x:3,y:8,hp:14,max:14,c:'#3f7cac',o:'',grp:'Ídolo de Pedra',s:P({cl:'vigilante',or:'Professor',lv:2,at:[8,6,8],pd:[14,14],
   sk:mk2([4,6,6,4,6,4,4,4,4,4,4,4,4,6,4,8,4,4,4,6],{Aptidão:'Aptidão (Humanas)'}),
   ab:[
    {n:'Mentoria',t:'Quando ajuda outro personagem, você pode fazer um teste da perícia que usou para ajudar contra DT 7. Se passar, o personagem ajudado pode substituir um dos dados rolados por ele pela sua rolagem alta.'},
    {n:'Prontidão',t:'No início de qualquer conflito, você pode gastar 3 PD. Se fizer isso, ganha uma rodada na qual pode agir antes dos demais personagens e NPCs.'}
   ]})},
- {id:'t16',n:'Kênia',sub:'',x:5,y:8,hp:12,max:12,c:'#c79a2b',o:'',grp:'Investigadores (Nv 2)',s:P({cl:'analista',or:'Profissional de Escritório',lv:2,at:[6,10,6],pd:[12,12],
+ {id:'t16',n:'Kênia',sub:'',x:5,y:8,hp:12,max:12,c:'#c79a2b',o:'',grp:'Ídolo de Pedra',s:P({cl:'analista',or:'Profissional de Escritório',lv:2,at:[6,10,6],pd:[12,12],
   sk:mk2([6,6,6,4,6,4,4,4,6,4,4,4,4,6,4,6,4,4,8,6],{Aptidão:'Aptidão (Atualidades)'}),
   ab:[
    {n:'Avaliação',t:'Você pode gastar uma ação e 2 PD para observar um ser ou um ambiente. Você recebe 2d4 que pode usar em testes relativos àquele ser ou ambiente (você pode usá-los como quiser, recebendo +2d4 em um teste ou +1d4 em dois testes). Você não pode acumular mais do que dois dados bônus por esta habilidade.'},
    {n:'Conhecimento Técnico',t:'Você possui uma perícia mental aumentada para d6 (este aumento já está contabilizado na ficha).'}
   ]})},
- {id:'t17',n:'Eloísa',sub:'',x:7,y:8,hp:12,max:12,c:'#9a4f6b',o:'',grp:'Investigadores (Nv 2)',s:P({cl:'analista',or:'Artista',lv:2,at:[8,8,6],pd:[14,14],
+ {id:'t17',n:'Eloísa',sub:'',x:7,y:8,hp:12,max:12,c:'#9a4f6b',o:'',grp:'Ídolo de Pedra',s:P({cl:'analista',or:'Artista',lv:2,at:[8,8,6],pd:[14,14],
   sk:mk2([6,4,4,6,6,4,4,4,8,4,4,4,4,6,4,6,4,4,6,4]),
   ab:[
    {n:'Avaliação',t:'Você pode gastar uma ação e 2 PD para observar um ser ou um ambiente. Você recebe 2d4 que pode usar em testes relativos àquele ser ou ambiente (você pode usá-los como quiser, recebendo +2d4 em um teste ou +1d4 em dois testes). Você não pode acumular mais do que dois dados bônus por esta habilidade.'},
    {n:'Foco Emocional',t:'Quando faz um teste emocional, você pode gastar 2 PD para receber +1d4 no teste.'}
   ]})},
- {id:'t18',n:'Edgar',sub:'',x:9,y:8,hp:18,max:18,c:'#b5483a',o:'',grp:'Investigadores (Nv 2)',s:P({cl:'executor',or:'Operário',lv:2,at:[10,6,6],pd:[10,10],
+ {id:'t18',n:'Edgar',sub:'',x:9,y:8,hp:18,max:18,c:'#b5483a',o:'',grp:'Ídolo de Pedra',s:P({cl:'executor',or:'Operário',lv:2,at:[10,6,6],pd:[10,10],
   sk:mk2([4,4,8,6,4,4,4,6,4,6,4,4,4,6,4,4,4,6,4,6]),
   ab:[
    {n:'Esforço e Suor',t:'Você possui uma perícia física aumentada para d6 (já contabilizado na ficha).'},
    {n:'Ímpeto',t:'Você possui uma barra de ímpeto com três espaços. Sempre que falha em um teste, você preenche um espaço na barra.\nVocê pode apagar espaços preenchidos para:\n• 1 espaço: receber +d4 em um teste.\n• 3 espaços: aumentar um atributo em um passo até o fim da cena.'}
   ]})},
- {id:'t19',n:'Alan',sub:'',x:11,y:8,hp:10,max:10,c:'#2f7f7a',o:'',grp:'Investigadores (Nv 2)',s:P({cl:'executor',or:'Cientista',lv:2,at:[6,8,8],pd:[16,16],
+ {id:'t19',n:'Alan',sub:'',x:11,y:8,hp:10,max:10,c:'#2f7f7a',o:'',grp:'Ídolo de Pedra',s:P({cl:'executor',or:'Cientista',lv:2,at:[6,8,8],pd:[16,16],
   sk:mk2([4,6,4,6,6,6,4,4,4,4,4,4,4,8,4,6,4,4,4,6],{Aptidão:'Aptidão (Humanas)'}),
   ab:[
    {n:'Foco Mental',t:'Quando faz um teste mental, você pode gastar 2 PD para receber +1d4 no teste.'},
