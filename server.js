@@ -5,12 +5,12 @@ const { presets, STD, CREATURES } = require('./chars');
 const U = require('./universus');
 
 const PORT = process.env.PORT || 3000;
-const BUILD = '2026-12-11.2';   // aparece no topo do site: confirma qual versão está rodando
+const BUILD = '2026-12-14.1';   // aparece no topo do site: confirma qual versão está rodando
 const GM_PASSWORD = process.env.GM_PASSWORD || 'mestre';
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const SYSF = { ordem: { file: path.join(DATA_DIR, 'state.json'), docs: path.join(DATA_DIR, 'docs') }, universus: { file: path.join(DATA_DIR, 'state-universus.json'), docs: path.join(DATA_DIR, 'docs-universus') } };
 const DEF_COLS = 22, DEF_ROWS = 14, VER = 4;
-const ATTR = { Acrobacia:0, Animais:2, Aptidão:1, Atletismo:0, Bruxaria:1, Crime:0, Disciplina:2, Enganação:2, Furtividade:0, Inspecionar:1, Intimidar:2, Intuição:2, Luta:0, Medicina:1, Ofício:1, Percepção:1, Persuasão:2, Pontaria:0, Sobrevivência:1, Vigor:0 };
+const ATTR = { Acrobacia:0, Animais:2, Aptidão:1, Atletismo:0, Bruxaria:1, Crime:0, Disciplina:2, Enganação:2, Furtividade:0, Inspecionar:1, Intimidar:2, Intuição:2, Luta:0, Máquinas:1, Medicina:1, Ocultismo:1, Ofício:1, Percepção:1, Persuasão:2, Pesquisar:1, Pontaria:0, Sobrevivência:1, Tecnologia:1, Vigor:0 };
 const STEPS = [4,6,8,10,12], FACES = [4,6,8,10,12,20], CL = ['executor','vigilante','analista'];
 const base = n => String(n).replace(/\s*\(.*\)\s*/, '').trim();
 const attrOf = n => ATTR[base(n)] ?? 1;
@@ -91,6 +91,7 @@ const norm = () => {
     t.y = clamp(t.y, 0, rows - t.z);
   });
   state.docs = state.docs || [];
+  state.maps = state.maps || [];
   if (SYS === 'ordem') {
     const PR = presets(); PR.forEach(p => { if (!state.tokens.find(t => t.id === p.id)) state.tokens.push({ ...p, s: cleanS(p.s) }); });
     const cm = state.tokens.find(t => t.id === 't1'), cp = PR.find(p => p.id === 't1');
@@ -107,7 +108,7 @@ const norm = () => {
     const rv = state.tokens.find(t => t.id === 't9'), rp = PR.find(p => p.id === 't9');
     if (rv && rv.s && rp && rv.s.ab.some(a => a.n === 'Faro de Repórter')) { const c = cleanS(rp.s); rv.s.ab = c.ab; rv.s.sk = c.sk; }
   } else {
-    U.presets().forEach(p => { const ex = state.tokens.find(t => t.id === p.id); if (!ex) state.tokens.push({ ...p, s: cleanU(p.s) }); else { if (!ex.img || ex.img === '/img/silhueta.png' || ex.img === '/img/kira.png') ex.img = p.img; if (ex.s && p.s.voidAlt && !ex.s.voidAlt) ex.s.voidAlt = p.s.voidAlt; } });
+    U.presets().forEach(p => { const ex = state.tokens.find(t => t.id === p.id); if (!ex) state.tokens.push({ ...p, s: cleanU(p.s) }); else { if (!ex.img || ex.img === '/img/silhueta.png' || ex.img === '/img/kira.png' || ex.img.endsWith('.jpg')) ex.img = p.img; if (ex.s && p.s.voidAlt && !ex.s.voidAlt) ex.s.voidAlt = p.s.voidAlt; } });
     state.tokens.forEach(t => { if (t.pc && t.grp === undefined) t.grp = 'Heróis do Acaso'; });
   }
   if (!state.fog || typeof state.fog.seen !== 'string' || state.fog.seen.length !== n || typeof state.fog.walls !== 'string' || state.fog.walls.length !== n) {
@@ -225,7 +226,7 @@ function setGridSize(newCols, newRows) {
   recalc();
 }
 
-const initMsg = ws => ({ build: BUILD, t: 'init', me: ws.me, grid: state.grid, tokens: state.tokens.map(t => viewTok(ws, t, true)), map: state.map, log: state.log, combat: state.combat, fog: state.fog, open: state.open, music: state.music, docs: docsFor(ws), sys: SYS, arsenal: SYS === 'universus' ? U.CICATRIZ_ARSENAL : [], lib: (SYS === 'universus' ? [] : CREATURES).map(c => ({ key: c.key, name: c.name, img: c.img, z: c.z, hp: c.hp })) });
+const initMsg = ws => ({ build: BUILD, t: 'init', me: ws.me, grid: state.grid, tokens: state.tokens.map(t => viewTok(ws, t, true)), map: state.map, log: state.log, combat: state.combat, fog: state.fog, open: state.open, music: state.music, docs: docsFor(ws), maps: (state.maps || []).map(x => ({ id: x.id, name: x.name, cols: x.cols, rows: x.rows })), sys: SYS, arsenal: SYS === 'universus' ? U.CICATRIZ_ARSENAL : [], lib: (SYS === 'universus' ? [] : CREATURES).map(c => ({ key: c.key, name: c.name, img: c.img, z: c.z, hp: c.hp })) });
 wss.on('connection', ws => {
   ws.on('message', raw => {
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
@@ -362,7 +363,46 @@ wss.on('connection', ws => {
       case 'map': if (!gm) return;
         state.map = (typeof m.data === 'string' && m.data.startsWith('data:image/') && m.data.length < 3e6) ? m.data : null;
         if (m.cols && m.rows) setGridSize(m.cols, m.rows);
+        if (state.map && m.saveName) {
+          const { cols: gc, rows: gr } = gridDim();
+          state.maps = state.maps || [];
+          state.maps.push({ id: 'm' + Date.now().toString(36) + rd(99), name: str(m.saveName, 60) || ('Mapa ' + (state.maps.length + 1)), data: state.map, cols: gc, rows: gr, fog: JSON.parse(JSON.stringify(state.fog)), tokens: state.tokens.filter(k => k.on).map(k => ({ id: k.id, x: k.x, y: k.y, z: k.z })) });
+          if (state.maps.length > 25) state.maps.shift();
+          bcast({ t: 'maps', list: state.maps.map(x => ({ id: x.id, name: x.name, cols: x.cols, rows: x.rows })) });
+        }
         bcast({ t: 'map', data: state.map }); save(); break;
+      case 'mapsave': { if (!gm) return;
+        const { cols: gc, rows: gr } = gridDim();
+        state.maps = state.maps || [];
+        const existing = m.mid ? state.maps.find(x => x.id === m.mid) : null;
+        const entry = { id: existing ? existing.id : ('m' + Date.now().toString(36) + rd(99)), name: str(m.name, 60) || ('Mapa ' + (state.maps.length + 1)), data: state.map, cols: gc, rows: gr, fog: JSON.parse(JSON.stringify(state.fog)), tokens: state.tokens.filter(k => k.on).map(k => ({ id: k.id, x: k.x, y: k.y, z: k.z })) };
+        if (existing) Object.assign(existing, entry);
+        else { state.maps.push(entry); if (state.maps.length > 25) state.maps.shift(); }
+        bcast({ t: 'maps', list: state.maps.map(x => ({ id: x.id, name: x.name, cols: x.cols, rows: x.rows })) });
+        save(); break; }
+      case 'mapload': { if (!gm) return;
+        const entry = (state.maps || []).find(x => x.id === m.mid);
+        if (!entry) return;
+        state.map = entry.data || null;
+        setGridSize(entry.cols, entry.rows);
+        if (entry.fog) state.fog = resizeFogData(entry.fog, entry.cols, entry.rows, entry.cols, entry.rows);
+        if (Array.isArray(entry.tokens)) {
+          const posMap = new Map(entry.tokens.map(p => [p.id, p]));
+          state.tokens.forEach(tk => {
+            const p = posMap.get(tk.id);
+            if (p) { tk.on = true; tk.z = p.z === 2 ? 2 : 1; tk.x = clamp(p.x, 0, entry.cols - tk.z); tk.y = clamp(p.y, 0, entry.rows - tk.z); }
+          });
+        }
+        bcast({ t: 'map', data: state.map });
+        fogB(); fullB(); save(); break; }
+      case 'mapdel': { if (!gm) return;
+        state.maps = (state.maps || []).filter(x => x.id !== m.mid);
+        bcast({ t: 'maps', list: state.maps.map(x => ({ id: x.id, name: x.name, cols: x.cols, rows: x.rows })) });
+        save(); break; }
+      case 'void_anim': {
+        if (SYS !== 'universus' || !canEdit(ws, t)) return;
+        bcast({ t: 'void_anim', id: t.id, on: !!m.on });
+        break; }
       case 'roll': { if (SYS !== 'ordem' || !canEdit(ws, t) || !t.s.sk.length) return;
         const r = rollTest(t, clamp(m.i, 0, t.s.sk.length - 1), { dt: clamp(m.dt, 1, 99) || 7, step: clamp(m.step, -2, 2), bonus: str(m.bonus, 4), pav: !!m.pav, w: m.w == null ? -1 : clamp(m.w, -1, 13) });
         r.by = ws.me.name; state.log.unshift(r); state.log.length = Math.min(state.log.length, 40);

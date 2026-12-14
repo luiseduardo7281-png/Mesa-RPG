@@ -1,5 +1,7 @@
 // Personagens prontos (fichas do playtest) – dados lidos das fichas em PDF.
 const STD=['Acrobacia','Animais','Aptidão','Atletismo','Bruxaria','Crime','Disciplina','Enganação','Furtividade','Inspecionar','Intimidar','Intuição','Luta','Medicina','Ofício','Percepção','Persuasão','Pontaria','Sobrevivência','Vigor'];
+const SK2_NAMES=['Acrobacia','Aptidão','Atletismo','Crime','Disciplina','Enganação','Furtividade','Intimidar','Intuição','Luta','Máquinas','Medicina','Ocultismo','Percepção','Persuasão','Pesquisar','Pontaria','Sobrevivência','Tecnologia','Vigor'];
+const mk2=(d,ren={})=>SK2_NAMES.map((n,i)=>({n:ren[n]||n,d:d[i]}));
 const mk=(d,ren={})=>STD.map((n,i)=>({n:ren[n]||n,d:d[i]})).filter(k=>k.n!=='Bruxaria');
 const CORE={
  executor:{n:'Ímpeto',t:'Você possui uma barra de ímpeto, com cinco espaços. Sempre que faz um teste e falha, você preenche um espaço na barra de ímpeto. Como uma ação livre, você pode gastar espaços da barra de ímpeto para receber benefícios.\n• 1 espaço: você recebe +d4 em um teste.\n• 3 espaços: você aumenta um atributo em um passo até o fim da cena.\n• 3 espaços: em cenas de conflito, você faz uma ação extra.\nNo fim da cena, sua barra de ímpeto esvazia.'},
@@ -102,11 +104,41 @@ function presets(){
    {n:'Histórias Passageiras',t:'Você já levou muitas pessoas no seu carro e algumas delas lhe contaram coisas bem interessantes. Gastando 3 PD, uma vez por cena, pode aumentar um passo de uma perícia a sua escolha ou trocar a sua perícia de Aptidão por outra até o fim da cena.'},
    {n:'Melhor Amigo',t:'Graças ao seu trabalho, você sabe que precisa cuidar do seu carro e tratar ele com o máximo cuidado. Você inicia o RPG com um carro, podendo reduzir o tempo de locomoção entre lugares.'}],
   eq:[{n:'Chave do carro',k:'i',dm:'',t:'Permite utilizar seu carro.'},{n:'Chave inglesa',k:'c',dm:'RA+1',t:'Arma corpo a corpo.'}],
-  rl:[rel('HELENA',3,'SAUDADE','Esposa, falecida há cerca de cinco anos, vítima da violência da repressão. Moacir raramente fala sobre ela.')]})}
+  rl:[rel('HELENA',3,'SAUDADE','Esposa, falecida há cerca de cinco anos, vítima da violência da repressão. Moacir raramente fala sobre ela.')]})},
+ {id:'t15',n:'Victor',sub:'',x:3,y:8,hp:14,max:14,c:'#3f7cac',o:'',grp:'Investigadores (Nv 2)',s:P({cl:'vigilante',or:'Professor',lv:2,at:[8,6,8],pd:[14,14],
+  sk:mk2([4,6,6,4,6,4,4,4,4,4,4,4,4,6,4,8,4,4,4,6],{Aptidão:'Aptidão (Humanas)'}),
+  ab:[
+   {n:'Mentoria',t:'Quando ajuda outro personagem, você pode fazer um teste da perícia que usou para ajudar contra DT 7. Se passar, o personagem ajudado pode substituir um dos dados rolados por ele pela sua rolagem alta.'},
+   {n:'Prontidão',t:'No início de qualquer conflito, você pode gastar 3 PD. Se fizer isso, ganha uma rodada na qual pode agir antes dos demais personagens e NPCs.'}
+  ]})},
+ {id:'t16',n:'Kênia',sub:'',x:5,y:8,hp:12,max:12,c:'#c79a2b',o:'',grp:'Investigadores (Nv 2)',s:P({cl:'analista',or:'Profissional de Escritório',lv:2,at:[6,10,6],pd:[12,12],
+  sk:mk2([6,6,6,4,6,4,4,4,6,4,4,4,4,6,4,6,4,4,8,6],{Aptidão:'Aptidão (Atualidades)'}),
+  ab:[
+   {n:'Avaliação',t:'Você pode gastar uma ação e 2 PD para observar um ser ou um ambiente. Você recebe 2d4 que pode usar em testes relativos àquele ser ou ambiente (você pode usá-los como quiser, recebendo +2d4 em um teste ou +1d4 em dois testes). Você não pode acumular mais do que dois dados bônus por esta habilidade.'},
+   {n:'Conhecimento Técnico',t:'Você possui uma perícia mental aumentada para d6 (este aumento já está contabilizado na ficha).'}
+  ]})},
+ {id:'t17',n:'Eloísa',sub:'',x:7,y:8,hp:12,max:12,c:'#9a4f6b',o:'',grp:'Investigadores (Nv 2)',s:P({cl:'analista',or:'Artista',lv:2,at:[8,8,6],pd:[14,14],
+  sk:mk2([6,4,4,6,6,4,4,4,8,4,4,4,4,6,4,6,4,4,6,4]),
+  ab:[
+   {n:'Avaliação',t:'Você pode gastar uma ação e 2 PD para observar um ser ou um ambiente. Você recebe 2d4 que pode usar em testes relativos àquele ser ou ambiente (você pode usá-los como quiser, recebendo +2d4 em um teste ou +1d4 em dois testes). Você não pode acumular mais do que dois dados bônus por esta habilidade.'},
+   {n:'Foco Emocional',t:'Quando faz um teste emocional, você pode gastar 2 PD para receber +1d4 no teste.'}
+  ]})},
+ {id:'t18',n:'Edgar',sub:'',x:9,y:8,hp:18,max:18,c:'#b5483a',o:'',grp:'Investigadores (Nv 2)',s:P({cl:'executor',or:'Operário',lv:2,at:[10,6,6],pd:[10,10],
+  sk:mk2([4,4,8,6,4,4,4,6,4,6,4,4,4,6,4,4,4,6,4,6]),
+  ab:[
+   {n:'Esforço e Suor',t:'Você possui uma perícia física aumentada para d6 (já contabilizado na ficha).'},
+   {n:'Ímpeto',t:'Você possui uma barra de ímpeto com três espaços. Sempre que falha em um teste, você preenche um espaço na barra.\nVocê pode apagar espaços preenchidos para:\n• 1 espaço: receber +d4 em um teste.\n• 3 espaços: aumentar um atributo em um passo até o fim da cena.'}
+  ]})},
+ {id:'t19',n:'Alan',sub:'',x:11,y:8,hp:10,max:10,c:'#2f7f7a',o:'',grp:'Investigadores (Nv 2)',s:P({cl:'executor',or:'Cientista',lv:2,at:[6,8,8],pd:[16,16],
+  sk:mk2([4,6,4,6,6,6,4,4,4,4,4,4,4,8,4,6,4,4,4,6],{Aptidão:'Aptidão (Humanas)'}),
+  ab:[
+   {n:'Foco Mental',t:'Quando faz um teste mental, você pode gastar 2 PD para receber +1d4 no teste.'},
+   {n:'Ímpeto',t:'Você possui uma barra de ímpeto com três espaços. Sempre que falha em um teste, você preenche um espaço na barra.\nVocê pode apagar espaços preenchidos para:\n• 1 espaço: receber +d4 em um teste.\n• 3 espaços: aumentar um atributo em um passo até o fim da cena.'}
+  ]})}
  ];
- const IMG={t1:'cormac',t2:'rhiona',t3:'rowan',t4:'muirenn',t5:'cavan',t6:'malik',t7:'sira',t8:'sorcha',t9:'ravi',t10:'rafael',t11:'marlene',t12:'alan',t13:'bia',t14:'moacir'};
+ const IMG={t1:'cormac',t2:'rhiona',t3:'rowan',t4:'muirenn',t5:'cavan',t6:'malik',t7:'sira',t8:'sorcha',t9:'ravi',t10:'rafael',t11:'marlene',t12:'alan',t13:'bia',t14:'moacir',t15:'victor',t16:'kenia',t17:'eloisa',t18:'edgar',t19:'alan_o2'};
  const BIOS=require('./bios');
- return T.map(t=>({...t,s:{...t.s,bio:BIOS[t.id]||''},img:'/img/'+IMG[t.id]+'.webp',on:false,z:1,lr:5,cb:true,pc:true,grp:(+t.id.slice(1)>=9)?'Véu de Cinzas':'Contos da Vigília'}));
+ return T.map(t=>({...t,s:{...t.s,bio:BIOS[t.id]||''},img:'/img/'+IMG[t.id]+'.webp',on:false,z:1,lr:5,cb:true,pc:true,grp:t.grp||((+t.id.slice(1)>=9)?'Véu de Cinzas':'Contos da Vigília')}));
 }
 // Criaturas do livro (Missões 1 e 2). Estatísticas e textos conforme as páginas do playtest.
 const sd=o=>{const a=Array(20).fill(4);for(const [n,v] of Object.entries(o))a[STD.indexOf(n)]=v;return mk(a)};

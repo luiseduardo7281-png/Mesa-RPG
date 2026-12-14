@@ -58,7 +58,7 @@ Quando cresci e tive que lidar com a maioridade no meu planeta não foi fácil, 
 };
 
 const ESME_RALDA = {
-  id: 'u2', n: 'Esme Ralda', sub: 'Fusão Luminosa', x: 6, y: 5, hp: 89, max: 89, c: '#2e8b57', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/u_esme_ralda.jpg',
+  id: 'u2', n: 'Esme Ralda', sub: 'Fusão Luminosa', x: 6, y: 5, hp: 89, max: 89, c: '#2e8b57', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/u_esme_ralda.png',
   s: {
     idade: '167', altura: '2,01', gen: 'Indefinido/pronome feminino', esp: 'Gem', cl: 'Especialista Assassino', tal: 'Experimento', deu: 'Ateísmo',
     amb: '???', link: '',
@@ -236,7 +236,7 @@ const CICATRIZ = {
 };
 
 const ESME = {
-  id: 'u5', n: 'Esme', sub: 'Usuário de Stand', x: 12, y: 5, hp: 73, max: 73, c: '#6a4c93', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/u_esme.jpg',
+  id: 'u5', n: 'Esme', sub: 'Usuário de Stand', x: 12, y: 5, hp: 73, max: 73, c: '#6a4c93', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/u_esme.png',
   s: {
     idade: '167 anos', altura: '1,97', gen: 'Feminino', esp: 'Gem', cl: 'Mundano Usuário de Stand', tal: 'Experimento', deu: 'Killbane',
     amb: 'Ser livre, sair da vida de mercenária', link: '',
