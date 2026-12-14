@@ -309,7 +309,6 @@ body.sys-universus #sh.void-theme input,body.sys-universus #sh.void-theme select
 body.sys-universus #sh.void-theme button.g{background:#181e2e;color:#eef2fa;border-color:#6e7d9c;box-shadow:1px 1px 0 #000}
 body.sys-universus #sh.void-theme #rb{background:#0b0e16;border-top-color:#8e9bb5;color:#eef2fa}
 /* ordem 2: nada muda (tema escuro padrão) */
-body.sys-universus [data-sec="cmb"],body.sys-universus #tabs [data-tab="cmb"]{display:none!important}
 body.sys-universus h2 .mut,body.sys-universus h2 small{color:#231f1a}
 body.sys-universus #zm button{background:#efe5d1;box-shadow:2px 2px 0 #2b2620;border:2px solid #2b2620;color:#231f1a}
 body.sys-universus #mini button.g{border-color:#4a4236}
@@ -320,6 +319,13 @@ body.sys-universus #mini button.g{border-color:#4a4236}
 @media (max-width:820px){.rl.gm{grid-template-columns:1fr auto 34px;grid-template-areas:"n p d" "l l l" "t t t"}}
 .mob .rl.gm input.rlb{grid-area:l}.mob .rl.gm input.rtx{grid-area:t}
 #musicbar{background:rgba(15,21,19,.92);border-bottom:1px solid var(--line);padding:6px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;z-index:4}
+#zruler.on{background:var(--acc)!important;color:#14120e!important;border-color:#fff!important}
+.rsec{margin:10px 0;border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:rgba(255,255,255,.04)}
+.rsec summary{cursor:pointer;font:800 14px Cinzel,Georgia,serif;letter-spacing:.06em;padding:4px 0}
+.ritem{padding:7px 0;border-bottom:1px dotted var(--line)}
+.ritem:last-child{border-bottom:0}
+.ritem b{font:700 14px Cinzel,Georgia,serif;color:var(--acc);display:block;margin-bottom:2px}
+.ritem p{margin:0;font-size:13.5px;line-height:1.45;white-space:pre-wrap}
 #musicframe iframe{border:0;border-radius:6px;display:block}
 </style>
 </head>
@@ -335,11 +341,11 @@ body.sys-universus #mini button.g{border-color:#4a4236}
 <input id="lp" type="password" placeholder="Senha de mestre (opcional)">
 <div id="err"></div><button style="width:100%">Entrar</button>
 <button type="button" class="g" id="lback" style="width:100%;margin-top:8px">‹ Trocar sistema</button></form></div>
-<header><h1 id="ttl">Mesa de RPG</h1><span id="st">Conectando…</span><span id="who"></span><span style="flex:1"></span><button id="swsys" class="g" hidden style="padding:2px 10px">Trocar sistema</button></header>
+<header><h1 id="ttl">Mesa de RPG</h1><span id="st">Conectando…</span><span id="who"></span><span style="flex:1"></span><button id="rulesb" class="g" hidden style="padding:2px 10px">📖 Livro de Regras</button><button id="swsys" class="g" hidden style="padding:2px 10px">Trocar sistema</button></header>
 <div id="musicbar" hidden><span style="font:800 12px Cinzel,serif;color:var(--acc);letter-spacing:.08em">🎵 MÚSICA DA MESA</span><div id="musicframe"></div><button id="mstop" class="g" hidden>⏹ Parar música</button></div>
 <main>
 <div id="wrap"><canvas id="cv"></canvas>
- <div id="zm"><button id="zin" title="Aproximar">＋</button><button id="zout" title="Afastar">－</button><button id="zfit" title="Ajustar ao mapa">⤢</button></div>
+ <div id="zm"><button id="zin" title="Aproximar">＋</button><button id="zout" title="Afastar">－</button><button id="zfit" title="Ajustar ao mapa">⤢</button><button id="zruler" title="Régua de quadrados (medir distância)">📏</button></div>
  <div id="mini" hidden></div></div>
 <aside>
 <section data-sec="gm">
@@ -355,7 +361,11 @@ body.sys-universus #mini button.g{border-color:#4a4236}
 </main>
 <nav id="tabs"><button data-tab="map" class="on"><span>🗺️</span>Mapa</button><button data-tab="tok"><span>🧙</span>Token</button><button data-tab="cmb"><span>⚔️</span>Combate</button><button data-tab="log"><span>🎲</span>Rolagens</button><button data-tab="doc"><span>📜</span>Docs</button><button data-tab="gm" id="tabgm" hidden><span>🛠️</span>Mestre</button></nav>
 <div id="dv" hidden><div id="dh"><b id="dt"></b><span style="flex:1"></span><a id="dl" target="_blank" rel="noopener" hidden>Abrir / baixar</a><button id="dx" class="g">✕ Fechar</button></div><div id="db"></div></div>
+<div id="rulesov" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:25;overflow:auto;padding:14px">
+  <div id="rulesbox" style="max-width:860px;margin:0 auto;background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:18px 22px;box-shadow:0 12px 40px rgba(0,0,0,.65)"></div>
+</div>
 <div id="ov" hidden><div id="sh"></div></div>
+<script src="/rules.js"></script>
 <script>
 const CELL=40;
 let COLS=22,ROWS=14,W=COLS*CELL,H=ROWS*CELL,N=COLS*ROWS;
@@ -383,7 +393,7 @@ let fog={on:false,mist:false,seen:'0'.repeat(N),walls:'0'.repeat(N)},cfg={open:t
 let sysKey='ordem',autoGridInfo='',musicState=null,arsenalList=[],savedMaps=[],showPrimalBox=false,showArsenalBox=false,arsenalFilter='Todos',voidAnims={},fuseAnims=[],tokAnimRaf=null;
 let vfxList=[],vfxPick=null,vfxStart=null,vfxRaf=null;
 let docs=[],pendingDoc=null,view={s:1,x:0,y:0,user:false},cw=W,ch=H,dpr=1,ptrs=new Map(),pinch=null,pan=null,mob=false;
-let combat={on:false,round:1,phase:0,mode:'perfil',pick:{},done:{}},imgTarget=null,IM={};
+let combat={on:false,round:1,phase:0,mode:'perfil',pick:{},done:{}},ucombat={on:false,round:1,turn:0,order:[]},rulerMode=false,rulerPts=null,imgTarget=null,IM={};
 let ws=null,me=null,tokens=[],mapImg=null,sel=null,drag=null,joined=null,lastMove=0,logs=[],tab=0,ft=null;
 let ro={dt:7,step:0,bonus:'',pav:false};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Math.trunc(+v)||0));
@@ -394,7 +404,7 @@ const busy=()=>{const a=document.activeElement;return a&&$('ov').contains(a)&&/I
 const getP=(o,p)=>p.split('.').reduce((x,k)=>x&&x[k],o);
 const setP=(o,p,v)=>{const a=p.split('.');let x=o;for(let i=0;i<a.length-1;i++)x=x[a[i]];x[a[a.length-1]]=v};
 const hidden=t=>me&&!me.gm&&t.pc===false&&!can(t);
-const fix=t=>{t.s=t.s||blankS();t.z=t.z||1;if(!t.img)t.img='/img/silhueta.png';return t};
+const fix=t=>{t.s=t.s||blankS();t.z=t.z||1;t.lshape=t.lshape==='cone'?'cone':'circle';t.ldir=clamp(t.ldir,0,7);if(!t.img)t.img='/img/silhueta.png';return t};
 const BADGE={executor:['E','#b5483a'],analista:['A','#3f7cac'],vigilante:['V','#4f8a5b']};
 const av=(t,z=26)=>`<span class="av" style="--z:${z}px;background:${t.c}">${t.img?`<img src="${t.img}">`:esc((t.n[0]||'?').toUpperCase())}</span>`;
 function setImg(t){delete IM[t.id];if(t.img){const im=new Image();im.onload=()=>{IM[t.id]=im;draw()};im.src=t.img}}
@@ -525,6 +535,60 @@ function spawnVfx(v){
     };
     vfxRaf=requestAnimationFrame(step);
   }
+}
+function drawConeGuides(){
+  for(const t of tokens){
+    if(t.on===false||!(t.lr>0)||t.lshape!=='cone')continue;
+    const z=t.z||1,cx=(t.x+z/2)*CELL,cy=(t.y+z/2)*CELL,r=t.lr*CELL;
+    const ang=((t.ldir||0)*Math.PI)/4;
+    ctx.save();
+    const g=ctx.createRadialGradient(cx,cy,4,cx,cy,r);
+    g.addColorStop(0,'rgba(255,235,150,0.28)');
+    g.addColorStop(1,'rgba(255,215,100,0.03)');
+    ctx.fillStyle=g;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,ang-Math.PI/4,ang+Math.PI/4);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(255,225,130,0.45)';ctx.lineWidth=1.2;ctx.stroke();
+    ctx.restore();
+  }
+}
+function drawRuler(){
+  if(!rulerPts)return;
+  const {c1,c2}=rulerPts;
+  const x1=(c1.x+0.5)*CELL,y1=(c1.y+0.5)*CELL,x2=(c2.x+0.5)*CELL,y2=(c2.y+0.5)*CELL;
+  const dx=Math.abs(c2.x-c1.x),dy=Math.abs(c2.y-c1.y);
+  const sq=Math.max(dx,dy); // distância em quadrados (Chebyshev / grid tático)
+  const euclid=Math.hypot(dx,dy).toFixed(1);
+  const ft=sq*5;
+  const m=(sq*1.5).toFixed(1).replace('.0','');
+  ctx.save();
+  // Destacar células no caminho da régua
+  const steps=Math.max(dx,dy);
+  ctx.fillStyle='rgba(255,213,0,0.24)';
+  for(let i=0;i<=steps;i++){
+    const t=steps?i/steps:0;
+    const gx=Math.round(c1.x+(c2.x-c1.x)*t),gy=Math.round(c1.y+(c2.y-c1.y)*t);
+    ctx.fillRect(gx*CELL+1,gy*CELL+1,CELL-2,CELL-2);
+  }
+  // Linha principal da régua
+  ctx.strokeStyle='#ffd500';ctx.lineWidth=3.5;ctx.setLineDash([7,5]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  ctx.setLineDash([]);
+  // Pontos de início e fim
+  for(const [px,py] of [[x1,y1],[x2,y2]]){
+    ctx.fillStyle='#ffd500';ctx.beginPath();ctx.arc(px,py,5.5,0,7);ctx.fill();
+    ctx.strokeStyle='#14120e';ctx.lineWidth=2;ctx.stroke();
+  }
+  // Etiqueta com a distância em quadrados, ft e metros
+  const label=`${sq} quad. · ${ft} ft (${m}m)`;
+  ctx.font='bold 12px Barlow,sans-serif';
+  const tw=ctx.measureText(label).width+16;
+  const lx=Math.min(W-tw-4,Math.max(4,(x1+x2)/2-tw/2));
+  const ly=Math.max(24,Math.min(H-8,(y1+y2)/2-14));
+  ctx.fillStyle='rgba(15,18,22,0.92)';ctx.fillRect(lx,ly-16,tw,22);
+  ctx.strokeStyle='#ffd500';ctx.lineWidth=1.5;ctx.strokeRect(lx,ly-16,tw,22);
+  ctx.fillStyle='#ffd500';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(label,lx+tw/2,ly-5);
+  ctx.restore();
 }
 function drawVfx(){
   if(!vfxList.length)return;
@@ -720,7 +784,7 @@ function connect(){
   ws.onclose=()=>{$('st').textContent='Desconectado – reconectando…';setTimeout(connect,2000)};
   ws.onmessage=e=>{const m=JSON.parse(e.data);
     if(m.t==='error'){joined=null;me=null;$('login').hidden=false;$('err').textContent=m.msg}
-    else if(m.t==='init'){me=m.me;if(m.sys)applySys(m.sys);if(m.grid)applyGridDim(m.grid,true);$('swsys').hidden=false;$('st').textContent='Conectado como '+(me.gm?'MESTRE':'jogador')+(m.build?' · versão '+m.build:'');$('login').hidden=true;$('gmbar').hidden=!me.gm;tokens=m.tokens.map(fix);tokens.forEach(setImg);combat=m.combat||combat;docs=m.docs||[];if(!view.user)setTimeout(()=>{fitView(false);clampView();draw()},0);$('tabgm').hidden=!me.gm;renderDocs();fog=m.fog||fog;syncMistAnim();cfg.open=m.open!==false;lib=m.lib||[];arsenalList=m.arsenal||[];savedMaps=m.maps||[];renderMusicBar(m.music);setMap(m.map);logs=m.log;
+    else if(m.t==='init'){me=m.me;if(m.sys)applySys(m.sys);if(m.grid)applyGridDim(m.grid,true);$('swsys').hidden=false;$('rulesb').hidden=false;$('st').textContent='Conectado como '+(me.gm?'MESTRE':'jogador')+(m.build?' · versão '+m.build:'');$('login').hidden=true;$('gmbar').hidden=!me.gm;tokens=m.tokens.map(fix);tokens.forEach(setImg);combat=m.combat||combat;ucombat=m.ucombat||ucombat;docs=m.docs||[];if(!view.user)setTimeout(()=>{fitView(false);clampView();draw()},0);$('tabgm').hidden=!me.gm;renderDocs();fog=m.fog||fog;syncMistAnim();cfg.open=m.open!==false;lib=m.lib||[];arsenalList=m.arsenal||[];savedMaps=m.maps||[];renderMusicBar(m.music);setMap(m.map);logs=m.log;
       if(!sel&&tokens.length)sel=(tokens.find(t=>t.o===me.name)||tokens[0]).id;ensureTokLoop();quick();renderLog();draw()}
     else if(m.t==='grid'){applyGridDim(m.grid,true);if(m.fog)fog=m.fog;syncMistAnim();renderLib();draw()}
     else if(m.t==='music'){renderMusicBar(m.music);renderLib()}
@@ -736,6 +800,7 @@ function connect(){
     else if(m.t==='sheet'){const t=tokens.find(k=>k.id===m.id);if(t){t.s=m.s;ensureTokLoop();quick();if(!busy())rerender();renderLog()}}
     else if(m.t==='img'){const t=tokens.find(k=>k.id===m.id);if(t){t.img=m.data||'/img/silhueta.png';setImg(t);quick();if(!busy())rerender();draw()}}
     else if(m.t==='combat'){combat=m.c;renderCombat()}
+    else if(m.t==='ucombat'){ucombat=m.c;renderCombat()}
     else if(m.t==='fog'){fog=m.f;syncMistAnim();draw();renderLib()}
     else if(m.t==='cfg'){cfg.open=m.open;quick();rerender()}
     else if(m.t==='exported'){dl('mesa-'+sysKey+'-'+new Date().toISOString().slice(0,10)+'.json',m.data)}
@@ -752,9 +817,11 @@ try{$('ln').value=localStorage.getItem('mesa-n')||''}catch(e){}
 
 function setMap(d){if(!d){mapImg=null;draw();return}const im=new Image();im.onload=()=>{mapImg=im;draw()};im.src=d}
 const setCh=(str,i,v)=>str.slice(0,i)+v+str.slice(i+1);
-function litCells(x,y,r,walls){const out=[];
+function inCone(dx,dy,dir){if(dx===0&&dy===0)return true;const ta=(clamp(dir,0,7)*Math.PI)/4;let df=Math.atan2(dy,dx)-ta;while(df>Math.PI)df-=Math.PI*2;while(df<-Math.PI)df+=Math.PI*2;return Math.abs(df)<=(Math.PI/4)+.08}
+function litCells(x,y,r,walls,shape='circle',dir=0){const out=[];
   for(let cy=Math.max(0,y-r);cy<=Math.min(ROWS-1,y+r);cy++)for(let cx=Math.max(0,x-r);cx<=Math.min(COLS-1,x+r);cx++){
     const dx=cx-x,dy=cy-y;if(dx*dx+dy*dy>r*r+.5)continue;
+    if(shape==='cone'&&!inCone(dx,dy,dir))continue;
     let x0=x,y0=y,bl=false;const sx=dx>0?1:-1,sy=dy>0?1:-1,ax=Math.abs(dx),ay=Math.abs(dy);let err=ax-ay;
     while(!(x0===cx&&y0===cy)){const e2=2*err;if(e2>-ay){err-=ay;x0+=sx}if(e2<ax){err+=ax;y0+=sy}
       if(x0===cx&&y0===cy)break;if(walls[y0*COLS+x0]==='1'){bl=true;break}}
@@ -763,7 +830,8 @@ function litCells(x,y,r,walls){const out=[];
 const rad=t=>t.lr>0?t.lr:1;
 function computeLit(){const lit=new Float32Array(N).fill(-1);
   for(const t of tokens){if(t.on===false||!(t.lr>0||t.pc!==false))continue;const r=rad(t);
-    for(const i of litCells(t.x,t.y,r,fog.walls)){const d=Math.hypot(i%COLS-t.x,((i/COLS)|0)-t.y)/(r+.5);if(lit[i]<0||d<lit[i])lit[i]=d}}
+    const sh=t.lr>0&&t.lshape==='cone'?'cone':'circle';
+    for(const i of litCells(t.x,t.y,r,fog.walls,sh,t.ldir||0)){const d=Math.hypot(i%COLS-t.x,((i/COLS)|0)-t.y)/(r+.5);if(lit[i]<0||d<lit[i])lit[i]=d}}
   return lit}
 function ensureTokLoop(){
   if(tokAnimRaf)return;
@@ -953,9 +1021,11 @@ function draw(){
   if(gm){ctx.fillStyle='rgba(170,70,40,.5)';for(let i=0;i<N;i++)if(fog.walls[i]==='1')ctx.fillRect((i%COLS)*CELL,((i/COLS)|0)*CELL,CELL,CELL)}
   const lit=fog.on?computeLit():null;
   for(const t of tokens){if(t.on===false)continue;if(lit&&!gm&&t.pc===false&&!(lit[t.y*COLS+t.x]>=0))continue;drawToken(t)}
+  drawConeGuides();
   drawVfx();
   drawFuseAnims();
   if(fog.mist)drawMist();
+  drawRuler();
   if(lit){fctx.clearRect(0,0,COLS,ROWS);
     for(let i=0;i<N;i++){let a;if(lit[i]>=0){const d=lit[i];a=d<.5?0:(d-.5)/.5*.3}else a=fog.seen[i]==='1'?.62:.97;if(gm)a*=.45;
       if(a>0){fctx.fillStyle='rgba(5,8,10,'+a.toFixed(2)+')';fctx.fillRect(i%COLS,(i/COLS)|0,1,1)}}
@@ -981,11 +1051,16 @@ function resize(){const r=wrapEl.getBoundingClientRect();
 function zoomAt(f,px,py){const fit=Math.min(cw/W,ch/H),ns=Math.max(fit*.9,Math.min(4,view.s*f)),k=ns/view.s;view.x=px-(px-view.x)*k;view.y=py-(py-view.y)*k;view.s=ns;view.user=true;clampView();draw()}
 cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top)},{passive:false});
 $('zin').onclick=()=>zoomAt(1.3,cw/2,ch/2);$('zout').onclick=()=>zoomAt(1/1.3,cw/2,ch/2);$('zfit').onclick=()=>{view.user=true;fitView(true);clampView();draw()};
+$('zruler').onclick=()=>{rulerMode=!rulerMode;if(!rulerMode)rulerPts=null;$('zruler').classList.toggle('on',rulerMode);cv.style.cursor=rulerMode?'crosshair':'';draw()};
 cv.addEventListener('pointerdown',e=>{
   ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(_){}
   if(ptrs.size===2){drag=null;paint=null;pan=null;vfxStart=null;const[a,b]=[...ptrs.values()],r=cv.getBoundingClientRect();
     pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,s:view.s,mx:(a.x+b.x)/2-r.left,my:(a.y+b.y)/2-r.top,vx:view.x,vy:view.y};return}
   const p=pos(e),c=cellOf(p),gm=me&&me.gm;
+  if(rulerMode){
+    rulerPts={c1:c,c2:c,active:true};
+    draw();return;
+  }
   if(vfxPick){
     const spec=VFX_LIST.find(x=>x.id===vfxPick);
     const st=cur();
@@ -1011,17 +1086,18 @@ cv.addEventListener('pointermove',e=>{
       ns=Math.max(fit*.9,Math.min(4,pinch.s*d/pinch.d)),mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top,k=ns/pinch.s;
     view.s=ns;view.x=mx-(pinch.mx-pinch.vx)*k;view.y=my-(pinch.my-pinch.vy)*k;view.user=true;clampView();draw();return}
   if(pan){const dx=e.clientX-pan.x,dy=e.clientY-pan.y;if(Math.hypot(dx,dy)>5)pan.moved=true;if(pan.moved){view.x=pan.vx+dx;view.y=pan.vy+dy;view.user=true;clampView();draw()}return}
-  const c=cellOf(pos(e));if(paint){paintAt(c);return}if(!drag)return;const t=tokens.find(k=>k.id===drag);if(!t)return;
+  const c=cellOf(pos(e));if(rulerMode&&rulerPts&&rulerPts.active){rulerPts.c2=c;draw();return}if(paint){paintAt(c);return}if(!drag)return;const t=tokens.find(k=>k.id===drag);if(!t)return;
   const z=t.z||1,nx=clamp(c.x-doff.x,0,COLS-z),ny=clamp(c.y-doff.y,0,ROWS-z);
   if(nx!==t.x||ny!==t.y){t.x=nx;t.y=ny;draw();const n=Date.now();if(n-lastMove>60){lastMove=n;tx({t:'move',id:t.id,x:nx,y:ny})}}});
 const up=e=>{ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2)pinch=null;return}
+  if(rulerMode&&rulerPts&&rulerPts.active){rulerPts.active=false;draw();return}
   if(vfxStart&&vfxPick){const p=pos(e);tx({t:'vfx',kind:vfxPick,x1:vfxStart.x1,y1:vfxStart.y1,x2:p.x,y2:p.y});vfxStart=null;vfxPick=null;cv.style.cursor='';quick();return}
   if(pan){const pn=pan;pan=null;if(!pn.moved){sel=null;quick();renderLog();draw()}return}
   if(paint){tx({t:'fogop',op:'paint',kind:paint.kind,v:paint.v,cells:[...paint.cells]});paint=null;return}
   const t=drag&&tokens.find(k=>k.id===drag);drag=null;if(t)tx({t:'move',id:t.id,x:t.x,y:t.y})};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 document.addEventListener('keydown',e=>{const t=cur();if((e.key==='Delete')&&me&&me.gm&&t&&t.pc===false&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')&&confirm('Remover '+t.n+' do mapa?')){tx({t:'unplace',id:t.id});sel=null;return}
-  if(e.key==='Escape'){if(placing){placing=null;cv.style.cursor='';renderLib()}if(vfxPick){vfxPick=null;vfxStart=null;cv.style.cursor='';quick()}}});
+  if(e.key==='Escape'){if(placing){placing=null;cv.style.cursor='';renderLib()}if(vfxPick){vfxPick=null;vfxStart=null;cv.style.cursor='';quick()}if(rulerMode){rulerMode=false;rulerPts=null;$('zruler').classList.remove('on');cv.style.cursor='';draw()}}});
 
 const patch=(t,f,now)=>{clearTimeout(ft);const go=()=>tx({t:'patch',id:t.id,f});now?go():ft=setTimeout(go,350)};
 const pips=(cur,max,k,ed)=>Array.from({length:Math.min(max,40)},(_,i)=>`<i class="bx${i<cur?' on':''}"${ed?` data-box="${k}:${i}"`:''}></i>`).join('');
@@ -1038,7 +1114,9 @@ function quick(){
   <div class="row"><button class="g" data-q="hp:-5"${ed?'':' disabled'}>−5</button><button class="g" data-q="hp:-1"${ed?'':' disabled'}>−1</button><button class="g" data-q="hp:1"${ed?'':' disabled'}>+1</button><button class="g" data-q="hp:5"${ed?'':' disabled'}>+5</button><span style="flex:1"></span><span>${sec(s)}</span></div>
   <div class="row"><button id="opn">Abrir ficha completa</button></div>
   <div class="row sm"><button class="g" data-sv="1">⬇ Salvar ficha</button>${ed?'<button class="g" data-ld="1">⬆ Carregar ficha</button>':''}</div>
-  ${ed?`<div class="row sm"><span class="mut">Tamanho</span><button class="${(t.z||1)===1?'':'g'}" data-z="1">1×1</button><button class="${t.z===2?'':'g'}" data-z="2">2×2</button>${me.gm?`<span class="mut">Luz</span><select data-lr>${[[0,'sem luz'],[3,'3 quadrados'],[5,'5 quadrados'],[8,'8 quadrados'],[12,'12 quadrados']].map(([v,l])=>`<option value="${v}"${(t.lr||0)===v?' selected':''}>${l}</option>`).join('')}</select>`:''}</div>`:''}
+  ${ed?`<div class="row sm"><span class="mut">Tamanho</span><button class="${(t.z||1)===1?'':'g'}" data-z="1">1×1</button><button class="${t.z===2?'':'g'}" data-z="2">2×2</button>${me.gm?`<span class="mut">Luz</span><select data-lr>${[[0,'sem luz'],[3,'3 quadrados'],[5,'5 quadrados'],[8,'8 quadrados'],[12,'12 quadrados']].map(([v,l])=>`<option value="${v}"${(t.lr||0)===v?' selected':''}>${l}</option>`).join('')}</select>
+  ${(t.lr||0)>0?`<select data-lshape title="Formato da luz"><option value="circle"${t.lshape!=='cone'?' selected':''}>Círculo</option><option value="cone"${t.lshape==='cone'?' selected':''}>Cone</option></select>`:''}`:''}
+  ${(t.lr||0)>0&&t.lshape==='cone'?`<span class="mut">Direção</span><select data-ldir title="Direção do cone de luz">${[['0','➡ Leste'],['1','↘ Sudeste'],['2','⬇ Sul'],['3','↙ Sudoeste'],['4','⬅ Oeste'],['5','↖ Noroeste'],['6','⬆ Norte'],['7','↗ Nordeste']].map(([v,l])=>`<option value="${v}"${String(t.ldir||0)===v?' selected':''}>${l}</option>`).join('')}</select>`:''}</div>`:''}
   ${!me.gm&&t.pc!==false?(t.o===me.name?'<div class="row sm"><button class="g" data-claim="0">Soltar personagem</button></div>':(!t.o?'<div class="row sm"><button data-claim="1">Assumir este personagem</button></div>':'')):''}
   ${ed?`<div class="row sm"><button class="g" data-img="1">Imagem do token…</button>${t.img&&t.img!=='/img/silhueta.png'?'<button class="g" data-img="0">Remover imagem</button>':''}</div>`:''}
   ${me.gm&&t.pc!==false?`<div class="row sm"><span class="mut">Pasta</span><select data-grp>${folderNames().map(g=>`<option${g===(t.grp||'Personagens')?' selected':''}>${esc(g)}</option>`).join('')}<option value="__new">+ Nova pasta…</option></select></div>`:''}
@@ -1056,7 +1134,7 @@ $('sel').addEventListener('click',e=>{const t=cur(),b=e.target.closest('button')
   if(b.dataset.z){tx({t:'tok',id:t.id,z:+b.dataset.z});return}
   if(b.dataset.claim!==undefined){tx({t:'claim',id:t.id,v:+b.dataset.claim});return}
   if(b.dataset.q){t.hp=clamp(t.hp+ +b.dataset.q.split(':')[1],0,t.max);patch(t,{hp:t.hp},1);quick();draw()}});
-$('sel').addEventListener('change',e=>{const t=cur();if(!t)return;const d=e.target.dataset;if(e.target.id==='ow')tx({t:'owner',id:t.id,o:e.target.value});else if(d.lr!==undefined)tx({t:'tok',id:t.id,lr:+e.target.value});else if(d.grp!==undefined){let v=e.target.value;if(v==='__new'){v=(prompt('Nome da nova pasta:')||'').trim();if(!v){quick();return}}tx({t:'tok',id:t.id,grp:v})}else if(d.cbx!==undefined)tx({t:'combat',op:'cb',id:t.id,v:e.target.checked});else if(d.pcx!==undefined)tx({t:'combat',op:'pc',id:t.id,v:e.target.checked})});
+$('sel').addEventListener('change',e=>{const t=cur();if(!t)return;const d=e.target.dataset;if(e.target.id==='ow')tx({t:'owner',id:t.id,o:e.target.value});else if(d.lr!==undefined){const v=+e.target.value;tx({t:'tok',id:t.id,lr:v});t.lr=v;quick();draw()}else if(d.lshape!==undefined){tx({t:'tok',id:t.id,lshape:e.target.value});t.lshape=e.target.value;quick();draw()}else if(d.ldir!==undefined){tx({t:'tok',id:t.id,ldir:+e.target.value});t.ldir=+e.target.value;draw()}else if(d.grp!==undefined){let v=e.target.value;if(v==='__new'){v=(prompt('Nome da nova pasta:')||'').trim();if(!v){quick();return}}tx({t:'tok',id:t.id,grp:v})}else if(d.cbx!==undefined)tx({t:'combat',op:'cb',id:t.id,v:e.target.checked});else if(d.pcx!==undefined)tx({t:'combat',op:'pc',id:t.id,v:e.target.checked})});
 $('add').onclick=()=>tx({t:'add'});$('rst').onclick=()=>{if(confirm('Restaurar os personagens prontos? Isso apaga as alterações e o histórico.'))tx({t:'reset'})};
 $('mapb').onclick=()=>$('file').click();$('mapx').onclick=()=>{autoGridInfo='';tx({t:'map',data:null});renderLib()};
 $('file').onchange=()=>{const f=$('file').files[0];if(!f)return;const im=new Image();
@@ -1136,6 +1214,7 @@ function sheetU(t){
   if(t.id==='u4'){
     specBtns+=`<button class="u-specbtn arsenal-btn" data-open-arsenal="1">🧬 Arsenal de Habilidades Absorvidas</button>`;
   }
+  specBtns+=`<button class="u-specbtn" style="background:#b87a1e!important;color:#fff!important;border:2px solid #2b2620!important" data-ur="ini:0"${dis}>⚡ Rolar Iniciativa</button>`;
 
   // Box interativa do Instinto Primal (Esme Ralda)
   let specialBox='';
@@ -1240,7 +1319,7 @@ function sheetU(t){
     <div class="stp"><b>Vida (PV)</b><button class="g" data-hpd="-5"${dis}>−5</button><button class="g" data-hpd="-1"${dis}>−1</button><span><big>${t.hp}</big> / ${t.max}</span><button class="g" data-hpd="1"${dis}>+1</button><button class="g" data-hpd="5"${dis}>+5</button></div>
     ${bar('Sanidade','san')}${bar('PE','pe')}${bar('PM','pm')}
     <div class="row sm"><span class="mut">PV máx</span><input data-tk="max" type="number" min="1" style="width:66px" value="${t.max}"${dis}><span class="mut">SAN máx</span><input data-p="san.1" data-num="1" type="number" style="width:58px" value="${s.san[1]}"${dis}><span class="mut">PE máx</span><input data-p="pe.1" data-num="1" type="number" style="width:58px" value="${s.pe[1]}"${dis}><span class="mut">PM máx</span><input data-p="pm.1" data-num="1" type="number" style="width:58px" value="${s.pm[1]}"${dis}></div>
-    <div class="ugrid" style="margin-top:8px">${nfld('Nível','lv')}${nfld('Créditos','cred')}${nfld('PAs','pa')}${fld('Gênero','gen',s.gen)}${fld('Talento','tal',s.tal)}${fld('Deuses','deu',s.deu)}${fld('Defesa','def',s.def,2)}${fld('Esquiva','esq',s.esq)}${fld('Movimento','mov',s.mov)}${fld('RD','rd',s.rd,3)}</div>`;
+    <div class="ugrid" style="margin-top:8px">${nfld('Nível','lv')}${nfld('Créditos','cred')}${nfld('PAs','pa')}${fld('Gênero','gen',s.gen)}${fld('Talento','tal',s.tal)}${fld('Deuses','deu',s.deu)}${fld('Defesa','def',s.def,2)}${fld('Esquiva','esq',s.esq)}${fld('Iniciativa (bônus)','ini',s.ini||'')}${fld('Movimento','mov',s.mov)}${fld('RD','rd',s.rd,3)}</div>`;
 
   const skl=s.sk.map((k,i)=>{const ai=attrIdx(k.a),tot=(ai>=0?s.at[ai]:0)+numSum(k.v);
     return `<div class="usk"><div class="un"><input data-p="sk.${i}.n" data-r="1" value="${E(k.n)}"${dis}><input class="ua" data-p="sk.${i}.a" data-r="1" value="${E(k.a)}" placeholder="atributo"${dis}></div><input class="uv" data-p="sk.${i}.v" data-r="1" value="${E(k.v)}" title="Pontos (pode somar: 5+3+5)"${dis}><b class="utot" title="atributo + pontos">${tot>=0?'+':''}${tot}</b><button data-ur="s:${i}"${dis}>Rolar</button>${ed?`<button class="x" data-del="sk.${i}">✕</button>`:'<span></span>'}</div>`}).join('')+(ed?'<div class="row"><button class="g" data-uadd="sk">+ Perícia</button></div>':'');
@@ -1373,9 +1452,11 @@ $('ov').addEventListener('click',e=>{
   if(d.rr){const[r,i]=d.rr.split(':');tx({t:'reroll',id:t.id,rid:+r,di:+i});return}
   if(d.roll!==undefined){tx({t:'roll',id:t.id,i:+d.roll,...ro});return}
   if(d.atk!==undefined){tx({t:'roll',id:t.id,i:0,w:+d.atk,...ro});return}
-  if(d.ur!==undefined){const[k,i]=d.ur.split(':'),u=t.s;let label='d20',mod=ur.m;
-    if(k==='a'){label=AT6[+i];mod+=u.at[+i]}else if(k==='s'){const sk=u.sk[+i],ai=attrIdx(sk.a);label=sk.n+(ai>=0?' ['+AT6[ai]+']':'');mod+=(ai>=0?u.at[ai]:0)+numSum(sk.v)}
-    tx({t:'uroll',id:t.id,label,n:ur.n,mod});return}
+  if(d.ur!==undefined){const[k,i]=d.ur.split(':'),u=t.s;let label='d20',mod=ur.m,isIni=false;
+    if(k==='a'){label=AT6[+i];mod+=u.at[+i]}
+    else if(k==='s'){const sk=u.sk[+i],ai=attrIdx(sk.a);label=sk.n+(ai>=0?' ['+AT6[ai]+']':'');mod+=(ai>=0?u.at[ai]:0)+numSum(sk.v)}
+    else if(k==='ini'){isIni=true;label='Iniciativa [DES'+(u.ini?' '+u.ini:'')+']';mod+=u.at[1]+numSum(u.ini)}
+    tx({t:'uroll',id:t.id,label,n:ur.n,mod,ini:isIni});return}
   if(!can(t))return;const s=t.s;
   if(d.img!==undefined){imgTarget=t.id;$('tkfile').click();return}
   if(d.cyc){const f=getP(s,d.cyc),n=FACES[(FACES.indexOf(f)+1)%FACES.length];setP(s,d.cyc,n);patch(t,{s},1);rerender();return}
@@ -1469,7 +1550,7 @@ $('ov').addEventListener('change',e=>{
 /* ----- histórico de rolagens ----- */
 function line(r){
   if(r.u){const sg=r.mod<0?'−':'+',hi=r.hi+r.mod,sm=r.sum+r.mod;
-    return `<div><b>${esc(r.n)}</b> · ${esc(r.p)}: ${r.dice.length}d20 [${r.dice.map(d=>d.v===20?'<b class="ok">20</b>':d.v===1?'<b class="bad">1</b>':d.v).join(' · ')}] ${sg} ${Math.abs(r.mod)} → <b class="ok">${hi}</b>${r.dice.length>1?` <span class="mut">(maior dado) · soma ${sm}</span>`:''}</div>`}
+    return `<div><b>${esc(r.n)}</b> · ${r.ini?'⚡ ':''}${esc(r.p)}: ${r.dice.length}d20 [${r.dice.map(d=>d.v===20?'<b class="ok">20</b>':d.v===1?'<b class="bad">1</b>':d.v).join(' · ')}] ${sg} ${Math.abs(r.mod)} → <b class="ok">${hi}</b>${r.dice.length>1?` <span class="mut">(maior dado) · soma ${sm}</span>`:''}${r.ini?' <small class="mut">(adicionado à iniciativa)</small>':''}</div>`}
   const t=cur(),ed=t&&can(t);
   const dd=r.dice.map((d,i)=>{let c='';
     if(ed&&t.s.cl==='analista'&&t.s.an>0&&r.tid===t.id)c+=`<a data-adj="${r.id}:${i}:-1">−</a><a data-adj="${r.id}:${i}:1">+</a>`;
@@ -1494,7 +1575,22 @@ const CHIP={executor:['Executor','#b5483a'],analista:['Analista','#3f7cac'],vigi
 function cmp(a,b){const na=a.pc===false?1:0,nb=b.pc===false?1:0;if(na!==nb)return na-nb;
   if(combat.mode==='perfil'&&!na){const d=(CO[a.s.cl]??3)-(CO[b.s.cl]??3);if(d)return d}return tokens.indexOf(a)-tokens.indexOf(b)}
 function renderCombat(){
-  const el=$('cbox');if(!el||!me)return;const a=document.activeElement;if(a&&el.contains(a)&&a.tagName==='SELECT')return;
+  const el=$('cbox');if(!el||!me)return;const a=document.activeElement;if(a&&el.contains(a)&&(a.tagName==='SELECT'||a.tagName==='INPUT'))return;
+  if(sysKey==='universus'){
+    const uc=ucombat||{on:false,round:1,turn:0,order:[]},gm=me.gm;
+    let h='';
+    if(gm)h+=`<div class="row sm">${uc.on?'<button class="g" data-uc="stop">Encerrar</button><button class="g" data-uc="prev">◀ Anterior</button><button data-uc="next">Próximo ▶</button>':'<button data-uc="start">Iniciar combate</button>'}<button class="g" data-uc="add_all" title="Rolar iniciativa (d20+DES) para todos no mapa">🎲 Rolar todos</button>${uc.order&&uc.order.length?'<button class="g" data-uc="clear">Limpar</button>':''}</div>`;
+    if(!uc.on&&(!uc.order||!uc.order.length)){el.innerHTML=h+'<p class="mut">Nenhum combate em andamento. Quando um personagem clicar em <b>⚡ Rolar Iniciativa</b> na ficha, ele entra automaticamente na ordem (do maior para o menor).</p>';return}
+    const ord=uc.order||[];
+    h+=`<div style="margin:4px 0"><b>Rodada ${uc.round||1}</b> · Ordem de Iniciativa (Maior → Menor)</div>`;
+    if(!ord.length)h+='<p class="mut">Aguardando rolagens de iniciativa…</p>';
+    else h+=ord.map((it,idx)=>{
+      const tk=tokens.find(k=>k.id===it.id);
+      const active=uc.on&&idx===(uc.turn||0);
+      return `<div class="cr${active?' on':''}" data-cid="${it.id}">${active?'<b>▶</b>':''}${tk?av(tk,24):''}<b>${esc(it.n)}</b><span style="flex:1"></span>${gm?`<input type="number" data-ucval="${it.id}" value="${it.val}" style="width:56px;text-align:center"> <button class="g" data-ucdel="${it.id}" title="Remover">✕</button>`:`<b class="ok" style="font-size:16px">${it.val}</b>`}</div>`;
+    }).join('');
+    el.innerHTML=h;return;
+  }
   const c=combat,gm=me.gm,mem=tokens.filter(t=>t.cb!==false&&t.on!==false).sort(cmp);let h='';
   if(gm)h+=`<div class="row sm">${c.on?'<button class="g" data-c="stop">Encerrar</button><button class="g" data-c="prev">◀ Fase</button><button data-c="next">Próxima fase ▶</button>':'<button data-c="start">Iniciar combate</button>'}
     <select data-cmode><option value="perfil"${c.mode==='perfil'?' selected':''}>Ordem: Executor → Analista → Vigilante</option><option value="livro"${c.mode==='livro'?' selected':''}>Ordem: livro (sem ordem fixa)</option></select></div>`;
@@ -1510,11 +1606,14 @@ function renderCombat(){
   el.innerHTML=h}
 $('cbox').addEventListener('click',e=>{
   const b=e.target.closest('button');
+  if(b&&b.dataset.uc){tx({t:'ucombat',op:b.dataset.uc});return}
+  if(b&&b.dataset.ucdel){tx({t:'ucombat',op:'del',tid:b.dataset.ucdel});return}
   if(b&&b.dataset.c){tx({t:'combat',op:b.dataset.c});return}
   if(b&&b.dataset.cdone){tx({t:'combat',op:'done',id:b.dataset.cdone});return}
-  if(e.target.closest('select'))return;
+  if(e.target.closest('select,input'))return;
   const r=e.target.closest('[data-cid]');if(r){sel=r.dataset.cid;quick();renderLog();draw()}});
 $('cbox').addEventListener('change',e=>{const d=e.target.dataset;
+  if(d.ucval!==undefined){tx({t:'ucombat',op:'set',id:d.ucval,val:+e.target.value});return}
   if(d.cmode!==undefined)tx({t:'combat',op:'mode',v:e.target.value});
   else if(d.cpick)tx({t:'combat',op:'pick',id:d.cpick,ph:e.target.value===''?-2:+e.target.value})});
 /* ----- barra rápida do token (celular) ----- */
@@ -1642,6 +1741,28 @@ function applySys(k){sysKey=k;document.body.classList.remove('sys-ordem','sys-un
 document.querySelectorAll('.sysc').forEach(b=>b.onclick=()=>{applySys(b.dataset.sys);$('syssel').hidden=true;$('lf').hidden=false;$('ln').focus()});
 $('lback').onclick=()=>{$('lf').hidden=true;$('syssel').hidden=false;document.body.classList.remove('sys-ordem','sys-universus');$('ttl').textContent='Mesa de RPG'};
 $('swsys').onclick=()=>location.reload();
+
+let ruleQuery='';
+function renderRulesModal(){
+  const box=$('rulesbox');if(!box)return;
+  const list=(window.RULES_DATA&&window.RULES_DATA[sysKey])||[];
+  const q=ruleQuery.trim().toLowerCase();
+  const title=sysKey==='universus'?'📖 Livro de Regras — RPG Universus (v1.9.4)':'📖 Livro de Regras — Ordem Paranormal II (Playtest Beta 1.2)';
+  const sections=list.map((sec,si)=>{
+    const items=q?sec.items.filter(it=>it.n.toLowerCase().includes(q)||it.t.toLowerCase().includes(q)||sec.cat.toLowerCase().includes(q)):sec.items;
+    if(!items.length)return '';
+    return `<details class="rsec" open><summary>${esc(sec.cat)} <small class="mut">(${items.length})</small></summary>${items.map(it=>`<div class="ritem"><b>${esc(it.n)}</b><p>${esc(it.t)}</p></div>`).join('')}</details>`;
+  }).join('');
+  box.innerHTML=`<div class="row" style="margin-top:0;border-bottom:1px solid var(--line);padding-bottom:8px">
+    <h2 style="margin:0">${title}</h2><span style="flex:1"></span><button id="rulesx" class="g">✕ Fechar</button>
+  </div>
+  <div class="row"><input id="rulesq" placeholder="Buscar condição, regra opcional, dano, manobra..." value="${esc(ruleQuery)}" style="flex:1"></div>
+  ${sections||'<p class="mut">Nenhum tópico encontrado para essa busca.</p>'}`;
+}
+$('rulesb').onclick=()=>{$('rulesov').hidden=false;renderRulesModal();const inp=$('rulesq');if(inp)inp.focus()};
+$('rulesov').addEventListener('click',e=>{if(e.target===$('rulesov')||e.target.id==='rulesx')$('rulesov').hidden=true});
+$('rulesov').addEventListener('input',e=>{if(e.target.id==='rulesq'){ruleQuery=e.target.value;const pos=e.target.selectionStart;renderRulesModal();const ni=$('rulesq');if(ni){ni.focus();ni.setSelectionRange(pos,pos)}}});
+
 setMob();connect();
 </script>
 </body>

@@ -5,7 +5,7 @@ const { presets, STD, CREATURES } = require('./chars');
 const U = require('./universus');
 
 const PORT = process.env.PORT || 3000;
-const BUILD = '2026-12-14.2';   // aparece no topo do site: confirma qual versão está rodando
+const BUILD = '2026-12-14.4';   // aparece no topo do site: confirma qual versão está rodando
 const GM_PASSWORD = process.env.GM_PASSWORD || 'mestre';
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const SYSF = { ordem: { file: path.join(DATA_DIR, 'state.json'), docs: path.join(DATA_DIR, 'docs') }, universus: { file: path.join(DATA_DIR, 'state-universus.json'), docs: path.join(DATA_DIR, 'docs-universus') } };
@@ -42,7 +42,7 @@ function cleanU(s) {
   if (!s || typeof s !== 'object') s = {};
   const pr = a => { const m = clamp(a && a[1], 0, 99999); return [Math.min(clamp(a && a[0], 0, 99999), m), m]; };
   return { idade: str(s.idade, 30), altura: str(s.altura, 30), gen: str(s.gen, 40), esp: str(s.esp, 60), cl: str(s.cl, 60), tal: str(s.tal, 60), deu: str(s.deu, 80), amb: str(s.amb, 200), link: str(s.link, 300),
-    lv: clamp(s.lv, 1, 999), san: pr(s.san), pe: pr(s.pe), pm: pr(s.pm), def: str(s.def, 120), esq: str(s.esq, 120), rd: str(s.rd, 200), mov: str(s.mov, 60), cred: clamp(s.cred, -999999, 9999999), pa: clamp(s.pa, 0, 9999),
+    lv: clamp(s.lv, 1, 999), san: pr(s.san), pe: pr(s.pe), pm: pr(s.pm), def: str(s.def, 120), esq: str(s.esq, 120), ini: str(s.ini, 60), rd: str(s.rd, 200), mov: str(s.mov, 60), cred: clamp(s.cred, -999999, 9999999), pa: clamp(s.pa, 0, 9999),
     at: [0, 1, 2, 3, 4, 5].map(i => clamp(s.at && s.at[i], -99, 999)),
     sk: lst(s.sk, 60, x => ({ n: str(x.n, 60) || 'Perícia', a: str(x.a, 60), v: str(x.v, 80) })),
     cap: str(s.cap, 20),
@@ -93,7 +93,7 @@ const norm = () => {
   state.docs = state.docs || [];
   state.maps = state.maps || [];
   if (SYS === 'ordem') {
-    const PR = presets(); PR.forEach(p => { if (!state.tokens.find(t => t.id === p.id)) state.tokens.push({ ...p, s: cleanS(p.s) }); });
+    const PR = presets(); PR.forEach(p => { const ex = state.tokens.find(t => t.id === p.id); if (!ex) state.tokens.push({ ...p, s: cleanS(p.s) }); else if (+p.id.slice(1) >= 15 && (!ex.img || !ex.img.startsWith('data:'))) ex.img = p.img; });
     const cm = state.tokens.find(t => t.id === 't1'), cp = PR.find(p => p.id === 't1');
     if (cm && cm.s && cp && !cm.s.rl.length) { const c = cleanS(cp.s); cm.s.rl = c.rl; cm.s.ag = cm.s.ag || c.ag; cm.s.ds = cm.s.ds || c.ds; }
     state.tokens.forEach(t => { if (t.id === 't1' && t.s && !t.s.ag) t.s.ag = 22; });
@@ -115,8 +115,13 @@ const norm = () => {
     state.fog = resizeFogData(state.fog, cols, rows, cols, rows);
   }
   if (state.fog.mist === undefined) state.fog.mist = false;
+  state.tokens.forEach(t => {
+    t.lshape = t.lshape === 'cone' ? 'cone' : 'circle';
+    t.ldir = clamp(t.ldir, 0, 7);
+  });
   if (state.open === undefined) state.open = true;
   state.combat = state.combat || { on: false, round: 1, phase: 0, mode: 'perfil', pick: {}, done: {} };
+  state.ucombat = state.ucombat || { on: false, round: 1, turn: 0, order: [] };
   state.music = state.music || null;
 };
 function loadTable(k) {
@@ -192,11 +197,20 @@ const docOk = m => /^(application\/pdf|image\/(png|jpeg|webp|gif))$/.test(m);
 const docsFor = ws => state.docs.filter(d => ws.me.gm || d.vis).map(d => ({ id: d.id, name: d.name, mime: d.mime, size: d.size, vis: d.vis, note: d.text !== undefined }));
 const docsB = () => wss.clients.forEach(c => { if (c.me && c.sys === SYS) send(c, { t: 'docs', list: docsFor(c) }); });
 // ---- luz e visão ----
-function litCells(x, y, r, walls) {
+function inCone(dx, dy, dir) {
+  if (dx === 0 && dy === 0) return true;
+  const targetAng = (clamp(dir, 0, 7) * Math.PI) / 4;
+  let diff = Math.atan2(dy, dx) - targetAng;
+  while (diff > Math.PI) diff -= Math.PI * 2;
+  while (diff < -Math.PI) diff += Math.PI * 2;
+  return Math.abs(diff) <= (Math.PI / 4) + 0.08;
+}
+function litCells(x, y, r, walls, shape = 'circle', dir = 0) {
   const { cols, rows } = gridDim();
   const out = [];
   for (let cy = Math.max(0, y - r); cy <= Math.min(rows - 1, y + r); cy++) for (let cx = Math.max(0, x - r); cx <= Math.min(cols - 1, x + r); cx++) {
     const dx = cx - x, dy = cy - y; if (dx * dx + dy * dy > r * r + 0.5) continue;
+    if (shape === 'cone' && !inCone(dx, dy, dir)) continue;
     let x0 = x, y0 = y, blocked = false; const sx = dx > 0 ? 1 : -1, sy = dy > 0 ? 1 : -1, ax = Math.abs(dx), ay = Math.abs(dy); let err = ax - ay;
     while (!(x0 === cx && y0 === cy)) { const e2 = 2 * err; if (e2 > -ay) { err -= ay; x0 += sx; } if (e2 < ax) { err += ax; y0 += sy; }
       if (x0 === cx && y0 === cy) break; if (walls[y0 * cols + x0] === '1') { blocked = true; break; } }
@@ -207,7 +221,8 @@ function litCells(x, y, r, walls) {
 function recalc() {
   const f = state.fog; if (!f.on) return; const sn = f.seen.split(''); let ch = false;
   for (const t of state.tokens) { if (!t.on) continue; const r = t.lr > 0 ? t.lr : (t.pc ? 1 : 0); if (!r) continue;
-    for (const i of litCells(t.x, t.y, r, f.walls)) if (sn[i] === '0') { sn[i] = '1'; ch = true; } }
+    const sh = t.lr > 0 && t.lshape === 'cone' ? 'cone' : 'circle';
+    for (const i of litCells(t.x, t.y, r, f.walls, sh, t.ldir || 0)) if (sn[i] === '0') { sn[i] = '1'; ch = true; } }
   if (ch) { f.seen = sn.join(''); fogB(); }
 }
 function setGridSize(newCols, newRows) {
@@ -226,7 +241,7 @@ function setGridSize(newCols, newRows) {
   recalc();
 }
 
-const initMsg = ws => ({ build: BUILD, t: 'init', me: ws.me, grid: state.grid, tokens: state.tokens.map(t => viewTok(ws, t, true)), map: state.map, log: state.log, combat: state.combat, fog: state.fog, open: state.open, music: state.music, docs: docsFor(ws), maps: (state.maps || []).map(x => ({ id: x.id, name: x.name, cols: x.cols, rows: x.rows })), sys: SYS, arsenal: SYS === 'universus' ? U.CICATRIZ_ARSENAL : [], lib: (SYS === 'universus' ? [] : CREATURES).map(c => ({ key: c.key, name: c.name, img: c.img, z: c.z, hp: c.hp })) });
+const initMsg = ws => ({ build: BUILD, t: 'init', me: ws.me, grid: state.grid, tokens: state.tokens.map(t => viewTok(ws, t, true)), map: state.map, log: state.log, combat: state.combat, ucombat: state.ucombat, fog: state.fog, open: state.open, music: state.music, docs: docsFor(ws), maps: (state.maps || []).map(x => ({ id: x.id, name: x.name, cols: x.cols, rows: x.rows })), sys: SYS, arsenal: SYS === 'universus' ? U.CICATRIZ_ARSENAL : [], lib: (SYS === 'universus' ? [] : CREATURES).map(c => ({ key: c.key, name: c.name, img: c.img, z: c.z, hp: c.hp })) });
 wss.on('connection', ws => {
   ws.on('message', raw => {
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
@@ -260,7 +275,7 @@ wss.on('connection', ws => {
         state.tokens.push({ id: 't' + Date.now().toString(36) + rd(99), n: 'Novo', sub: '', x: 1, y: 1, hp: 10, max: 10, c: '#c79a2b', o: '', cb: true, pc: false, on: true, z: 1, lr: 0, img: '/img/silhueta.png', s: blankAny() });
         if (state.tokens.length > 60) state.tokens.shift();
         fullB(); save(); break;
-      case 'reset': if (!gm) return; state.tokens = presetsAny().map(x => ({ ...x, s: cleanAny(x.s) })); state.log = []; state.combat = null; norm(); recalc();
+      case 'reset': if (!gm) return; state.tokens = presetsAny().map(x => ({ ...x, s: cleanAny(x.s) })); state.log = []; state.combat = null; state.ucombat = { on: false, round: 1, turn: 0, order: [] }; norm(); recalc();
         fullB(); save(); break;
       case 'place': { if (!gm) return; const px = clamp(m.x, 0, cols - 1), py = clamp(m.y, 0, rows - 1);
         if (m.kind === 'pc') { if (!t || !t.pc) return; t.on = true; t.x = Math.min(px, cols - t.z); t.y = Math.min(py, rows - t.z); }
@@ -269,8 +284,8 @@ wss.on('connection', ws => {
             hp: c.hp, max: c.hp, c: '#555555', o: '', cb: true, pc: false, on: true, z: c.z, lr: 0, img: c.img, s: cleanS(c.s) }); }
         fullB(); recalc(); save(); break; }
       case 'unplace': { if (!gm || !t) return; if (t.pc) t.on = false; else state.tokens = state.tokens.filter(k => k !== t);
-        delete state.combat.pick[t.id]; delete state.combat.done[t.id]; fullB(); bcast({ t: 'combat', c: state.combat }); save(); break; }
-      case 'tok': { if (!canEdit(ws, t)) return; if ('z' in m) t.z = m.z === 2 ? 2 : 1; if (gm && 'lr' in m) t.lr = clamp(m.lr, 0, 12); if (gm && 'grp' in m) t.grp = str(m.grp, 40);
+        delete state.combat.pick[t.id]; delete state.combat.done[t.id]; if (state.ucombat && Array.isArray(state.ucombat.order)) { state.ucombat.order = state.ucombat.order.filter(x => x.id !== t.id); state.ucombat.turn = clamp(state.ucombat.turn, 0, Math.max(0, state.ucombat.order.length - 1)); bcast({ t: 'ucombat', c: state.ucombat }); } fullB(); bcast({ t: 'combat', c: state.combat }); save(); break; }
+      case 'tok': { if (!canEdit(ws, t)) return; if ('z' in m) t.z = m.z === 2 ? 2 : 1; if (gm && 'lr' in m) t.lr = clamp(m.lr, 0, 12); if ('lshape' in m && (gm || canEdit(ws, t))) t.lshape = m.lshape === 'cone' ? 'cone' : 'circle'; if ('ldir' in m) t.ldir = clamp(m.ldir, 0, 7); if (gm && 'grp' in m) t.grp = str(m.grp, 40);
         t.x = Math.min(t.x, cols - t.z); t.y = Math.min(t.y, rows - t.z); statB(); recalc(); save(); break; }
       case 'claim': { if (!t || !t.pc) return;
         if (m.v) { if (t.o && !gm && t.o !== ws.me.name) return; t.o = ws.me.name; } else { if (!(gm || t.o === ws.me.name)) return; t.o = ''; }
@@ -435,10 +450,67 @@ wss.on('connection', ws => {
         const r = rollTest(t, clamp(m.i, 0, t.s.sk.length - 1), { dt: clamp(m.dt, 1, 99) || 7, step: clamp(m.step, -2, 2), bonus: str(m.bonus, 4), pav: !!m.pav, w: m.w == null ? -1 : clamp(m.w, -1, 13) });
         r.by = ws.me.name; state.log.unshift(r); state.log.length = Math.min(state.log.length, 40);
         sheetB(t); bcast({ t: 'roll', r }); save(); break; }
+      case 'ucombat': { if (SYS !== 'universus') return;
+        const uc = state.ucombat || (state.ucombat = { on: false, round: 1, turn: 0, order: [] });
+        const op = m.op;
+        if (!gm && op !== 'self_add') return;
+        if (op === 'start') {
+          const curOrd = Array.isArray(uc.order) ? uc.order : [];
+          state.ucombat = { on: true, round: 1, turn: 0, order: curOrd };
+        } else if (op === 'stop') {
+          uc.on = false;
+        } else if (op === 'clear') {
+          uc.order = []; uc.turn = 0; uc.round = 1;
+        } else if (op === 'next') {
+          if (uc.order.length) {
+            uc.turn++;
+            if (uc.turn >= uc.order.length) { uc.turn = 0; uc.round++; }
+          }
+        } else if (op === 'prev') {
+          if (uc.order.length) {
+            if (uc.turn > 0) uc.turn--;
+            else if (uc.round > 1) { uc.round--; uc.turn = uc.order.length - 1; }
+          }
+        } else if (op === 'add_all') {
+          const onMap = state.tokens.filter(k => k.on !== false && k.cb !== false);
+          for (const tk of onMap) {
+            if (!uc.order.some(x => x.id === tk.id)) {
+              const des = (tk.s && Array.isArray(tk.s.at) ? tk.s.at[1] : 0) + (tk.s && tk.s.ini ? (parseInt(String(tk.s.ini).match(/[+-]?\s*\d+/)?.[0]?.replace(/\s/g, '') || '0', 10)) : 0);
+              const val = rd(20) + des;
+              uc.order.push({ id: tk.id, n: tk.n, val });
+            }
+          }
+          uc.order.sort((a, b) => b.val - a.val);
+          uc.turn = clamp(uc.turn, 0, Math.max(0, uc.order.length - 1));
+        } else if (op === 'set' && t) {
+          const val = clamp(m.val, -999, 9999);
+          const idx = uc.order.findIndex(x => x.id === t.id);
+          if (idx >= 0) uc.order[idx].val = val;
+          else uc.order.push({ id: t.id, n: t.n, val });
+          uc.order.sort((a, b) => b.val - a.val);
+          uc.turn = clamp(uc.turn, 0, Math.max(0, uc.order.length - 1));
+        } else if (op === 'del' && m.tid) {
+          uc.order = uc.order.filter(x => x.id !== m.tid);
+          uc.turn = clamp(uc.turn, 0, Math.max(0, uc.order.length - 1));
+        } else return;
+        bcast({ t: 'ucombat', c: state.ucombat }); save(); break; }
       case 'uroll': { if (SYS !== 'universus' || !canEdit(ws, t)) return;
         const n = clamp(m.n, 1, 6), mod = clamp(m.mod, -999, 999), dice = Array.from({ length: n }, () => ({ f: 20, v: rd(20) })), vs = dice.map(d => d.v);
-        const r = { id: ++seq, u: 1, tid: t.id, n: t.n, p: str(m.label, 60) || 'Teste', dice, mod, hi: Math.max(...vs), sum: vs.reduce((a, b) => a + b, 0), by: ws.me.name };
-        state.log.unshift(r); state.log.length = Math.min(state.log.length, 40); bcast({ t: 'roll', r }); save(); break; }
+        const hi = Math.max(...vs), sum = vs.reduce((a, b) => a + b, 0);
+        const r = { id: ++seq, u: 1, ini: !!m.ini, tid: t.id, n: t.n, p: str(m.label, 60) || 'Teste', dice, mod, hi, sum, by: ws.me.name };
+        state.log.unshift(r); state.log.length = Math.min(state.log.length, 40); bcast({ t: 'roll', r });
+        if (m.ini) {
+          const uc = state.ucombat || (state.ucombat = { on: true, round: 1, turn: 0, order: [] });
+          uc.on = true;
+          const totalIni = hi + mod;
+          const idx = uc.order.findIndex(x => x.id === t.id);
+          if (idx >= 0) { uc.order[idx].val = totalIni; uc.order[idx].n = t.n; }
+          else uc.order.push({ id: t.id, n: t.n, val: totalIni });
+          uc.order.sort((a, b) => b.val - a.val);
+          uc.turn = clamp(uc.turn, 0, Math.max(0, uc.order.length - 1));
+          bcast({ t: 'ucombat', c: state.ucombat });
+        }
+        save(); break; }
       case 'adj': { if (SYS !== 'ordem') return; const r = getLog(); if (!r || !canEdit(ws, t) || t.s.cl !== 'analista' || t.s.an < 1 || r.tid !== t.id) return;
         const d = r.dice[clamp(m.di, 0, r.dice.length - 1)], dir = m.dir > 0 ? 1 : -1;
         if (!d || d.v + dir < 1 || d.v + dir > d.f) return; d.v += dir; t.s.an--; finalize(r);
