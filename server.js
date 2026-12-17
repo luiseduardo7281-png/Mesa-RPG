@@ -5,7 +5,7 @@ const { presets, STD, CREATURES } = require('./chars');
 const U = require('./universus');
 
 const PORT = process.env.PORT || 3000;
-const BUILD = '2026-12-17.6';   // aparece no topo do site: confirma qual versão está rodando
+const BUILD = '2026-12-17.9';   // aparece no topo do site: confirma qual versão está rodando
 const GM_PASSWORD = process.env.GM_PASSWORD || 'mestre';
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const SYSF = { ordem: { file: path.join(DATA_DIR, 'state.json'), docs: path.join(DATA_DIR, 'docs') }, universus: { file: path.join(DATA_DIR, 'state-universus.json'), docs: path.join(DATA_DIR, 'docs-universus') } };
@@ -116,6 +116,10 @@ const norm = () => {
   }
   if (state.fog.mist === undefined) state.fog.mist = false;
   state.utheme = ['herois', 'arkano', 'stellar'].includes(state.utheme) ? state.utheme : 'herois';
+  if (!state.utree || typeof state.utree !== 'object') state.utree = { vis: false, done: {}, rev: {} };
+  if (typeof state.utree.vis !== 'boolean') state.utree.vis = false;
+  if (!state.utree.done || typeof state.utree.done !== 'object') state.utree.done = {};
+  if (!state.utree.rev || typeof state.utree.rev !== 'object') state.utree.rev = {};
   state.tokens.forEach(t => {
     t.lshape = t.lshape === 'cone' ? 'cone' : 'circle';
     t.ldir = clamp(t.ldir, 0, 7);
@@ -245,7 +249,7 @@ function setGridSize(newCols, newRows) {
   recalc();
 }
 
-const initMsg = ws => ({ build: BUILD, t: 'init', me: ws.me, grid: state.grid, tokens: state.tokens.map(t => viewTok(ws, t, true)), map: state.map, log: state.log, combat: state.combat, ucombat: state.ucombat, fog: state.fog, open: state.open, music: state.music, utheme: state.utheme || 'herois', docs: docsFor(ws), maps: (state.maps || []).map(x => ({ id: x.id, name: x.name, cols: x.cols, rows: x.rows })), sys: SYS, arsenal: SYS === 'universus' ? U.CICATRIZ_ARSENAL : [], lib: (SYS === 'universus' ? [] : CREATURES).map(c => ({ key: c.key, name: c.name, img: c.img, z: c.z, hp: c.hp })) });
+const initMsg = ws => ({ build: BUILD, t: 'init', me: ws.me, grid: state.grid, tokens: state.tokens.map(t => viewTok(ws, t, true)), map: state.map, log: state.log, combat: state.combat, ucombat: state.ucombat, fog: state.fog, open: state.open, music: state.music, utheme: state.utheme || 'herois', utree: state.utree || { vis: false, done: {}, rev: {} }, docs: docsFor(ws), maps: (state.maps || []).map(x => ({ id: x.id, name: x.name, cols: x.cols, rows: x.rows })), sys: SYS, arsenal: SYS === 'universus' ? U.CICATRIZ_ARSENAL : [], lib: (SYS === 'universus' ? [] : CREATURES).map(c => ({ key: c.key, name: c.name, img: c.img, z: c.z, hp: c.hp })) });
 wss.on('connection', ws => {
   ws.on('message', raw => {
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
@@ -296,6 +300,17 @@ wss.on('connection', ws => {
         statB(); save(); break; }
       case 'open': if (!gm) return; state.open = !!m.v; bcast({ t: 'cfg', open: state.open }); save(); break;
       case 'utheme': if (!gm || SYS !== 'universus') return; state.utheme = ['herois', 'arkano', 'stellar'].includes(m.v) ? m.v : 'herois'; bcast({ t: 'utheme', v: state.utheme }); save(); break;
+      case 'utree': {
+        if (!gm || SYS !== 'universus') return;
+        const tr = state.utree || (state.utree = { vis: false, done: {}, rev: {} });
+        const nid = str(m.nid, 40);
+        if (m.op === 'vis') tr.vis = !!m.v;
+        else if (m.op === 'toggle' && nid) tr.done[nid] = !tr.done[nid];
+        else if (m.op === 'rev' && nid) tr.rev[nid] = !tr.rev[nid];
+        else if (m.op === 'reset') { tr.done = {}; tr.rev = {}; }
+        else return;
+        bcast({ t: 'utree', d: tr }); save(); break;
+      }
       case 'grid': { if (!gm) return; setGridSize(m.cols, m.rows); save(); break; }
       case 'music': { if (!gm) return;
         state.music = m.music && typeof m.music === 'object' ? { kind: str(m.music.kind, 20), id: str(m.music.id, 120), url: str(m.music.url, 300), title: str(m.music.title, 80) } : null;
