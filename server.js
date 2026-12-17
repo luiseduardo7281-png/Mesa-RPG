@@ -5,7 +5,7 @@ const { presets, STD, CREATURES } = require('./chars');
 const U = require('./universus');
 
 const PORT = process.env.PORT || 3000;
-const BUILD = '2026-12-17.2';   // aparece no topo do site: confirma qual versão está rodando
+const BUILD = '2026-12-17.6';   // aparece no topo do site: confirma qual versão está rodando
 const GM_PASSWORD = process.env.GM_PASSWORD || 'mestre';
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const SYSF = { ordem: { file: path.join(DATA_DIR, 'state.json'), docs: path.join(DATA_DIR, 'docs') }, universus: { file: path.join(DATA_DIR, 'state-universus.json'), docs: path.join(DATA_DIR, 'docs-universus') } };
@@ -53,7 +53,7 @@ function cleanU(s) {
     bio: str(s.bio, 12000), frag: str(s.frag, 6000),
     voidOn: !!s.voidOn,
     voidAlt: s.voidAlt && typeof s.voidAlt === 'object' ? s.voidAlt : undefined,
-    primalOn: !!s.primalOn };
+    primalOn: !!s.primalOn, disguiseOn: !!s.disguiseOn };
 }
 // ---- duas mesas independentes: Ordem Paranormal 2 e RPG Universus ----
 let SYS = 'ordem', state = null;
@@ -108,7 +108,7 @@ const norm = () => {
     const rv = state.tokens.find(t => t.id === 't9'), rp = PR.find(p => p.id === 't9');
     if (rv && rv.s && rp && rv.s.ab.some(a => a.n === 'Faro de Repórter')) { const c = cleanS(rp.s); rv.s.ab = c.ab; rv.s.sk = c.sk; }
   } else {
-    U.presets().forEach(p => { const ex = state.tokens.find(t => t.id === p.id); if (!ex) state.tokens.push({ ...p, s: cleanU(p.s) }); else { if (!ex.img || ex.img === '/img/silhueta.png' || ex.img === '/img/kira.png' || ex.img.endsWith('.jpg')) ex.img = p.img; if (ex.s && p.s.voidAlt && !ex.s.voidAlt) ex.s.voidAlt = p.s.voidAlt; } });
+    U.presets().forEach(p => { const ex = state.tokens.find(t => t.id === p.id); if (!ex) state.tokens.push({ ...p, s: cleanU(p.s) }); else { if (!ex.img || ex.img === '/img/silhueta.png' || ex.img === '/img/kira.png' || ex.img.endsWith('.jpg')) ex.img = p.img; if (ex.s && p.s.voidAlt && !ex.s.voidAlt) ex.s.voidAlt = p.s.voidAlt; if (ex.id === 'u3' && ex.s && ex.s.disguiseOn === undefined) { ex.s.disguiseOn = false; ex.img = p.img; } } });
     state.tokens.forEach(t => { if (t.pc && t.grp === undefined) t.grp = 'Heróis do Acaso'; });
   }
   if (!state.fog || typeof state.fog.seen !== 'string' || state.fog.seen.length !== n || typeof state.fog.walls !== 'string' || state.fog.walls.length !== n) {
@@ -361,7 +361,7 @@ wss.on('connection', ws => {
         norm(); seq = Math.max(seq, state.log.reduce((a, r) => Math.max(a, r.id || 0), 0)); save();
         liveClients(c => send(c, initMsg(c))); send(ws, { t: 'notice', msg: 'Mesa importada com sucesso.' }); break; }
       case 'img': { if (!canEdit(ws, t)) return;
-        t.img = (typeof m.data === 'string' && m.data.startsWith('data:image/') && m.data.length < 450000) ? m.data : '/img/silhueta.png';
+        t.img = (typeof m.data === 'string' && (m.data.startsWith('/img/') || (m.data.startsWith('data:image/') && m.data.length < 450000))) ? m.data : '/img/silhueta.png';
         bcast({ t: 'img', id: t.id, data: t.img }); save(); break; }
       case 'combat': { if (SYS !== 'ordem') return; const c = state.combat, op = m.op;
         if (op === 'pick') { if (!canEdit(ws, t)) return; const v = clamp(m.ph, -2, 2); if (v === -2) delete c.pick[t.id]; else c.pick[t.id] = v; }

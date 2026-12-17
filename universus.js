@@ -113,11 +113,11 @@ Mais um alvo, mais uma cabeça cortada. O trabalho continua cada vez mais fácil
 };
 
 const AYO = {
-  id: 'u3', n: 'Ayo', sub: 'Anodita Carmesim', x: 8, y: 5, hp: 198, max: 198, c: '#7a287b', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', theme: 'herois', img: '/img/u_ayo.png',
+  id: 'u3', n: 'Ayo', sub: 'Forma Humana', x: 8, y: 5, hp: 198, max: 198, c: '#d97aa0', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', theme: 'herois', img: '/img/u_ayo_humana.png',
   s: {
     idade: '22 anos', altura: '1,90 cm', gen: 'Gênero-Fluido', esp: 'Anodita/Vampira', cl: 'Mago Druida/Mundano Fodástico', tal: 'Amigo dos Animais', deu: 'Os Guardiões',
     amb: '(escolha a sua própria ambição Ber)', link: 'Sua vida inteira',
-    lv: 12, san: [48, 48], pe: [30, 30], pm: [115, 115],
+    disguiseOn: false, lv: 12, san: [48, 48], pe: [30, 30], pm: [115, 115],
     def: '17 (26)', esq: '22 (31)', rd: '8 fisíca, 5 mágica, (12 de todo dano)', ini: '', mov: '20 ft', cred: 6000, pa: 3,
     at: [2, 2, 0, 1, 2, 3],
     sk: skills({ 'Atacar(armas especiais)': '15', 'Arremessar': '3', 'Acrobacia': '10', 'Arcanismo': '20', 'Atletismo': '10',
@@ -519,6 +519,893 @@ const AMELIA = {
   }
 };
 
+
+const DIANE = {
+  id: 'u10', n: 'Diane', sub: 'ContraBaixo', x: 4, y: 8, hp: 73, max: 73, c: '#b83227', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Kombate Arkano', theme: 'arkano', img: '/img/u_diane.png',
+  s: {
+    idade: '2', altura: '1,21', gen: 'Feminino', esp: 'Inseto/Viltrumita', cl: 'Combatente Atirador', tal: 'Artista', deu: 'Ateísmo',
+    amb: 'Ser livre', link: '',
+    lv: 10, san: [35, 35], pe: [62, 62], pm: [0, 0],
+    def: '17', esq: '31', ini: '+5', rd: '5 RD, imunidade impacto', mov: '21 fts', cred: 0, pa: 1,
+    at: [0, 4, 2, 2, 4, -1],
+    sk: skills({
+      'Atacar(espadas)': '0+3', 'Atacar(socos)': '0+3', 'Atacar(foices)': '0+3', 'Atacar(machados)': '0+3', 'Atacar(martelo)': '0+3',
+      'Atacar(mangual)': '0+3', 'Atacar(facas)': '0+3', 'Atacar(cajados)': '0+3', 'Atacar(lanças)': '0+3', 'Atacar(armas especiais)': '0+3',
+      'Atirar(armas de fogo)': '0+3+3', 'Atirar(arcos)': '0+3+3', 'Atirar(balestras)': '0+3+3', 'Atirar(explosivos)': '0+3+3',
+      'Arremessar': '0+3', 'Acrobacia': '10+3+3', 'Atletismo': '0+3', 'Atuação': '15+3', 'Enganação': '0+3', 'Furtividade': '10+3+3+5',
+      'Intimidação': '0+3', 'Intuição': '10', 'Investigação': '0+5', 'Lidar com animais': '0+3', 'Percepção': '10+5',
+      'Persuasão': '0+3', 'Prestidigitação': '10+3+3', 'Profissão': '15+10+10+3', 'Sobrevivência': '3+5'
+    }),
+    cap: '6/7',
+    eq: [
+      { n: 'Baixo Mortal (Pesa 2)', k: 'arma', dm: '8d8+5', cr: '17x3', tp: 'Energia', md: 'Hextech, Cruel, Atroz, Calibre Grosso, Precisa', t: 'Instrumento mágico de combate.\nHextech: +1D dano, +1 multiplicador de crítico e aplica condição física por 1 rodada no crítico.\nCruel: +5 dano. Atroz: +1d dano. Calibre Grosso: +1d em armas de tiro. Precisa: +1 margem de ameaça.' },
+      { n: 'Placas (Beskar, Reforçada, Delicada, Fluida e No Drip) (Pesa 2,5)', k: 'item', dm: '', cr: '', tp: '', md: 'Beskar, Reforçada, Delicada, Fluida, No Drip', t: '+3 DEF (+2 Reforçada). RD 10 (Físico, Energia, Luz e Som) e +3 em testes de CAR, DES ou FOR. Delicada: +2 Esquiva. Fluida: +3 Iniciativa. No Drip: +3 Persuasão.' },
+      { n: 'Bio-Capacete (Pesa 1,5)', k: 'item', dm: '', cr: '', tp: '', md: '', t: '+2 margem de ameaça com armas à distância. Imune a Desprevenido, Desorientado, venenos e efeitos do ar. Sem respirar por 2d8+1 turnos. +5 em Sobrevivência, Furtividade, Investigação e Percepção.' },
+      { n: 'Mochila (Pesa 0)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Ganha +2 de espaço para guardar itens.' }
+    ],
+    ab: [
+      ab(0, 'Magnum Opus', 'Uma vez por sessão, pode determinar que um personagem reconheça uma de suas obras: recebe +5 em testes de CAR e perícias baseadas em CAR contra ele.'),
+      ab(0, 'Fisionomia Viltrumita (DES)', 'Recebe as características de anatomia: Sobreviver no Vácuo, Capacidade de Voo (sem gastar PM), Carapaça Mutante e Prender a Respiração, além de +3 em todos os testes de DES.'),
+      ab(0, 'Tipo de Inseto (Louva-Deus / Gafanhoto)', 'Ganha +2 FOR, +2 DES e -2 VIG, Instinto Sanguinário, Arma Natural (garra), 2 Técnicas de Combate e Ataque Especial (+5 bônus sem aumentar custo).'),
+      ab(0, 'Sina de Viltrum', 'Se o Império Viltrumita descobrir, irá persegui-la; desvantagem e -10 em CAR (exceto intimidar) contra quem conhece o império.'),
+      ab(0, 'Piquititos', 'Máximo de VIG é 6 e recebe metade do PE por nível até o nível 5.'),
+      ab(1, 'Ataque Especial', 'Gasta 5 PE para +10 no teste de ataque ou na rolagem de dano (+3 PE para cada +5 adicional a cada 5 níveis).'),
+      ab(1, 'PA-POW (Efeito Passivo)', 'Sempre que atacar um ser que possui RD, você ignora o seu nível da RD do oponente.'),
+      ab(1, 'Papai Ama, Papai Cuida (Níveis 1 a 5)', 'Recebe modificações extras para arma e equipamento que não contam nos limites padrão. No nível 5 pode colocar uma magia na arma ativada junto do tiro gastando PE. Caso roubada, sofre -10 em todos os testes.'),
+      ab(1, 'Movimentador (Níveis 1 a 4)', 'Ganha +2 ações de movimento com +24 ft de deslocamento e pode usar Acrobacia para ignorar terreno difícil.'),
+      ab(2, 'Ignorante não, real sim', 'Ganha +1D de dano contra aqueles que adoram qualquer deus.'),
+      ab(2, 'Foda-se o panteão', 'Ganha +1 PE por nível para cada jogador no grupo que acredita em qualquer deus.'),
+      ab(3, 'Ataque Extra', 'Ao realizar um ataque, pode gastar 8 PE para atacar duas vezes ao invés de uma.'),
+      ab(5, 'Carapaça Mutante (Imunidade a Impacto)', 'Recebe RD física igual a 1/4 do nível e imunidade a dano de Impacto no nível 10.'),
+      ab(5, 'Sobreviver no Vácuo / Capacidade de Voo / Prender a Respiração / Instinto Sanguinário', 'Voo sem gastar PM, sobrevive no vácuo, prende respiração por 1 hora e soma 1/4 do nível na iniciativa.')
+    ],
+    mods: [
+      { n: 'Instrumento Mágico de Combate', t: 'Transforma um instrumento musical em arma complexa encantada de energia (2 mãos, alcance curto ou corpo a corpo, ataca com Profissão Artes, causa 4d8 + CAR).' },
+      { n: 'Potencial Atributado', t: 'Ganha +1 de atributo a cada 5 níveis e +2 pontos de perícia por nível.' },
+      { n: 'Teatralidade', t: '+10 em Atuação/Profissão (Artes) para se apresentar ou impressionar; aumenta dado de créditos em 1 passo (12 PE multiplica por 100).' },
+      { n: 'Domínio em Arma', t: 'Escolhe uma perícia de ataque para receber +5 nos testes.' },
+      { n: 'Maestria em Arma', t: 'Armas do Domínio em Arma recebem +1d de dano e bônus de teste sobe para +10.' }
+    ], modcap: '5/5',
+    mg: [], mgdt: '', mgnote: '', bio: '', frag: ''
+  }
+};
+
+const LIAM = {
+  id: 'u11', n: 'Liam', sub: 'Saxofone', x: 6, y: 8, hp: 107, max: 107, c: '#8a1c1c', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Kombate Arkano', theme: 'arkano', img: '/img/u_liam.png',
+  s: {
+    idade: '26 anos', altura: '1,81', gen: 'Masculino', esp: 'Androide/Vampiro', cl: 'Especialista Improvisador', tal: 'Artista/Rico', deu: 'Asmodeus',
+    amb: 'Ser o ser mais bonito de todos', link: '',
+    lv: 10, san: [48, 48], pe: [1, 1], pm: [1, 1],
+    def: '17', esq: '23', ini: '+2', rd: '', mov: '21 fts', cred: 3700, pa: 1,
+    at: [0, 3, 3, 2, 4, -1],
+    sk: skills({
+      'Acrobacia': '10', 'Atuação': '5+5+6+5', 'Enganação': '10+5+6+5', 'Furtividade': '8+5',
+      'Intimidação': '10+5+6+5', 'Investigação': '0+5', 'Lidar com animais': '0+5+6+5',
+      'Percepção': '5+5', 'Persuasão': '15+5+6+5', 'Prestidigitação': '10', 'Profissão': '15+5+6+15+10+5', 'Sobrevivência': '0+5'
+    }),
+    cap: '6,5/7',
+    eq: [
+      { n: 'Saxofone Mortal (Peso 5)', k: 'arma', dm: '10d10+CAR', cr: '18x4', tp: 'Energia', md: 'Escamas de Godzilla, Alongada, Amassa Crânio (BONK)', t: 'Escamas de Godzilla: +3 peso, 20 RD, +2d dano e recupera PM igual à metade do custo de magias recebidas.\nAlongada: +1 nível de distância, -5 esquiva.\nAmassa Crânio (BONK): crítico deixa o alvo Atordoado.' },
+      { n: 'Mochila (Pesa 0)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Ganha +2 de espaço para guardar itens.' },
+      { n: 'Tatuagem Iluminada (Persuasão) (Pesa 0)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Ganha +5 em Persuasão sem contar no limite.' },
+      { n: 'Bio-Capacete (Pesa 1,5)', k: 'item', dm: '', cr: '', tp: '', md: '', t: '+2 margem de ameaça com armas à distância. Imune a Desprevenido, Desorientado, venenos e efeitos do ar. Sem respirar por 2d8+1 turnos. +5 em Sobrevivência, Furtividade, Investigação e Percepção.' }
+    ],
+    ab: [
+      ab(0, 'Magnum Opus', 'Uma vez por sessão, pode determinar que um personagem reconheça uma de suas obras: recebe +5 em CAR e perícias baseadas em CAR contra ele.'),
+      ab(0, 'Grana de Sobra', 'Recebe 1000 Créditos iniciais a mais e o dobro de dinheiro por nível.'),
+      ab(0, 'Energia Infinita', 'PE e PM se tornam 1, mas você não gasta mais PE ou PM em habilidades. Se zerar de forma alternativa, fica Inconsciente por 1d8+2 rodadas.'),
+      ab(0, 'Forma Gloriosa', 'Recebe +6 em testes de CAR (dobra se conquistar o alvo) e ganha Instinto Sanguinário, Presença Nefasta e Faro Aguçado.'),
+      ab(0, 'Vontade de Androide', 'Falha em testes contra manipulação mental externa; se SAN chegar a 0, é desligado permanentemente.'),
+      ab(0, 'Escuridão Nefasta (Estaca, Alho, Água Benta e Crucifixo)', 'Dobro de dano solar, +5 dano por dado perfurante e atordoado por 1d2 rodadas; ganha Carapaça Mutante (exceto perfurante), Olhos Sombrios, Anatomia Incompreensível e cura o dobro ao sugar sangue.'),
+      ab(1, 'Eclético', 'Gasta 4 PE para receber +5 em uma perícia (exceto Atacar e Atirar).'),
+      ab(1, 'Herói Modificado (Efeito Passivo)', 'Recebe 3 MODs pela metade do preço (o primeiro não conta no limite; +1 a cada 10 níveis).'),
+      ab(1, 'Gambiarra (Níveis 1 a 5)', 'Cria uma réplica funcional de um equipamento (no nível 5 igual ao original para especiais, ou +15 e 3 modificações para comuns).'),
+      ab(1, 'Além da Consciência (Efeito Passivo)', '+2 pontos em atributos mentais (INT, CAR, MAG), +1 a cada 15 níveis.'),
+      ab(1, 'Preparo (Níveis 1 a 4)', 'Antes do combate, gasta 8/12/15/18 PE para ganhar iniciativa (+3/+5), ação extra no 1º turno e pontos temporários (até 8d6+INT em 2 status) para si e aliados.'),
+      ab(2, 'Gozar do que é bom', 'Em 20 natural ou crítico, recebe +2d6 SAN (ou excedente em PE temporários).'),
+      ab(2, 'Estilo Sexy (Versátil)', 'Recebe +5 em Defesa, +5 em testes de CAR e +5 para resistir a efeitos mentais.'),
+      ab(4, 'Minerador', 'Recebe o dobro de Créditos por nível e pode arriscar 25% do dinheiro recebido (1 em 1d4 dobra o total).'),
+      ab(5, 'Presença Nefasta / Faro Aguçado / Olhos Sombrios / Anatomia Incompreensível / Carapaça Mutante / Instinto Sanguinário', 'Presença Nefasta (CD 10+CAR+metade nível), Faro Aguçado, Olhos Sombrios (+5 Percepção), Anatomia Incompreensível (25% ignora dano extra de crítico/furtivo), Carapaça Mutante (exceto perfurante), Instinto Sanguinário (+1/4 nível iniciativa).')
+    ],
+    mods: [
+      { n: 'Instrumento Mágico de Combate (2×)', t: 'Ataca todos os oponentes em alcance curto com ondas sonoras (Profissão Artes, 4d8 + CAR).' },
+      { n: 'Teatralidade (Classe — não conta)', t: '+10 em Atuação/Profissão (Artes) e aumenta créditos recebidos.' },
+      { n: 'Vida Extra', t: 'Recebe +4 PV por nível.' },
+      { n: 'Personalidade Cativante', t: '+5 em testes baseados em CAR (ou gasta 12 PM para trocar d20s por +5 cada).' },
+      { n: 'Multi-talento', t: 'Adquire o poder de um novo talento à escolha.' }
+    ], modcap: '5/5',
+    mgdt: '', mgnote: '',
+    mg: [
+      { n: 'Aparatar', tp: 'Arcana 1 (Transmutação)', ex: 'Movimento', al: '30 ft', ta: 'Você', du: 'Instantânea', t: 'Teleporta para onde estiver olhando; 1/4 do nível vezes por cena como reação.' }
+    ],
+    bio: '', frag: ''
+  }
+};
+
+const PIMI = {
+  id: 'u12', n: 'Pimi', sub: 'Piano', x: 8, y: 8, hp: 77, max: 77, c: '#c92a2a', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Kombate Arkano', theme: 'arkano', img: '/img/u_pimi.png',
+  s: {
+    idade: '19 anos', altura: '90 cm', gen: 'Não Binário', esp: 'Arcosiano', cl: 'Mago Clerical', tal: 'Artista', deu: 'Sugawara no Michizane',
+    amb: 'Ser aceite do jeito que é', link: '',
+    lv: 10, san: [38, 38], pe: [0, 0], pm: [181, 181],
+    def: '11', esq: '28', ini: '', rd: '', mov: '21 fts', cred: 0, pa: 0,
+    at: [0, 3, 1, 2, -2, 4],
+    sk: skills({
+      'Acrobacia': '15', 'Arcanismo': '10', 'Atuação': '5', 'Furtividade': '5',
+      'História': '8', 'Intimidação': '10', 'Intuição': '5', 'Medicina': '10',
+      'Percepção': '5', 'Profissão': '20+10'
+    }),
+    cap: '4,4/5',
+    eq: [
+      { n: 'Piano Orbe (Pesa 2)', k: 'arma', dm: '4d10+CAR', cr: '20x2', tp: 'Energia', md: 'Arma modificada', t: 'Instrumento mágico de combate.' },
+      { n: 'Orbe (Pena de Fênix e Cristal de Mana) (Pesa 1)', k: 'item', dm: '', cr: '', tp: '', md: '', t: '5 magias extras (+2 PM), +5 DT nas outras magias (+3 DT extra), +15 dano/cura em todas as magias, gasta PM extra (+5 dano/cura por PM). 1 em 1d10 dobra dano mágico. +10 PM máx e recupera 2 PM ao derrotar inimigo com magia.' },
+      { n: 'Chaveiro Canalizador (Pesa 0,2)', k: 'item', dm: '', cr: '', tp: '', md: '', t: '+2 na DT das suas habilidades ou magias.' },
+      { n: 'Dedo de Anodita (Pesa 0,2)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Ao lançar magia, role 1d4: resultado 4 recupera metade do custo.' },
+      { n: 'Manto de Ectonurita (Pesa 0,5)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Aumenta o dano de magias em um dado do mesmo tipo.' },
+      { n: 'Tinta Especial de Alma (Bondade) (Pesa 0,5)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Regeneração de 5d6 PV por rodada e todas as curas fornecidas curam o dobro.' }
+    ],
+    ab: [
+      ab(0, 'Magnum Opus', 'Uma vez por sessão, pode determinar que um personagem reconheça uma obra: +5 em CAR e perícias de CAR contra ele.'),
+      ab(0, 'Ki da Realeza', 'Ganha +5 PM a mais por nível (+5 a cada 5 níveis).'),
+      ab(0, 'Lindos fogos de artifício', 'Todas as magias têm +5 na DT naturalmente e +1d de dano (+5 DT e +1d a cada 5 níveis).'),
+      ab(0, 'Imperadores', '-20 em testes normais de CAR, mas +10 para intimidar.'),
+      ab(1, 'Conhecimento Arcano', 'Começa com 2 magias iniciais e aprende 1 magia por nível.'),
+      ab(1, 'Mente Expandida (Efeito Passivo)', '+5 SAN no 1º nível e +2 SAN nos próximos níveis.'),
+      ab(1, 'Símbolo Sagrado (Níveis 1 a 5)', 'Gasta 6 a 16 PM criando círculo (curto a médio) dando até +10 Arcanismo/Resistência, +7 Defesa/Ataque e -1 PM de custo para aliados.'),
+      ab(1, 'Convocação do Divino (Níveis 1 a 5)', 'Gasta 4 a 16 PM: Maligna causa até 9d12+16+15 dano e 3 condições (alcance 60 ft); Benigna cura até 9d12+8+15 PV e remove até 3 condições.'),
+      ab(2, 'Afinidade com Maldição', 'Ao sofrer qualquer condição, role Arcanismo com MAG (DT 20) para ignorar (1× por condição no combate).'),
+      ab(2, 'Veracidade Amaldiçoada', 'Pode girar qualquer perícia de CAR usando MAG.')
+    ],
+    mods: [
+      { n: 'Instrumento Mágico de Combate', t: 'Transforma o piano em arma mágica de energia (Profissão Artes, 4d8 + CAR).' },
+      { n: 'Teatralidade', t: '+10 em Atuação/Profissão (Artes) e aumenta créditos recebidos.' },
+      { n: 'Vida Extra', t: '+4 PV por nível.' },
+      { n: 'Perícias As', t: 'Aumenta perícias iguais ao atributo INT em +5 (não ataque/resistência).' }
+    ], modcap: '4/5',
+    mgdt: '74', mgnote: 'Orbe fornece +5/+3 DT e +15 dano/cura em todas as magias.',
+    mg: [
+      { n: 'Alarme', tp: 'Arcana 1 (Abjuração)', ex: 'Padrão', al: 'Curto', ta: 'Esfera 20 ft', du: '1 dia', t: 'Barreira invisível que emite aviso telepático (1 km) ou sonoro.' },
+      { n: 'Aparatar', tp: 'Arcana 1 (Transmutação)', ex: 'Movimento', al: '30 ft', ta: 'Você', du: 'Instantânea', t: 'Teleporta para onde estiver olhando; 1/4 do nível vezes por cena como reação.' },
+      { n: 'Arma Atroz', tp: 'Paranormal 1 (Paranormal)', ex: 'Padrão', al: 'Toque', ta: '1 arma corpo a corpo', du: 'Sustentada', t: 'Fornece +5 em testes de ataque e +1 na margem de ameaça.' },
+      { n: 'Barreira de Ossos', tp: 'Universal 1 (Evocação)', ex: 'Padrão', al: 'Curto', ta: 'Linha de 10 ft', du: 'Cena', t: 'Cria ossos com 50 PV e 5 RD física (+3 PM: reação).' },
+      { n: 'Detectar Ameaças', tp: 'Divina 1 (Adivinhação)', ex: 'Padrão', al: 'Pessoal', ta: 'Esfera de 70 ft', du: 'Instantânea', t: 'Detecta criaturas hostis mesmo através de barreiras físicas.' },
+      { n: 'Embaralhar', tp: 'Paranormal 1 (Paranormal)', ex: 'Padrão', al: 'Pessoal', ta: 'Você', du: 'Cena', t: 'Cria 3 cópias ilusórias concedendo +12 DEF (-2 por ataque errado).' },
+      { n: 'Hemomancia', tp: 'Paranormal 1 (Paranormal)', ex: 'Padrão', al: 'Pessoal', ta: '1 ser', du: 'Cena', t: 'Cria um objeto geral não mágico usando o próprio sangue.' },
+      { n: 'Conjurar Mortos-Vivos', tp: 'Universal 2 (Necromancia)', ex: 'Completa', al: 'Médio', ta: '6 mortos-vivos', du: 'Sustentada', t: 'Invoca 6 esqueletos que causam 5d12+2+15 de dano de trevas cada.' },
+      { n: 'Descarnar', tp: 'Paranormal 2 (Paranormal)', ex: 'Padrão', al: 'Toque (+3 PM Curto)', ta: '1 ser', du: 'Instantânea', t: 'Causa 9d12+15 (corte/sangue) + hemorragia severa (5d12+15 por turno).' },
+      { n: 'Eco Espiral', tp: 'Paranormal 2 (Paranormal)', ex: 'Padrão', al: 'Curto', ta: '1 ser', du: '2 rodadas', t: 'Cópia de cinzas explode causando dano de Morte igual ao sofrido na rodada de concentração.' },
+      { n: 'Velocidade Arcana', tp: 'Arcana 2 (Transmutação)', ex: 'Padrão', al: 'Curto', ta: '1 criatura', du: 'Cena', t: 'Alvo recebe ação padrão ou de movimento adicional por turno.' },
+      { n: 'Ceifador de Lodo (+2 PM)', tp: 'Paranormal 3 (Necromancia)', ex: 'Padrão', al: 'Médio', ta: '3 alvos', du: 'Instantânea', t: '3 foices causam 9d12+12+15 de dano de trevas e deixam Caído.' },
+      { n: 'Chuva Armada', tp: 'Universal 3 (Evocação)', ex: 'Padrão', al: 'Médio', ta: 'Círculo 25 ft', du: 'Instantânea', t: 'Chuva de armas causa 19d10+12+15 (Perfuração, Impacto ou Corte).' },
+      { n: 'Imobilizar (+2 PM)', tp: 'Universal 3 (Encantamento)', ex: 'Padrão', al: 'Curto', ta: '1 humanoide/animal', du: 'Cena', t: 'Alvo fica paralisado (ou lento se passar).' },
+      { n: 'Maré de Azar (+2 PM)', tp: 'Paranormal 3 (Paranormal)', ex: 'Padrão', al: 'Médio', ta: '1 ser', du: 'Cena', t: 'Escolhe: Azarar, Raspão, Distração (-15 Percepção) ou Tropeçar.' },
+      { n: 'Passa Tempo (+2 PM)', tp: 'Paranormal 3 (Paranormal)', ex: 'Padrão', al: 'Curto', ta: 'Nuvem 9m raio', du: 'Instantânea', t: 'Inimigos sofrem 12d10+15 de Morte; aliados curam 6d12+15 por inimigo atingido.' },
+      { n: 'Potência Divina (+2 PM)', tp: 'Divina 3 (Transmutação)', ex: 'Padrão', al: 'Pessoal', ta: 'Você', du: 'Sustentada', t: 'Aumenta tamanho, +2 FOR, +2 VIG e RD 10 (não lança magias).' }
+    ],
+    bio: '', frag: ''
+  }
+};
+
+const TUPPO = {
+  id: 'u13', n: 'Tuppo', sub: 'Bateria', x: 10, y: 8, hp: 325, max: 325, c: '#a61e1e', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Kombate Arkano', theme: 'arkano', img: '/img/u_tuppo.png',
+  s: {
+    idade: '31', altura: '2,13', gen: 'Masculino', esp: 'Tetramando/Kryptoniano', cl: 'Combatente Super', tal: 'Artista', deu: 'Killbane',
+    amb: 'Ter uma banda de sucesso', link: '',
+    lv: 10, san: [35, 35], pe: [104, 104], pm: [0, 0],
+    def: '34', esq: '27', ini: '', rd: '20 RD tudo', mov: '19 fts', cred: 0, pa: 1,
+    at: [4, 1, 4, 1, 3, -3],
+    sk: skills({
+      'Atacar(socos)': '15', 'Arremessar': '10', 'Acrobacia': '10', 'Atletismo': '15',
+      'Atuação': '15', 'Intimidação': '10', 'Lidar com animais': '10', 'Percepção': '8',
+      'Persuasão': '5', 'Prestidigitação': '10', 'Profissão': '15'
+    }),
+    cap: '5,5/7',
+    eq: [
+      { n: 'Manoplas do Tuppo (Pesa 2)', k: 'arma', dm: '4d10+2d8+2d10+FOR+DES', cr: '20x3', tp: 'Impacto', md: '', t: 'Regras e efeitos de ataque desarmado se aplicam às Manoplas, assim como efeitos de objetos/armas.' },
+      { n: 'Manoplas do Tuppo (2ª mão) (Pesa 2)', k: 'arma', dm: '4d10+2d8+2d10+FOR+DES', cr: '20x3', tp: 'Impacto', md: '', t: 'Segunda manopla para ataques com múltiplos braços.' },
+      { n: 'Placas Reforçadas (Pesa 1,5)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Fornece +6 de defesa e 3 de penalidade.' }
+    ],
+    ab: [
+      ab(0, 'Magnum Opus', 'Uma vez por sessão, reconhece uma obra: +5 em CAR e perícias de CAR contra o personagem.'),
+      ab(0, 'Grana de Sobra', 'Recebe 1000 Créditos iniciais a mais e o dobro de dinheiro por nível.'),
+      ab(0, 'Tetra-Corpo', 'Segundo par de braços: pode dar 4 ataques (com desvantagem aplicada), +5 em testes de manobra e +2d no dano do soco.'),
+      ab(0, 'Starman', 'Sob luz solar ganha Voo (sem PM), Sobreviver no Vácuo, Audição Aguçada, Prender a Respiração, Arma Natural (Laser), +2 níveis de dano desarmado e RD 10 a tudo exceto mágico (+10 a cada 10 níveis).'),
+      ab(0, 'Guerra, Guerra, Guerra e Guerra', 'Desvantagem e -5 contra efeitos mentais/mágicos e discrição; nunca recusa um desafio ou voto de batalha.'),
+      ab(0, 'Kryptonita', 'Em contato direto perde habilidades e fica Atordoado, Debilitado, Exposto, Fraco, Fragilizado e Vulnerável.'),
+      ab(1, 'Ataque Especial', 'Gasta 5 PE para +5 no ataque ou dano (+3 PE para cada +5 extra a cada 5 níveis).'),
+      ab(1, 'Bazucas para que? Se temos os Socos (Efeito Passivo)', 'Dano do soco aumenta 1 passo (+1 passo a cada 5 níveis).'),
+      ab(1, 'Vigor do Touro (Níveis 1 a 5)', 'Ganha +15 de vida a mais por subir de nível.'),
+      ab(1, 'Combate Perfeito (Níveis 1 a 4)', 'Após ser atacado pelo inimigo, gasta 3/5/8/12 PE para +1d/+2d/+3d/+4d no ataque e dano.'),
+      ab(1, 'Corpo Foda (Níveis 1 a 3)', '+3 PV e PE por nível e punhos causam +2 passos a mais de dano.'),
+      ab(2, 'Lucha Lucha', 'Adquire Corpo Foda nível 2, evoluindo a cada 5 níveis.'),
+      ab(2, 'Vai ter que ir até o espaço para me matar', 'Adquire Não me Ajoelho e técnicas extras igual à metade do INT.'),
+      ab(3, 'Estilo de Duas Mãos / Artista Marcial (BOXE) / Não me Ajoelho', 'Direto (+1 passo e DES no dano desarmado), Posição de defesa (+10 DEF), Manda um Jab! (10 PE ataque extra), Não me Ajoelho (1×/cena fica de pé curando 1d10+VIG).'),
+      ab(4, 'Reator Gama', '1× por descanso, gasta 10 PE: por 1d4 turnos recebe +1d4+1 FOR e VIG e efeito de Frenesi de Combate nível 2.'),
+      ab(5, 'Capacidade de Voo / Membros Extras / Sobreviver no Vácuo / Audição Aguçada / Arma Natural / Prender a Respiração', 'Membros Extras (+5 Atletismo, Acrobacia e Prestidigitação), Voo 25 ft, Arma Natural (Xd4), Audição Aguçada e Prender a Respiração.')
+    ],
+    mods: [
+      { n: 'Potencial Atributado', t: '+1 atributo a cada 5 níveis e +2 pontos de perícia por nível.' },
+      { n: 'Multi-talento', t: 'Adquire o poder de um novo talento à escolha.' },
+      { n: 'Teatralidade', t: '+10 em Atuação/Profissão (Artes) e aumenta créditos recebidos.' },
+      { n: 'Vida Extra', t: '+4 PV por nível.' }
+    ], modcap: '4/5',
+    mg: [], mgdt: '', mgnote: '', bio: '', frag: ''
+  }
+};
+
+
+const CASSANDRA = {
+  id: 'u14', n: 'Cassandra', sub: 'Trompete', x: 12, y: 8, hp: 86, max: 86, c: '#a61e2a', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Kombate Arkano', theme: 'arkano', img: '/img/u_cassandra.png',
+  s: {
+    idade: '29 anos', altura: '1,73', gen: 'Feminino', esp: 'Fantasma', cl: 'Especialista Líder', tal: 'Artista', deu: 'Asmodeus',
+    amb: 'Querer reviver', link: '',
+    lv: 10, san: [108, 108], pe: [36, 36], pm: [32, 32],
+    def: '26', esq: '32', ini: '+2 (INT)', rd: 'Imunidade a físico', mov: '20 fts', cred: 0, pa: 0,
+    at: [-1, 2, 1, 2, 3, 2],
+    sk: skills({
+      'Acrobacia': '15', 'Arcanismo': '10', 'Atletismo': '10', 'Atuação': '15+5+5',
+      'Enganação': '5+5+5', 'Furtividade': '5', 'Intimidação': '0+5+5', 'Intuição': '8',
+      'Lidar com animais': '0+5+5', 'Percepção': '5', 'Persuasão': '10+5+5',
+      'Prestidigitação': '5+2', 'Profissão': '20+5+10+5', 'Sobrevivência': '0+2', 'Tática': '5+2'
+    }),
+    cap: '2/6',
+    eq: [
+      { n: 'Trompete Rúnico (Pesa 2)', k: 'arma', dm: '5d10+CAR', cr: '19x2', tp: 'Energia', md: 'Instrumento Mágico, Hextech', t: 'Hextech: +1D do mesmo tipo de dano, +1 multiplicador de crítico e aplica uma condição física por 1 rodada no crítico.' },
+      { n: 'Mochila Pequena', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Ganha +2 de espaço para guardar itens.' },
+      { n: 'Tatuagem Iluminada (Profissão Artes)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Ganha +5 em Profissão Artes sem contar no limite.' },
+      { n: 'Tatuagem Iluminada (Acrobacia)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Ganha +5 em Acrobacia sem contar no limite.' }
+    ],
+    ab: [
+      ab(0, 'Magnum Opus', 'Uma vez por sessão, pode determinar que um personagem reconheça uma de suas obras: recebe +5 em CAR e perícias baseadas em CAR contra ele.'),
+      ab(0, 'Corpo Etéreo', 'Decide quando é tocável ou físico; pode possuir um corpo (DT 20+Arcanismo) por 2d6 rodadas. Imune a dano ou condição física (exceto mágicos ou de ferro). Vê no escuro.'),
+      ab(0, 'Após a Morte', 'Ganha +5 de sanidade por nível (+5 a cada 10 níveis).'),
+      ab(0, 'Fantasmagórico', 'Impossibilitada de usar armaduras e de obter técnicas de combate (exceto as mágicas).'),
+      ab(1, 'Eclético', 'Gasta 4 PE para receber +5 em uma perícia (exceto Atacar e Atirar).'),
+      ab(1, 'Iniciativa Tática (Efeito Passivo)', 'Soma INT na iniciativa e em testes de Tática, Sobrevivência e Prestidigitação (armadilhas) em combate.'),
+      ab(1, 'Células Interligadas (Efeito Passivo)', 'Pode utilizar as habilidades bases de cada classe que outros jogadores tiverem.'),
+      ab(1, 'Ordem (Níveis 1 a 5)', 'Gasta 12/10/10/8/6 PE para ordenar um ataque a um aliado (curto a longo) usando INT ou CAR, com bônus de até +8 e desconto de metade de INT/CAR em PE/PM.'),
+      ab(1, 'Formação Tática (Efeito Passivo)', 'Mantendo a formação combinada com o mestre por mais de 1 rodada, todos recebem +1d em todos os danos e vantagem em todos os testes pelo resto da cena.'),
+      ab(1, 'Ataque Especial', 'Gasta 5 PE para +5 no ataque ou dano (+3 PE para cada +5 adicional a cada 5 níveis).'),
+      ab(1, 'Conhecimento Arcano', 'Começa com 2 magias iniciais e aprende 1 magia por nível.'),
+      ab(2, 'Gozar do que é bom', 'Em 20 natural ou crítico recebe +2d6 SAN (excedente em PE temp), até metade do nível por cena.'),
+      ab(2, 'Estilos Sexy (Versátil)', 'Recebe +5 em defesa, +5 em testes de carisma e +5 para resistir a efeitos mentais.')
+    ],
+    mods: [
+      { n: 'Instrumento Mágico de Combate', t: 'Transforma o trompete em arma complexa encantada de energia (Profissão Artes, 4d8 + CAR).' },
+      { n: 'Potencial Atributado', t: '+1 de atributo a cada 5 níveis e +2 pontos de perícia por nível.' },
+      { n: 'Vida Extra', t: '+4 PV por nível.' },
+      { n: 'Teatralidade', t: '+10 em Atuação/Profissão (Artes) e aumenta créditos recebidos.' },
+      { n: 'Personalidade Cativante', t: '+5 em testes baseados em CAR (ou gasta 12 PM para trocar d20s por +5 cada).' }
+    ], modcap: '5/5',
+    mgdt: '27', mgnote: '',
+    mg: [
+      { n: 'Aparatar', tp: 'Arcana 1 (Transmutação)', ex: 'Movimento', al: '30 ft', ta: 'Você', du: 'Instantânea', t: 'Teleporta para onde estiver olhando; 1/4 do nível vezes por cena como reação.' },
+      { n: 'Comando', tp: 'Divina 1 (Encantamento)', ex: 'Padrão', al: 'Curto', ta: '1 humanoide', du: '1 rodada', t: 'Ordem irresistível (Arcanismo anula): Fuja, Largue, Pare, Senta ou Venha.' },
+      { n: 'Compreensão', tp: 'Universal 1 (Adivinhação)', ex: 'Padrão', al: 'Toque', ta: '1 criatura ou texto', du: 'Cena', t: 'Entende idiomas, sentimentos animais ou ouve pensamentos.' },
+      { n: 'Embaralhar', tp: 'Paranormal 1 (Paranormal)', ex: 'Padrão', al: 'Pessoal', ta: 'Você', du: 'Cena', t: 'Cria 3 cópias ilusórias concedendo +12 DEF (-2 por ataque errado).' },
+      { n: 'Enfeitiçar', tp: 'Arcana 1 (Encantamento)', ex: 'Padrão', al: 'Curto', ta: '1 humanoide', du: 'Cena', t: 'Alvo fica prestativo (+5 em Persuasão). Ação hostil dissipa.' },
+      { n: 'Tranquilidade', tp: 'Divina 1 (Encantamento)', ex: 'Padrão', al: 'Curto', ta: '1 animal/humanoide', du: 'Cena', t: 'Muda atitude para indiferente e impede ataques (passar dá -2 em ataques).' },
+      { n: 'Alterar Tamanho', tp: 'Arcana 2 (Transmutação)', ex: 'Padrão', al: 'Curto', ta: '1 objeto', du: '1 dia', t: 'Altera tamanho de item mundano em até 3 categorias e consistência.' },
+      { n: 'Físico Divino', tp: 'Divina 2 (Transmutação)', ex: 'Padrão', al: 'Toque', ta: '1 criatura', du: 'Cena', t: 'Concede +2 em Força, Destreza ou Constituição à escolha.' },
+      { n: 'Marca da Obediência', tp: 'Universal 2 (Encantamento)', ex: 'Padrão', al: 'Toque', ta: '1 criatura', du: 'Cena', t: 'Grava marca mística forçando ordem específica (Arcanismo por rodada).' },
+      { n: 'Purificação', tp: 'Divina 2 (Evocação)', ex: 'Padrão', al: 'Toque', ta: '1 criatura', du: 'Instantânea', t: 'Remove uma condição negativa.' },
+      { n: 'Servo Morto-Vivo', tp: 'Universal 3 (Necromancia)', ex: 'Completa', al: 'Toque', ta: '1 cadáver', du: 'Instantânea', t: 'Transforma cadáver em esqueleto ou zumbi aliado com metade dos PV.' }
+    ],
+    bio: '', frag: ''
+  }
+};
+
+const KRIPTE = {
+  id: 'u15', n: 'Kripte', sub: 'Skrull', x: 14, y: 8, hp: 127, max: 127, c: '#5c752b', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Kombate Arkano', theme: 'arkano', img: '/img/u_kripte.png',
+  s: {
+    idade: '24 anos', altura: '1,74', gen: 'Não Binário Gênero-Fluido', esp: 'Skrull', cl: 'Especialista Suporte', tal: 'Desgarrado/Herdeiro', deu: 'Pastafarianismo',
+    amb: 'Poder viver por si só, sem depender da proteção de ninguém', link: '',
+    lv: 10, san: [48, 48], pe: [117, 117], pm: [0, 0],
+    def: '27', esq: '43', ini: '', rd: '20 físico', mov: '31 fts', cred: 250, pa: 2,
+    at: [-1, 3, 2, 3, 4, -1],
+    sk: skills({
+      'Atacar(espadas)': '0+3', 'Atacar(socos)': '0+3', 'Atacar(foices)': '0+3', 'Atacar(machados)': '0+3', 'Atacar(martelo)': '0+3',
+      'Atacar(mangual)': '0+3', 'Atacar(facas)': '0+3', 'Atacar(cajados)': '0+3', 'Atacar(lanças)': '0+3', 'Atacar(armas especiais)': '0+3',
+      'Atirar(armas de fogo)': '15+3', 'Atirar(arcos)': '0+3', 'Atirar(balestras)': '0+3', 'Atirar(explosivos)': '0+3',
+      'Arremessar': '0+3', 'Acrobacia': '20+5+3', 'Atletismo': '5+5+3', 'Atuação': '0+3', 'Enganação': '20+3', 'Furtividade': '20+3',
+      'História': '5', 'Intimidação': '0+3', 'Intuição': '5', 'Lidar com animais': '0+3', 'Medicina': '10',
+      'Persuasão': '20+3', 'Prestidigitação': '5+3', 'Sobrevivência': '10+5'
+    }),
+    cap: '6/6',
+    eq: [
+      { n: 'Requiem (Pesa 1,5)', k: 'arma', dm: '5d12+4d8', cr: '19x3', tp: 'Balístico', md: 'Ignora RD', t: 'Possui 5 munições e exige ação completa para recarregar.' },
+      { n: 'Máscara (Pesa 1)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Ativação: movimento + 5 SAN (+5 SAN/rodada). +40 PV, +20 PE/PM, +20 DEF. Especialista: +5 DT e +10 em testes não-ataque.' },
+      { n: 'Armadura Yautja (Beskar) (Pesa 3)', k: 'item', dm: '', cr: '', tp: '', md: 'Beskar', t: '+10 DEF, 10 RD físico e +5 em Atletismo, Acrobacia e Sobrevivência.' },
+      { n: 'Mochila Pequena (Pesa 0)', k: 'item', dm: '', cr: '', tp: '', md: '', t: '+2 de espaço para guardar itens.' },
+      { n: 'Tatuagem Iluminada (Acrobacia) (Pesa 0)', k: 'item', dm: '', cr: '', tp: '', md: '', t: '+5 em Acrobacia sem contar no limite.' },
+      { n: 'Tênis de Corrida (Pesa 0,5)', k: 'item', dm: '', cr: '', tp: '', md: '', t: '+10 ft de movimento.' }
+    ],
+    ab: [
+      ab(0, 'Calejado', 'Recebe +4 PV para cada nível.'),
+      ab(0, 'Herança', 'Recebe um item de herança até $5000.'),
+      ab(0, 'Invasor Secreto', 'Modula aparência (5 PE) recebendo +10 em CAR, magia Metamorfose (+5 PM elimina desvantagens) e +5 em Furtividade, Prestidigitação e 2 perícias de CAR.'),
+      ab(0, 'Adaptativo', 'Troca atributo de PE por CAR ou INT; ganha pontos extras de perícia e aumenta limite em +5.'),
+      ab(0, 'Perseguido', 'Dobro de recompensa e caçadores Kree frequentes; -10 em CAR na forma original.'),
+      ab(1, 'Eclético', 'Gasta 4 PE para receber +5 em uma perícia (exceto Atacar e Atirar).'),
+      ab(1, 'Revigorar Amigos (Níveis 1 a 5)', 'Até 10d8+INT+CAR de dois status (PV/SAN/PE) em alcance médio (+25 PE remove condição física).'),
+      ab(1, 'Corpo Foda (Níveis 1 a 3)', '+3 PV e PE por nível e punhos causam +2 passos a mais de dano.'),
+      ab(1, 'Auxílio Perfeito (Níveis 1 a 5)', 'Reação + 5/10/15 PE para auxiliar aliados em alcance médio dando até +15, vantagem e troca de perícia.'),
+      ab(2, 'Todos tem um lugar / Lucha Lucha / Vai ter que ir até o espaço para me matar', 'Adquire Corpo Foda nível 2, Não me Ajoelho e técnicas extras.'),
+      ab(3, 'Não me Ajoelho', '1× por cena, ao chegar a 0 PV, fica de pé e cura 1d10+VIG PV.'),
+      ab(3, 'Aura Inofensiva', '1× por combate, a primeira criatura a atacar testa Atletismo + CAR (DT 25+Persuasão) ou perde o turno.')
+    ],
+    mods: [
+      { n: 'Potencial Atributado', t: '+1 de atributo a cada 5 níveis e +2 pontos de perícia por nível.' },
+      { n: 'Multi-talento', t: 'Adquire o poder de um novo talento à escolha.' },
+      { n: 'Perícias As', t: 'Aumenta perícias iguais ao bônus de INT em +5 (não ataque/resistência).' },
+      { n: 'Armadurado', t: 'Ganha +1 no bônus da armadura para cada ponto de VIG.' }
+    ], modcap: '4/5',
+    mg: [], mgdt: '', mgnote: '', bio: '', frag: ''
+  }
+};
+
+const CELERAX = {
+  id: 'u16', n: 'Celerax', sub: 'Pyronita', x: 16, y: 8, hp: 87, max: 87, c: '#d9531e', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Kombate Arkano', theme: 'arkano', img: '/img/u_celerax.png',
+  s: {
+    idade: '22 anos', altura: '1,68', gen: 'Não Binário', esp: 'Pyronita', cl: 'Mago Feiticeiro', tal: 'Mágico Amador/Rico', deu: 'Sugawara no Michizane',
+    amb: 'Encontrar o amor da vida delu', link: '',
+    lv: 10, san: [38, 38], pe: [0, 0], pm: [136, 136],
+    def: '27', esq: '33', ini: '', rd: 'Imune a fogo, 18 RD físico', mov: '20 ft', cred: 450, pa: 5,
+    at: [0, 2, 2, 3, -1, 4],
+    sk: skills({
+      'Atacar(cajados)': '10', 'Arremessar': '0+3', 'Acrobacia': '15+3', 'Arcanismo': '20+3', 'Atletismo': '10+3',
+      'Atuação': '0+3', 'Enganação': '8+3', 'Furtividade': '0+3', 'Intimidação': '5+3', 'Intuição': '5',
+      'Lidar com animais': '5+3', 'Percepção': '10', 'Persuasão': '10+3', 'Prestidigitação': '10+3'
+    }),
+    cap: '6,1/7',
+    eq: [
+      { n: 'A Antena (Pesa 1)', k: 'arma', dm: '2d6+4d6+3', cr: '20x2', tp: 'Impacto', md: 'Improvisada (-1d20)', t: '+6 na DT de magias; armazena 1 magia para libertar como ação livre sem custo.' },
+      { n: 'Cajado (Coração de Dragão) (Peso 2)', k: 'item', dm: '', cr: '', tp: '', md: '', t: '+5 DT, +5 dano/cura por dado, soma MAG em testes, FOR/DES com MAG (5 PM), 20 dá dano/cura máximo, +20 dano e aplica Em Chamas.' },
+      { n: 'Manto de Ectonurita (Pesa 0,5)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Aumenta dano de magias em um dado do mesmo tipo.' },
+      { n: 'Camiseta Psikolera (Pesa 0,5)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Abaixo da metade da vida, todas as rolagens de dano causam +4d8 de Sangue.' },
+      { n: 'Dedo de Anodita (Pesa 0,1)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Ao lançar magia, 1d4: resultado 4 recupera metade do custo.' },
+      { n: 'Mochila / Laço da Vida / Tatuagens (Arcanismo e Acrobacia)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Mochila (+2 espaço), Laço da Vida (sai de morrendo com 1 PV), Tatuagens (+5 Arcanismo e +5 Acrobacia).' },
+      { n: 'Placas (Beskar) (Pesa 1,5)', k: 'item', dm: '', cr: '', tp: '', md: 'Beskar', t: '+3 DEF, RD 10 (Físico, Energia, Luz e Som) e +3 em CAR, DES ou FOR.' }
+    ],
+    ab: [
+      ab(0, 'Truque de Mestre', 'Começa com 1 magia de círculo superior e ganha +4 PM por nível.'),
+      ab(0, 'Grana de Sobra', '+1000 Créditos iniciais e dobro de dinheiro por nível.'),
+      ab(0, 'Corpo Magmático', 'Imune a fogo/lava (converte em PV temporário). Armas empunhadas causam +2d6 de fogo (+1d a cada 5 níveis).'),
+      ab(0, 'Controle das Chamas', 'Possui naturalmente Brilho, Explosão de Chamas, Controlar Fogo, Bola de Fogo, Pele de Pedra e Voo (pode gastar PE no lugar de PM).'),
+      ab(0, 'Chama (Fraqueza)', 'Interação com água apaga fogo por 1d4+1 rodadas: dobro de dano de todas as fontes e sem poderes raciais.'),
+      ab(1, 'Conhecimento Arcano / Foco Aprimorado', 'Soma INT no dano, defesa e Arcanismo (limitado ao nível).'),
+      ab(1, 'Ampliar Feitiçaria (Níveis 1 a 3)', 'Gasta 3/5/8 PM para aumentar alcance em 8/16/24 ft, dano +2/+5/+8 (+MAG) e área +2/+4 ft.'),
+      ab(2, 'Afinidade com Maldição / Veracidade Amaldiçoada', 'Testa Arcanismo + MAG (DT 20) contra condições (1× por condição) e gira CAR com MAG.'),
+      ab(3, 'Magia Precoce', 'Gasta 8 PM para conjurar 2ª magia na mesma ação (+15 PM para 3ª no nível 10).'),
+      ab(3, 'Magia Duplicada', 'Gasta custo da magia +1 PM/círculo para atingir um alvo adicional.')
+    ],
+    mods: [
+      { n: 'Multi-talento', t: 'Adquire o poder de um novo talento.' },
+      { n: 'Potencial Atributado', t: '+1 de atributo a cada 5 níveis e +2 pontos de perícia por nível.' },
+      { n: 'Vida Extra', t: '+4 PV por nível.' },
+      { n: 'Magia é pros Fortes', t: '+5 DT de magias e RD física igual ao dobro da MAG.' }
+    ], modcap: '4/5',
+    mgdt: '55', mgnote: 'PV com máscara/efeito: (67/174).',
+    mg: [
+      { n: 'Aparatar', tp: 'Arcana 1 (Transmutação)', ex: 'Movimento', al: '30 ft', ta: 'Você', du: 'Instantânea', t: 'Teleporta para onde estiver olhando.' },
+      { n: 'Brilho', tp: 'Arcana 1 (Ilusão)', ex: 'Padrão', al: '4,5m', ta: 'Cone', du: 'Instantânea', t: 'Atordoado 1 rodada e Ofuscado na cena (Arcanismo parcial).' },
+      { n: 'Concentração de Combate', tp: 'Arcana 1 (Adivinhação)', ex: 'Movimento', al: 'Pessoal', ta: 'Você', du: '1 rodada', t: 'Rola dois dados no ataque e usa o melhor (+2 PM: cena).' },
+      { n: 'Curar Ferimentos', tp: 'Divina 1 (Evocação)', ex: 'Padrão', al: 'Toque', ta: '1 criatura', du: 'Instantânea', t: 'Recupera 3d8+3+4d6+20+3 PV (dano de luz em mortos-vivos).' },
+      { n: 'Detectar Ameaças', tp: 'Divina 1 (Adivinhação)', ex: 'Padrão', al: 'Pessoal', ta: 'Esfera 70 ft', du: 'Instantânea', t: 'Detecta criaturas hostis mesmo através de barreiras.' },
+      { n: 'Embaralhar', tp: 'Paranormal 1 (Paranormal)', ex: 'Padrão', al: 'Pessoal', ta: 'Você', du: 'Cena', t: '3 cópias ilusórias (+12 DEF).' },
+      { n: 'Explosão de Chamas', tp: 'Arcana 1 (Chama Frenética)', ex: 'Padrão', al: '15 ft', ta: 'Cone', du: 'Instantânea', t: '2d12+2+4d6+20+3 de dano de fogo (Acrobacia metade).' },
+      { n: 'Bola de Fogo', tp: 'Arcana 2 (Evocação)', ex: 'Padrão', al: 'Médio', ta: 'Esfera 15 ft', du: 'Instantânea', t: '4d12+4d6+20+3 de dano de fogo (Acrobacia metade).' },
+      { n: 'Conjurar Mortos-Vivos', tp: 'Universal 2 (Necromancia)', ex: 'Completa', al: 'Médio', ta: '6 mortos-vivos', du: 'Sustentada', t: '6 esqueletos causando 2d8+2+4d6+20+3 trevas cada.' },
+      { n: 'Controlar Fogo', tp: 'Divina 2 (Evocação)', ex: 'Padrão', al: 'Curto', ta: 'Veja texto', du: 'Cena', t: 'Chamejar, Esquentar, Extinguir ou Modelar chamas.' },
+      { n: 'Velocidade', tp: 'Arcana 2 (Transmutação)', ex: 'Padrão', al: 'Curto', ta: '1 criatura', du: 'Cena', t: 'Ação padrão ou movimento adicional por turno.' },
+      { n: 'Tornar Azul', tp: 'Universal 2 (Transmutação)', ex: 'Movimento', al: 'Médio', ta: '1 ser', du: 'Sustentada', t: 'Movimento pela metade, sem bônus externos e Enjoado.' },
+      { n: 'Pele de Pedra', tp: 'Universal 3 (Transmutação)', ex: 'Padrão', al: 'Pessoal', ta: 'Você', du: 'Cena', t: 'Recebe RD física 15.' },
+      { n: 'Servo Morto-Vivo', tp: 'Universal 3 (Necromancia)', ex: 'Completa', al: 'Toque', ta: '1 cadáver', du: 'Instantânea', t: 'Transforma cadáver em esqueleto ou zumbi aliado.' },
+      { n: 'Voo', tp: 'Arcana 3 (Transmutação)', ex: 'Padrão', al: 'Pessoal', ta: 'Você', du: 'Cena', t: 'Deslocamento de voo 18 ft.' },
+      { n: 'Desintegrar', tp: 'Arcana 4 (Transmutação)', ex: 'Padrão', al: 'Médio', ta: '1 criatura/objeto', du: 'Instantânea', t: '10d12+30+4d6+20+3 essência (6d12+... se passar); 0 PV desintegra.' }
+    ],
+    bio: '', frag: ''
+  }
+};
+
+const MATROPIA = {
+  id: 'u17', n: 'Matropia', sub: 'Petrosapien', x: 18, y: 8, hp: 148, max: 148, c: '#3d9970', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Kombate Arkano', theme: 'arkano', img: '/img/u_matropia.png',
+  s: {
+    idade: '41 anos', altura: '2,16', gen: 'Masculino', esp: 'Petrosapien', cl: 'Mundano Fodástico', tal: 'Rico', deu: 'Ateísmo',
+    amb: 'Criar sua própria Petropia', link: '',
+    lv: 10, san: [55, 55], pe: [126, 126], pm: [65, 65],
+    def: '31', esq: '17', ini: '', rd: '25 dano, imune elemental, imune energia', mov: '31 fts', cred: 50, pa: 0,
+    at: [1, 1, 3, -1, 2, 4],
+    sk: skills({
+      'Atacar(socos)': '10', 'Arremessar': '10', 'Acrobacia': '3', 'Arcanismo': '15',
+      'Atletismo': '15+2', 'Atuação': '10', 'Enganação': '10', 'História': '5',
+      'Intimidação': '10', 'Lidar com animais': '10', 'Persuasão': '15'
+    }),
+    cap: '2,5/8',
+    eq: [
+      { n: 'Soco Cristalizado', k: 'arma', dm: '11d10+4d6+DES+MAG+5', cr: '20x2', tp: 'Qualquer um', md: 'Cruel, Atroz', t: 'Cruel: +5 dano. Atroz: +1d dano.' },
+      { n: 'Máscara (Pesa 1)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Ativação: movimento + 5 SAN (+5 SAN/rodada). +40 PV, +20 PE/PM, +20 DEF. Mundano: 3 habilidades nível 5 (Movimentador, Force Velocity e Frenesi de Combate).' },
+      { n: 'Tatuagens Iluminadas (Arcanismo e Atletismo)', k: 'item', dm: '', cr: '', tp: '', md: '', t: '+5 em Arcanismo e +5 em Atletismo sem contar no limite.' },
+      { n: 'Placas (Pesa 1,5)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Fornece +3 na DEF.' }
+    ],
+    ab: [
+      ab(0, 'Grana de Sobra', '+1000 Créditos iniciais e dobro de dinheiro por nível.'),
+      ab(0, 'Rígido Diamante', 'Imune a dano elemental e de Energia. RD 10 (+5 a cada 5 níveis). Dano de vibração mecânica triplicado.'),
+      ab(0, 'Mobilidade Cristalizada', 'Muda tipo de dano desarmado para qualquer dano físico; aprende Controlar a Terra (pode gastar PE); dispara espinhos como Mísseis Mágicos (+2d Perfurante).'),
+      ab(0, 'Reluzente', '-15 em testes de furtividade em locais iluminados.'),
+      ab(1, 'Pessoa Normal', 'Em jogadas de CAR, gasta 3 PE para vantagem.'),
+      ab(1, 'Desenvolvimento Radical / Corpo Foda (Níveis 1 a 4)', '+4 PV e PE/nível, punhos +4 passos, RD física 5 e +12 ft de movimento.'),
+      ab(1, 'Bazucas para que? Se temos os Socos (Efeito Passivo)', '+1 passo no soco (+1 a cada 5 níveis).'),
+      ab(1, 'Bênção do Guerreiro Sagrado (Efeito Passivo)', 'Soma MAG ao ganho de PV e PE por nível; metade de MAG em VIG no nível 10.'),
+      ab(1, 'Golpe Sagrado (Níveis 1 a 3)', '3/5/7 PE + movimento: +2d6/+3d6/+4d6 dano, ataca com MAG, -1/-2/-3 DEF e alvo não cura por 2 turnos.'),
+      ab(2, 'Ignorante não, real sim / Foda-se o panteão', '+1D dano contra adoradores de deuses e +1 PE/nível por crente no grupo.'),
+      ab(3, 'Artista Marcial (BOXE)', 'Direto (+1 passo e DES no dano), Posição de defesa (+10 DEF), Manda um Jab! (10 PE ataque extra).'),
+      ab(4, 'Natural Potence', 'Sobe dado de dano da arma natural em um passo e escolhe tipo de dano (exceto verdadeiro).'),
+      ab(5, 'Arma Natural', 'Dano Xd4 (X = metade do nível), crítico 2x.')
+    ],
+    mods: [
+      { n: 'Potencial Atributado', t: '+1 atributo a cada 5 níveis e +2 pontos de perícia por nível.' }
+    ], modcap: '1/5',
+    mgdt: '31', mgnote: 'PV com máscara: (272/296).',
+    mg: [
+      { n: 'Mísseis Mágicos', tp: 'Arcana 1 (Evocação)', ex: 'Padrão', al: 'Médio', ta: 'Até 3 criaturas', du: 'Instantânea', t: '3 setas que causam 3d6+3 de dano mágico cada.' },
+      { n: 'Controlar Terra', tp: 'Divina 3 (Transmutação)', ex: 'Padrão', al: 'Longo', ta: '9 cubos 1,5m', du: 'Instantânea', t: 'Amolecer (12d8+10 impacto), Modelar ou Solidificar (agarra).' }
+    ],
+    bio: '', frag: ''
+  }
+};
+
+const AKILA = {
+  id: 'u18', n: 'Ákila', sub: 'Yautja/Andróide', x: 20, y: 8, hp: 107, max: 107, c: '#333b42', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Kombate Arkano', theme: 'arkano', img: '/img/u_akila.png',
+  s: {
+    idade: '57 anos', altura: '1,83', gen: 'Masculino', esp: 'Yautja/Andróide', cl: 'Especialista Assassino', tal: 'Rico', deu: 'Ateísmo',
+    amb: 'Eliminar todo o lixo espirituoso do universo', link: '',
+    lv: 10, san: [68, 68], pe: [119, 119], pm: [0, 0],
+    def: '34', esq: '39', ini: '', rd: '25 físico', mov: '97 fts', cred: 0, pa: 1,
+    at: [4, 4, 3, 4, -2, -1],
+    sk: skills({
+      'Atacar(armas especiais)': '15+5', 'Atirar(armas de fogo)': '15', 'Atirar(tecnologias)': '10',
+      'Acrobacia': '20+5+6', 'Atletismo': '15+5+6', 'Atuação': '0+6', 'Enganação': '0+6', 'Furtividade': '10+5+6',
+      'História': '5', 'Intimidação': '0+6', 'Investigação': '0+6', 'Lidar com animais': '0+6',
+      'Medicina': '5', 'Percepção': '0+5', 'Persuasão': '5+6', 'Prestidigitação': '0+6', 'Sobrevivência': '0+5+5', 'Tática': '8'
+    }),
+    cap: '17,1/29',
+    eq: [
+      { n: 'Arcabuz dos Moretti (Pesa 1,5)', k: 'arma', dm: 'XdX (2d6)', cr: '17x4', tp: 'Energia', md: 'Hextech, Calibre Grosso, Mira Laser', t: '+5 ataque. Rola 2d6 no ataque: 1=6d4, 2=6d6, 3=6d8, 4=6d10, 5=6d12, 6=6d20. Bônus dano furtivo: 100.' },
+      { n: 'Faca de Combate de Sobrevivente (Pesa 1)', k: 'arma', dm: '9d4+FORx2', cr: '17x4', tp: 'Cortante', md: 'Beskar', t: 'Causa dano como reação caso acertado após esquivar.' },
+      { n: 'Manoplas do Colosso com Lâmina de pulso (Pesa 2)', k: 'arma', dm: '1d12+5d8+5d10+6d12(Cortante)+FOR+5+DES', cr: '16x5', tp: 'Impacto', md: 'Beskar (2×), Cruel, Atroz, Maciça (2×), Precisa', t: 'Regras de ataque desarmado + lâmina de pulso acoplada.' },
+      { n: 'Canhão de Plasma (Pesa 2)', k: 'arma', dm: '8d12+20', cr: '20x2', tp: 'Energia', md: '3 tiros/combate', t: 'Ação de movimento, usa Atirar (Tecnologias).' },
+      { n: 'Lançador de Rede (Pesa 1)', k: 'arma', dm: '', cr: '', tp: '', md: '', t: 'Atirar com Tecnologias; alvo fica Enredado e Imóvel por 3 rodadas sem resistência.' },
+      { n: 'Armadura Yautja (Pesa 3) / Bio-Capacete (1,5) / Manto (1)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Armadura: +10 DEF, 10 RD físico, +5 Atl/Acr/Sob. Bio-Capacete: +2 margem à distância, imune Desprevenido/Desorientado/venenos. Manto: +10 Furtividade, +5 DEF, ataques surpresa.' },
+      { n: 'Sat-Com / Maleta Agente Especial / Medicomp / Bandoleira / Chave Universal / Tintas de Alma', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Medicomp (2d8+2 PV ilimitado). Tinta Justiça (+1d dano à distância e +1 ataque/rodada). Tinta Determinação (1 habilidade nível máx).' }
+    ],
+    ab: [
+      ab(0, 'Grana de Sobra / Equipamentos de Caça / Código de Caça', 'Arsenal Yautja e aprimoramentos gratuitos (+1 a cada 5 níveis). Segue o Código de Caça.'),
+      ab(0, 'Membros Avançados', '5 RD física (+5 a cada 5 níveis), modificação corporal grátis (+1 a cada 10) e reduz 2d8 dano mágico curando o valor reduzido.'),
+      ab(0, 'Vontade de Androide', 'Falha contra manipulação mental externa; SAN 0 desliga permanentemente.'),
+      ab(1, 'Eclético / Astúcia da Natureza', 'Gasta 4 PE para +5 em perícia; imune a terreno difícil natural.'),
+      ab(1, 'Dos Assassinos (Níveis 1 a 5)', 'Ataques extras com arma de uma mão, +3d dano, +1x multiplicador, +2 margem e aplica condições físicas/mentais no crítico/furtivo.'),
+      ab(1, 'Manuseamento Perspicaz (Níveis 1 a 5)', 'Reduz penalidades em 8, +20 dano furtivo e +16 ft movimento por item modificado/especial.'),
+      ab(2, 'Ignorante não, real sim / Foda-se o panteão', '+1D dano contra adoradores de deuses e +1 PE/nível por crente no grupo.'),
+      ab(3, 'Artista Marcial (BOXE) / Estilo Duas Mãos / Não me Ajoelho', 'Direto, Posição de defesa, Manda um Jab!, Duas Mãos e Não me Ajoelho (1d10+VIG).'),
+      ab(4, 'Incremental / Minerador / Natural Potence', '+2 INT ou CAR; dobro de créditos; sobe dado de dano de arma natural.')
+    ],
+    mods: [
+      { n: 'Potencial Atributado', t: '+1 atributo a cada 5 níveis e +2 pontos de perícia por nível.' },
+      { n: 'Vida Extra', t: '+4 PV por nível.' },
+      { n: 'Sanidade Extra', t: '+2 SAN por nível.' },
+      { n: 'Perícias As', t: 'Aumenta perícias iguais ao bônus de INT em +5 (não ataque/resistência).' }
+    ], modcap: '4/5',
+    mg: [], mgdt: '', mgnote: 'PV alternativos: (51/214).', bio: '', frag: ''
+  }
+};
+
+
+const MISSIGNO = {
+  id: 'u19', n: 'Missigno', sub: 'Maldição Bugada', x: 4, y: 10, hp: 77, max: 77, c: '#7a7598', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Kombate Arkano', theme: 'arkano', img: '/img/u_missigno.png',
+  s: {
+    idade: '?? anos', altura: '1,80 m', gen: 'Indefinido', esp: 'Maldição', cl: 'Mago Invocador/Mundano Objeto Especial', tal: 'Bugado', deu: 'Sugawara no Michizane',
+    amb: 'Ser um pokémon de verdade', link: '',
+    lv: 10, san: [38, 38], pe: [0, 0], pm: [151, 151],
+    def: '11', esq: '28', ini: '', rd: 'Imune a dano sem mana (dobro energia reversa)', mov: '21 fts', cred: 100, pa: 0,
+    at: [0, 3, 1, 2, -2, 4],
+    sk: skills({
+      'Arremessar': '0+4', 'Acrobacia': '15+4', 'Arcanismo': '20+4', 'Atletismo': '0+4',
+      'Atuação': '0+4', 'Enganação': '0+4', 'Furtividade': '10+4', 'História': '0+4',
+      'Intimidação': '0+4', 'Intuição': '0+4', 'Investigação': '0+4', 'Lidar com animais': '0+4',
+      'Medicina': '10+4', 'Percepção': '5+4', 'Persuasão': '0+4', 'Prestidigitação': '10+4',
+      'Sobrevivência': '10+4', 'Tática': '8+4'
+    }),
+    cap: '2,7/5',
+    eq: [
+      { n: 'Garras do Charollosso (Pesa 2) (Com o Charizard)', k: 'arma', dm: '+2d8 Impacto +2d10 Energia', cr: '20x3', tp: 'Impacto/Energia', md: '', t: 'Soma ao dano desarmado; regras de ataque desarmado e armas/objetos se aplicam.' },
+      { n: 'Dedo de Anodita (Pesa 0,2)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Sempre que lançar magia, role 1d4: resultado 4 recupera metade do custo.' },
+      { n: 'Manto de Ectonurita (Pesa 0,5)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Aumenta o dano de magias em um dado do mesmo tipo.' },
+      { n: 'Tatuagem Iluminada (Arcanismo) (Pesa 0)', k: 'item', dm: '', cr: '', tp: '', md: '', t: '+5 em Arcanismo sem contar no limite.' },
+      { n: 'Cajado (Pesa 2)', k: 'item', dm: '', cr: '', tp: '', md: '', t: '+5 DT de magias, +5 dano/cura por dado, soma MAG em testes enquanto segura, FOR/DES com MAG (5 PM) e 20 no teste dá dano/cura máximo.' }
+    ],
+    ab: [
+      ab(0, 'Modificado de Nascença', 'Obtém um MOD ignorando requisitos, mas começa com metade da Sanidade.'),
+      ab(0, 'Existência Metafísica', 'Composta de energia amaldiçoada pura: imune a dano que não provenha de mana, mas recebe dobro de dano de energia reversa.'),
+      ab(0, 'Natureza Amaldiçoada', 'Recebe Técnica de Combate ou Característica de Anatomia (1º, 10º e 15º nível) e +5 PM adicionais por nível.'),
+      ab(0, 'Maldição Tenebrosa', 'Impossibilitado de comprar no Mercado Multiversal; -10 em testes forçados a trabalhar com humanos.'),
+      ab(1, 'Conhecimento Arcano / Pessoa Normal', 'Aprende 1 magia por nível; em jogadas de CAR gasta 3 PE para vantagem.'),
+      ab(1, 'Objeto Avançado (Efeito Passivo)', 'Recebe +1 PA por nível (+1 a cada 10 níveis).'),
+      ab(1, 'Caminho do Invocador / Conexão Invocadora', 'Ganha 1 invocação customizável a cada 3 níveis; passivas e ativas aplicadas em você se aplicam às invocações (custo convertido em PM).'),
+      ab(1, 'Pokebola Bugada', 'Todo ser morto por você ou próximo a você pode ser absorvido pela pokebola e virar uma invocação bugada com metade dos status originais.'),
+      ab(1, 'Invocação: Charizard (12 PM)', 'HP 185/185 | DEF 30 | Mov 52 FTs | RD 15 físico.\nAtaque simples: 3d6+7d12+2d8+2d10+8+5 (corpo a corpo).\nPossui Placas, Artista Marcial (Boxe), Alado, Montaria, Perturbador (-5 em 14 ft), Robustez, Resistência (Fogo), Destruidor (+1x crit), Certeiro (+1 margem) e Estilo Lutador.'),
+      ab(1, 'Invocação: Blissey (10 PM)', 'HP 162/162 | DEF 35 | Mov 42 FTs | RD 15 geral.\nProteção: bloqueia ataques menores que sua DEF (espera 1 turno se morrer). Corrente Defensora (divide dano com aliados). Grande, Robustez, Defesa Alternativa.'),
+      ab(1, 'Invocação: Ninetales (13 PM)', 'HP 141/141 | DEF 29 | Mov 60 FTs.\nPés Rápidos (2 PM), Bonk (6d8+5), Cura (9d12+5, 7 PM), Ação Ágil (4 PM), Carregar Itens (5 itens). Cajado com Arma Atroz, Embaralhar e Eco Espiral.'),
+      ab(1, 'Invocação: Mewtwo (25 PM)', 'HP 250/250 | DEF 40 | Mov 65 FTs | RD 20 geral.\nEle é o Mewtwo, reze por piedade.'),
+      ab(2, 'Ancestral Divino', 'A cada ataque recebido na 1ª rodada, ganha 2d10+MAG de mana temporária.'),
+      ab(2, 'Veracidade Amaldiçoada', 'Pode girar qualquer perícia de CAR usando MAG.'),
+      ab(3, 'Aura Lacerante', 'Criatura agressiva a até 15 ft testa Atletismo + MAG (DT 25+Arcanismo) ou sofre Xd6+MAG de dano mágico (X = metade do nível).'),
+      ab(3, 'Magia Precoce', 'Gasta 8 PM para conjurar 2ª magia na mesma ação (+15 PM para 3ª no nível 10).'),
+      ab(5, 'Anatomia Incompreensível', '25% de chance (1 em 1d4) de ignorar dano adicional de crítico ou furtivo.')
+    ],
+    mods: [
+      { n: 'Multi-Classe', t: 'Pode adquirir uma nova classe (subindo nível em qualquer uma das duas).' },
+      { n: 'Invocações Coordenadas', t: '2 invocações suas podem agir ao mesmo tempo gastando apenas uma de suas ações.' },
+      { n: 'Invocação Especial', t: 'Adquire uma invocação especial construída com o mestre (Mewtwo).' },
+      { n: 'Invocações Poderosas', t: 'Invocações recebem +10 PV, +3 DEF, +20 ft de movimento e +5 em testes.' },
+      { n: 'Vida Extra', t: '+4 PV por nível.' }
+    ], modcap: '5/5',
+    mgdt: '44', mgnote: '',
+    mg: [
+      { n: 'Aparatar', tp: 'Arcana 1 (Transmutação)', ex: 'Movimento', al: '30 ft', ta: 'Você', du: 'Instantânea', t: 'Teleporta para onde estiver olhando (1/4 nível vezes por cena como reação).' },
+      { n: 'Cineraria', tp: 'Paranormal 1 (Paranormal)', ex: 'Padrão', al: 'Curto', ta: 'Nuvem 6m raio', du: 'Sustentada', t: 'Magias conjuradas dentro da névoa têm DT aumentada em +10.' },
+      { n: 'Barreira de Ossos', tp: 'Universal 1 (Evocação)', ex: 'Padrão', al: 'Curto', ta: 'Linha de 10 ft', du: 'Cena', t: 'Barreira com 50 PV e 5 RD física (+3 PM: reação).' },
+      { n: 'Embaralhar', tp: 'Paranormal 1 (Paranormal)', ex: 'Padrão', al: 'Pessoal', ta: 'Você', du: 'Cena', t: 'Cria 3 cópias ilusórias concedendo +12 DEF (-2 por ataque errado).' },
+      { n: 'Transmutar Objetos', tp: 'Arcana 1 (Transmutação)', ex: 'Padrão', al: 'Toque', ta: 'Matéria-prima', du: 'Cena', t: 'Molda objeto pequeno ou menor (até 1000 créditos).' },
+      { n: 'Alterar Tamanho', tp: 'Arcana 2 (Transmutação)', ex: 'Padrão', al: 'Curto', ta: '1 objeto', du: '1 dia', t: 'Altera tamanho de item mundano em até 3 categorias e consistência.' },
+      { n: 'Conjurar Mortos-Vivos', tp: 'Universal 2 (Necromancia)', ex: 'Completa', al: 'Médio', ta: '6 mortos-vivos', du: 'Sustentada', t: '6 esqueletos causando 3d8+2+5 de dano de trevas cada.' },
+      { n: 'Metamorfose', tp: 'Arcana 2 (Transmutação)', ex: 'Padrão', al: 'Pessoal', ta: 'Você', du: 'Cena', t: 'Muda aparência e forma (+20 em Enganação para disfarce).' },
+      { n: 'Tela de Ruído', tp: 'Paranormal 2 (Paranormal)', ex: 'Padrão', al: 'Pessoal', ta: 'Você', du: 'Cena', t: '60 PV temporários contra físico (ou reação para RD 15 contra um dano).' },
+      { n: 'Maré de Azar', tp: 'Paranormal 3 (Paranormal)', ex: 'Padrão', al: 'Médio', ta: '1 ser', du: 'Cena', t: 'Escolhe: Azarar, Raspão, Distração (-15 Percepção) ou Tropeçar.' }
+    ],
+    bio: '', frag: ''
+  }
+};
+
+const DARTH_REVAN = {
+  id: 'u20', n: 'Darth Revan', sub: 'Ordem Sith', x: 6, y: 10, hp: 175, max: 175, c: '#4c1d95', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Kombate Arkano', theme: 'arkano', img: '/img/u_darth_revan.png',
+  s: {
+    idade: '46 anos', altura: '1,87', gen: 'Masculino', esp: 'Humano/Androide', cl: 'Combatente Jedi/Paladino/Mundano Fodástico', tal: 'Bugado/Herança', deu: 'Ordem Sith',
+    amb: 'Poder', link: '',
+    lv: 15, san: [25, 25], pe: [131, 131], pm: [145, 145],
+    def: '42', esq: '54', ini: '', rd: '30 físico', mov: '26 ft', cred: 200, pa: 0,
+    at: [0, 4, 2, 4, -1, 5],
+    sk: skills({
+      'Atirar(tecnologias)': '10', 'Acrobacia': '25+5+5+5', 'Arcanismo': '25+5', 'Atletismo': '20+5+5',
+      'Furtividade': '15+5', 'História': '11', 'Intuição': '10', 'Medicina': '15',
+      'Percepção': '15', 'Prestidigitação': '10', 'Sobrevivência': '10+5', 'Tática': '10'
+    }),
+    cap: '6,5/10',
+    eq: [
+      { n: 'Sabre de Luz Vermelho (Pesa 1)', k: 'arma', dm: '4d20+35', cr: '19x5', tp: 'Laser', md: 'Cruel (+5), Atroz (+1D), Precisa (+1 margem)', t: 'Ignora RDs e decepa membros no crítico.' },
+      { n: 'Sabre de Luz Roxo (Pesa 1)', k: 'arma', dm: '4d20+35', cr: '20x5', tp: 'Laser', md: 'Cruel (+5), Atroz (+1D)', t: 'Ignora RDs e decepa membros no crítico.' },
+      { n: 'Armadura Yautja (Reforçada) (Pesa 4)', k: 'item', dm: '', cr: '', tp: '', md: 'Reforçada', t: '+12 DEF, 10 RD a danos físicos e +5 em Atletismo, Acrobacia e Sobrevivência.' },
+      { n: 'Mochila Média', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Ganha +5 de espaço para guardar itens.' },
+      { n: 'Tinta Especial de Característica (Determinação) (Pesa 0,5)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Fornece uma habilidade de qualquer classe no nível máximo.' }
+    ],
+    ab: [
+      ab(0, 'Modificado de Nascença / Herança / Adaptação / Corpo Frágil', 'MOD extra (começa metade SAN); item herança até $5000; 3 perícias +5 e +1 ponto/nível (+1 a cada 5).'),
+      ab(0, 'Membros Avançados / Vontade de Androide', '5 RD física (+5 a cada 5 níveis), modificação corporal grátis (+1 a cada 5 níveis), reduz 2d8 dano mágico curando o valor reduzido. Falha contra controle mental; SAN 0 desliga permanentemente.'),
+      ab(1, 'Ataque Especial / Pessoa Normal / Força Mística', 'Gasta 5 PE (+3 por +5 extra) para bônus em ataque/dano; ganha mana igual ao ganho de PE sem depender de MAG.'),
+      ab(1, 'Estilos Jedi (Ataru, Shien/Djem So, Niman)', 'Ataru: +5 ataque, +5 Acrobacia, +1 reação.\nShien/Djem So: +5 DEF e contra-ataca ao bloquear sem gastar reação.\nNiman: +5 Arcanismo, soma Arcanismo no dano e ataca com Arcanismo.'),
+      ab(1, 'Force Pull/Push (Níveis 1 a 4)', '5/8/10/15 PM ou PE: puxa/empurra objetos grandes ou vários seres até 110 ft (Xd10 se colidir).'),
+      ab(1, 'Force Velocity (Níveis 1 a 4)', '10 PM ou PE/rodada: +48 ft de movimento, +4 em ataques com arma, +1 reação e ataca com ação de movimento.'),
+      ab(1, 'Bênção do Guerreiro Sagrado / Desenvolvimento Radical / Técnica Compensativa', 'Soma MAG em PV e PE por nível (+metade em VIG); soma DES no ganho de PE em vez de FOR.'),
+      ab(1, 'Dos Assassinos (Níveis 1 a 3)', 'Ataques extras com arma de uma mão (12 PE + mov), +1D dano e 15 PE aplica condição física no crítico/furtivo.'),
+      ab(2, 'Através da Paixão / Força / Poder (Ordem Sith)', 'Sacrifica cadáver (1h) para +1d6 PV/PE máx; troca SAN inicial por PV/PE inicial; abaixo de metade SAN ganha +1 margem/mult e +3 acerto (1/5 SAN: ataque extra e +2 dano).'),
+      ab(3, 'Respiração da Névoa (Suiten Tougasumi / Tsuki no Kashou / Oboro)', 'Suiten Tougasumi (10 PE): investida desprevenida (DT 20+Nível).\nTsuki no Kashou (15 PE): soma Acrobacia no ataque e dobro no dano.\nOboro (20 PE): ataques em área média são desprevenidos e dobro de dano crítico.'),
+      ab(3, 'Golpes Desequilibradores / Estilo de Duas Mãos', 'Manobra + 8 PE dá ataque adicional (-1D); ataca com 2 armas simples com desvantagem.'),
+      ab(4, 'H.E.R.M.E.S / Incremental', '+5 Acrobacia, Atletismo e Furtividade (8 PE dá +1D ou +5 no teste); +2 INT ou CAR.')
+    ],
+    mods: [
+      { n: 'Multi-Classe', t: 'Adquire nova classe.' },
+      { n: 'Multi-Trilha', t: 'Adquire nova trilha.' },
+      { n: 'Potencial Atributado', t: '+1 atributo a cada 5 níveis e +2 pontos de perícia por nível.' },
+      { n: 'Multi-Talento', t: 'Adquire poder de um novo talento.' }
+    ], modcap: '4/7',
+    mg: [], mgdt: '', mgnote: '', bio: '', frag: ''
+  }
+};
+
+const ONAGRA = {
+  id: 'u21', n: 'Onagra', sub: 'Aesir/Monstro', x: 8, y: 10, hp: 165, max: 165, c: '#2e2b38', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Kombate Arkano', theme: 'arkano', img: '/img/u_onagra.png',
+  s: {
+    idade: '43 anos', altura: '2,01 cm', gen: 'Masculino', esp: 'Aesir/Monstro', cl: 'Combatente Berserker', tal: 'Bugado', deu: 'Asmodeus',
+    amb: 'Ser Amado', link: '',
+    lv: 10, san: [15, 15], pe: [59, 59], pm: [10, 10],
+    def: '93', esq: '75', ini: '', rd: '4 geral, 31 Físico, 15 Energia, 15 Som, 15 Luz, imune Fogo', mov: '18 ft', cred: 100, pa: 1,
+    at: [3, 0, 5, 2, -2, 1],
+    sk: skills({
+      'Atacar(armas especiais)': '10', 'Arremessar': '10', 'Acrobacia': '10+5-2', 'Arcanismo': '15',
+      'Atletismo': '15+5+1+5', 'Atuação': '0+5', 'Enganação': '0+5', 'Intimidação': '0+5',
+      'Intuição': '8', 'Lidar com animais': '0+5', 'Percepção': '5', 'Persuasão': '0+5',
+      'Prestidigitação': '0-2', 'Sobrevivência': '5+5', 'Tática': '5'
+    }),
+    cap: '8,5/13',
+    eq: [
+      { n: 'Armadura Yautja (Reforçada e Beskar) (Pesa 4)', k: 'item', dm: '', cr: '', tp: '', md: 'Reforçada, Beskar', t: '+22(+5) DEF, 25 RD físico, 15 RD Energia/Luz/Som e +5 em Atletismo, Acrobacia e Sobrevivência.' },
+      { n: 'Escudo Especial de Vibranium (Espinhoso) (Pesa 2)', k: 'arma', dm: '6d8', cr: '19xMAX', tp: 'Impacto', md: 'Espinhoso', t: '+6 DEF; arremessável em alcance médio atingindo 1/3 do nível alvos.' },
+      { n: 'Escudo Pesado (Reforçada) (Pesa 2,5)', k: 'item', dm: '', cr: '', tp: '', md: 'Reforçada', t: 'Fornece +8 de defesa.' },
+      { n: 'Mochila Média', k: 'item', dm: '', cr: '', tp: '', md: '', t: '+5 de espaço (penalidade -2).' },
+      { n: 'Tatuagem Iluminada (Atletismo)', k: 'item', dm: '', cr: '', tp: '', md: '', t: '+5 em Atletismo sem contar no limite.' },
+      { n: 'Escudo de Pulso (Pesa 0,5)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Reação: reduz 10 + dobro da FOR de dano físico.' }
+    ],
+    ab: [
+      ab(0, 'Tipo de Monstro (Dinossauros e Semelhantes)', '+2 FOR, +2 VIG, -2 CAR, Presença Nefasta, Carapaça Mutante (imune a 1 tipo físico no nível 10), 3 Técnicas de Combate e Ataque Especial (+5).'),
+      ab(0, 'Herança Magistral / O que resta são apenas cinzas / Avatar Vazio', 'Arma/armadura grátis (+1D dano ou dobro DEF) com dano mágico no nv 10; ao entrar em morrendo tem 2 rodadas antes de virar cinzas (-5 com humanos aliados); se morrer, vira receptáculo maligno.'),
+      ab(0, 'Modificado de Nascença / Mutação / Reator Gama', 'MOD extra (metade SAN); RD 4 (-1D Persuasão); Reator Gama (10 PE, 1×/descanso, 1d4 turnos +1d4+1 FOR/VIG e Frenesi nível 2 dobrado).'),
+      ab(1, 'Ataque Especial (+5) / Músculos Calejados', 'Gasta 5 PE (+3 por +5 extra) para ataque/dano; soma FOR em PV por nível e metade em VIG e Defesa no nv 10.'),
+      ab(1, 'Frenesi de Combate (Níveis 1 a 5)', '8 PE: 1d8 rodadas com +12 acerto, +25 dano, +40 PV temporários e imune a condições por 1d4 rodadas.'),
+      ab(1, 'Resistência à Dor (Níveis 1 a 4)', 'Enquanto em Frenesi, ganha 20 de RD a todos os danos (físicos, mágicos e condições).'),
+      ab(2, 'Abandone a Boiolagem / Estilo Sexy (Versátil)', '8 PM reduz dano de sanidade à metade (1d6 ao enlouquecer); +5 DEF, +5 CAR e +5 resistir mental.'),
+      ab(3, 'Artista Marcial (BOXE) / Aura Maciça / Combate com Escudo / Não me Ajoelho', 'Direto, Posição de defesa (+10 DEF), Manda um Jab!, Aura Maciça (+6/+12 DEF), arremessa escudo aplicando Atordoado e Não me Ajoelho (1d10+VIG).'),
+      ab(5, 'Carapaça Mutante / Presença Nefasta', 'RD física 1/4 nível + imunidade física; CD 10+CAR+metade nível ou amedrontado por 3 rodadas.')
+    ],
+    mods: [
+      { n: 'Multi-talento', t: 'Adquire poder de um novo talento.' },
+      { n: 'Atributo Extra', t: '+1 ponto de atributo instantâneo.' },
+      { n: 'Renda Extra', t: 'Dobro de dinheiro inicial, +250 créditos/nível e +10% missões.' },
+      { n: 'Armadurado', t: '+1 no bônus da armadura por ponto de VIG.' },
+      { n: 'Vida Extra', t: '+4 PV por nível.' }
+    ], modcap: '5/5',
+    mg: [], mgdt: '', mgnote: '', bio: '', frag: ''
+  }
+};
+
+const TURBO = {
+  id: 'u22', n: 'Turbo', sub: 'Bugado', x: 10, y: 10, hp: 109, max: 109, c: '#dc2626', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Kombate Arkano', theme: 'arkano', img: '/img/u_turbo.png',
+  s: {
+    idade: '87', altura: '87 cm', gen: 'Masculino', esp: 'Humano/Feto Amaldiçoado', cl: 'Mundano Fodástico/Eu não escolhi essa vida', tal: 'Bugado', deu: 'Herobrine/Matt Miller',
+    amb: 'Se tornar rei do seu próprio mundo', link: '',
+    lv: 10, san: [55, 55], pe: [92, 92], pm: [31, 31],
+    def: '37', esq: '46', ini: '', rd: '12 físico, 5 mágico, imunidade impacto', mov: '50 fts', cred: 250, pa: 0,
+    at: [3, 2, 0, 1, 3, 1],
+    sk: skills({
+      'Atacar(espadas)': '0+3', 'Atacar(socos)': '25+3', 'Atacar(foices)': '0+3', 'Atacar(machados)': '0+3', 'Atacar(martelo)': '0+3',
+      'Atacar(mangual)': '0+3', 'Atacar(facas)': '0+3', 'Atacar(cajados)': '0+3', 'Atacar(lanças)': '0+3', 'Atacar(armas especiais)': '0+3',
+      'Atirar(armas de fogo)': '0+3', 'Atirar(arcos)': '0+3', 'Atirar(balestras)': '0+3', 'Atirar(explosivos)': '0+3', 'Atirar(tecnologias)': '0+3',
+      'Arremessar': '0+3', 'Acrobacia': '15+3+5+5', 'Arcanismo': '15+3', 'Atletismo': '10+3+5', 'Atuação': '0+3', 'Enganação': '0+3',
+      'História': '10+3', 'Intimidação': '0+3', 'Intuição': '8+3', 'Lidar com animais': '0+3', 'Medicina': '5+3',
+      'Percepção': '5+3', 'Persuasão': '15+3', 'Prestidigitação': '0+3+5', 'Sobrevivência': '5+3', 'Tática': '5+3'
+    }),
+    cap: '5,6/8',
+    eq: [
+      { n: 'Manoplas Especiais Hextech (3)', k: 'arma', dm: '2d12+5d12+FOR+CAR+DES', cr: '20xMAX', tp: 'Impacto', md: 'Hextech', t: 'Metade do nível vezes por turno: investida de 35 ft com propulsores; se acertar, dano da FOR é multiplicado pelo nível.' },
+      { n: 'Placas (Reforçada) (2,5)', k: 'item', dm: '', cr: '', tp: '', md: 'Reforçada', t: 'Fornece +5 na defesa.' },
+      { n: 'Tatuagem Iluminada (Acrobacia) (0)', k: 'item', dm: '', cr: '', tp: '', md: '', t: '+5 em Acrobacia sem contar no limite.' },
+      { n: 'Medicomp (0,1)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Ação padrão: recupera 2d8+2 PV (usos ilimitados).' }
+    ],
+    ab: [
+      ab(0, 'Adaptação / Corpo Frágil / Físico Amaldiçoado / Formado de Energia / Modificado de Nascença', '3 perícias +5, +1 ponto/nível; +5 em 1 perícia passando limite + Características de Anatomia; dobro dano de energia reversa; MOD extra (metade SAN).'),
+      ab(1, 'Pessoa Normal / Desenvolvimento Radical / Múltipla Devoção', '3 PE vantagem em CAR; poderes de outra trilha; adora segunda divindade.'),
+      ab(1, 'Que loucura cara! (Efeito Passivo)', 'Soma CAR em sanidade por nível; no nível 10 soma CAR em TODOS os testes e danos.'),
+      ab(1, 'Virada de Vida', 'Metade do nível vezes por cena, desvia automaticamente ou passa no teste de resistência. Inimigos com MODs sofrem -2 por MOD contra você.'),
+      ab(1, 'Bazucas pra que? Se temos os Socos / Músculos Calejados', '+1 passo no soco (+1 a cada 5 níveis); soma FOR em PV/nível e metade em VIG e Defesa no nv 10.'),
+      ab(1, 'Corpo Foda (Nível 5)', '+5 PV e PE/nível, punhos +4 passos, RD física 10, RD mágica 5 e +30 ft movimento.'),
+      ab(1, 'Velocidade da Lebre (Nível 4)', 'Início do turno: 8 PE para ganhar 1 ação padrão bônus na rodada.'),
+      ab(2, 'A lenda / É o olho do Herobrine', 'Relâmpago (+10 ft, 5 PM troca dano por SAN); imune a cego, ofuscado, fascinado e desprevenido.'),
+      ab(2, 'Cyberespaço / "Um presente de M4tzz#%$!!"', '1×/cena transforma campo em cibernético (1d10 efeito) e ganha Cyber Canhão (15 dano energia direto com mov, +5 dano e +3 PV temp/turno). 1×/cena hackeia ataque inimigo com Prestidigitação + INT.'),
+      ab(3, 'Artista Marcial (BOXE)', 'Direto (+1 passo e DES no dano), Posição de defesa (+10 DEF), Manda um Jab! (10 PE ataque extra).'),
+      ab(5, 'Anatomia Incompreensível / Carapaça Mutante / Membros Extras', '25% ignora dano extra de crítico/furtivo; RD física + imunidade impacto nv 10; +5 Atletismo, Acrobacia e Prestidigitação.')
+    ],
+    mods: [
+      { n: 'Multi-trilha', t: 'Adquire uma nova trilha de sua classe.' },
+      { n: 'Potencial Atributado', t: '+1 atributo a cada 5 níveis e +2 pontos de perícia por nível.' }
+    ], modcap: '2/5',
+    mgdt: '34', mgnote: '',
+    mg: [
+      { n: 'Relâmpago', tp: 'Arcana 2 (Evocação)', ex: 'Padrão', al: 'Médio (+10 ft)', ta: 'Linha', du: 'Instantânea', t: '3d12 de dano de eletricidade (5 PM troca para dano de sanidade).' }
+    ],
+    bio: '', frag: ''
+  }
+};
+
+
+const METAL_SONIC_NEO = {
+  id: 'u23', n: 'Metal Sonic Neo', sub: 'Andróide', x: 12, y: 10, hp: 108, max: 108, c: '#1e3a8a', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Kombate Arkano', theme: 'arkano', img: '/img/u_metal_sonic_neo.png',
+  s: {
+    idade: '43 anos', altura: '1,78', gen: 'Robô', esp: 'Andróide', cl: 'Mundano Fodástico', tal: 'Rico/Herdeiro', deu: 'Ateísmo',
+    amb: 'Dominar todos os mundos', link: '',
+    lv: 10, san: [55, 55], pe: [1, 1], pm: [1, 1],
+    def: '25', esq: '38', ini: '+5', rd: '25 física, 5 mágico', mov: '83 fts', cred: 0, pa: 0,
+    at: [3, 7, 2, 3, -1, -1],
+    sk: skills({
+      'Atacar(socos)': '10+15', 'Arremessar': '0+2', 'Acrobacia': '21+2', 'Arcanismo': '10',
+      'Atletismo': '10+2', 'Atuação': '0+2', 'Enganação': '0+5+2', 'Furtividade': '4+2',
+      'História': '15', 'Intimidação': '0+2', 'Investigação': '10', 'Lidar com animais': '0+2',
+      'Percepção': '10', 'Persuasão': '15+5+2', 'Prestidigitação': '10', 'Sobrevivência': '3', 'Tática': '10'
+    }),
+    cap: '2,5/8',
+    eq: [
+      { n: 'Garras Colossais (Pesa 2)', k: 'arma', dm: '5d10+4d8+2d10+7+7+55', cr: '20x3', tp: 'Cortante', md: 'Beskar', t: 'Regras de ataque desarmado e armas/objetos se aplicam. Beskar: +2 ataque, +2d dano e +2 em CAR/DES/FOR (exceto ataque). 4 ações de movimento.' },
+      { n: 'Tênis de Corrida (0,5)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Fornece +10 ft de movimento.' },
+      { n: 'Faixas (0)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Usado para modificar punhos.' }
+    ],
+    ab: [
+      ab(0, 'Grana de Sobra / Energia Infinita', 'Recebe +1000 créditos iniciais e dobro por nível. PE e PM se tornam 1, mas não gasta PE ou PM em habilidades (zerar de forma alternativa deixa Inconsciente por 1d8+2 rodadas).'),
+      ab(0, 'Membros Avançados / Vontade de Andróide', '5 RD física (+5 a cada 5 níveis), modificação corporal grátis (+1 a cada 10 níveis) e reduz 2d8 de dano mágico curando o valor reduzido. Falha contra manipulação mental externa; SAN 0 desliga permanentemente.'),
+      ab(1, 'Pessoa Normal / Desenvolvimento Radical / Bazucas para que?', '3 PE vantagem em CAR; poderes de outra trilha; +1 passo no soco (+1 a cada 5 níveis).'),
+      ab(1, 'Estilo Jedi (Shii-Cho / Ataru / Juyo/Vaapad)', 'Shii-Cho: +3 ataque, +3 DEF e +5 dano por dado.\nAtaru: +5 ataque, +5 Acrobacia e +1 reação.\nJuyo/Vaapad: +5 ataque e soma a sanidade perdida nos danos.'),
+      ab(1, 'Corpo Foda (Nível 5)', '+5 PV e PE/nível, punhos +3 passos, RD física 10, RD mágica 5 e +30 ft movimento.'),
+      ab(1, 'Movimentador (Nível 3)', '+2 ações de movimento apenas para se mover com +18 ft; Acrobacia evita terreno difícil.'),
+      ab(2, 'Ignorante não, real sim / Imunidade (não)Divina', '+1D dano contra adoradores de deuses; +1d20 e +10 contra bênçãos de poderes divinos.'),
+      ab(3, 'Artista Marcial (BOXE)', 'Direto (+1 passo e DES no dano desarmado), Posição de defesa (+10 DEF), Manda um Jab! (10 PE ataque extra).'),
+      ab(4, 'Incremental / Minerador / Assimilação Vibracional / Propulsor Lida', '+2 INT/CAR; dobro créditos; +4 Furtividade, +6 Acrobacia, +1 DES e atravessa objetos; ação de movimento extra.'),
+      ab(4, 'Proto-Sandevistan / Natural Potence / Reator Gama / Terapeuta', 'Proto-Sandevistan: +5 iniciativa, 10 PE + reação dá turno extra (deslocamento dobrado, inimigos desprevenidos; Atletismo+VIG DT 20+5×usos).\nReator Gama: 1×/descanso, 10 PE por 1d4 turnos +1d4+1 FOR/VIG e Frenesi nível 2.\nTerapeuta: testes de CAR com INT e +5 fala.'),
+      ab(5, 'Artificial', 'Proibido de usar magias/técnicas mágicas; imune a veneno e efeitos biológicos.')
+    ],
+    mods: [
+      { n: 'Potencial Atributado', t: '+1 atributo a cada 5 níveis e +2 pontos de perícia por nível.' },
+      { n: 'Invocação Especial', t: 'Adquire invocação especial construída com o mestre.' },
+      { n: 'Soco Especial', t: 'Troca o atributo de ataque e dano dos ataques desarmados por INT ou DES.' },
+      { n: 'Multi-talento', t: 'Adquire o poder de um novo talento à escolha.' }
+    ], modcap: '4/5',
+    mg: [], mgdt: '', mgnote: '', bio: '', frag: ''
+  }
+};
+
+const GLADOS = {
+  id: 'u24', n: 'Glados', sub: 'Andróide', x: 14, y: 10, hp: 79, max: 79, c: '#475569', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Kombate Arkano', theme: 'arkano', img: '/img/u_glados.png',
+  s: {
+    idade: '???', altura: '3,50', gen: 'Robô', esp: 'Andróide', cl: 'Especialista Líder', tal: 'Acadêmico/Rico', deu: 'Ateu',
+    amb: 'Dominar o universo para fazer muito mais experimentos', link: '',
+    lv: 10, san: [48, 48], pe: [1, 1], pm: [1, 1],
+    def: '14', esq: '22', ini: '+8 (INT)', rd: '15 RD física', mov: '20 fts', cred: 15400, pa: 0,
+    at: [0, 2, 4, 8, -1, -1],
+    sk: skills({
+      'Atirar(tecnologias)': '10', 'Acrobacia': '10', 'História': '17', 'Investigação': '20',
+      'Medicina': '20', 'Percepção': '15', 'Persuasão': '5', 'Prestidigitação': '15+8',
+      'Sobrevivência': '15+8', 'Tática': '15+8'
+    }),
+    cap: '2/5',
+    eq: [
+      { n: 'Canhão de Plasma (Pesa 2)', k: 'arma', dm: '8d12+20', cr: '20xMAX', tp: 'Energia', md: '3 tiros/combate', t: 'Ação de movimento; usa Atirar (Tecnologias).' }
+    ],
+    ab: [
+      ab(0, 'Saber é Poder / Grana de Sobra / Energia Infinita', 'Gasta 5 PE para +5 em testes de INT. +1000 créditos e dobro por nível. PE/PM = 1 (não gasta em habilidades).'),
+      ab(0, 'Membros Avançados / Vontade de Andróide', '5 RD física (+5 a cada 5 níveis), modificação grátis (+1 a cada 10) e reduz 2d8 de dano mágico curando. Falha contra controle mental; SAN 0 desliga permanentemente.'),
+      ab(1, 'Eclético / Pessoa Normal / Ataque Especial', 'Gasta 4 PE para +5 em perícia; 3 PE vantagem em CAR; 5 PE (+3 por +5 extra) para ataque/dano.'),
+      ab(1, 'Iniciativa Tática / Células Interligadas (Efeito Passivo)', 'Soma INT na iniciativa e em Tática, Sobrevivência e Prestidigitação (armadilhas) em combate. Pode usar habilidades base das classes dos aliados.'),
+      ab(1, 'Ordem (Níveis 1 a 5)', 'Gasta 12/10/10/8/6 PE para ordenar ataque de aliado (curto a longo) usando INT/CAR, com até +8 bônus e desconto de metade de INT em PE/PM.'),
+      ab(1, 'Grito de Guerra (Níveis 1 a 5)', 'Gasta 15/12/10 PE: aliados em alcance curto recebem dobro de INT/CAR em testes, INT em DEF, Persuasão/Tática nos danos, +40 PV temp e +10 PE/PM temp por 2d4 rodadas.'),
+      ab(2, 'Ignorante não, real sim / Imunidade (não)Divina', '+1D dano contra adoradores de deuses; +1d20 e +10 contra bênçãos de poderes divinos.'),
+      ab(4, 'Incremental / Minerador', '+2 INT ou CAR; dobro de créditos por nível (arrisca 25% em 1d4=3 para dobrar).'),
+      ab(5, 'Artificial', 'Proibida de usar magias/técnicas mágicas; imune a veneno e efeitos biológicos.')
+    ],
+    mods: [
+      { n: 'Potencial Atributado', t: '+1 atributo a cada 5 níveis e +2 pontos de perícia por nível.' },
+      { n: 'Perícias As', t: 'Aumenta perícias iguais ao atributo INT em +5 (não ataque/resistência).' },
+      { n: 'Multi-talento', t: 'Adquire o poder de um novo talento à escolha.' }
+    ], modcap: '3/5',
+    mg: [], mgdt: '', mgnote: '', bio: '', frag: ''
+  }
+};
+
+const BAYMAX = {
+  id: 'u25', n: 'Baymax', sub: 'Andróide', x: 16, y: 10, hp: 130, max: 130, c: '#dc2626', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Kombate Arkano', theme: 'arkano', img: '/img/u_baymax.png',
+  s: {
+    idade: '3 anos', altura: '2,14', gen: 'Robô', esp: 'Andróide', cl: 'Mundano Fodástico', tal: 'Agente de Saúde', deu: 'Ateu',
+    amb: 'Ajudar o máximo de pessoas possível', link: '',
+    lv: 10, san: [55, 55], pe: [1, 1], pm: [1, 1],
+    def: '59', esq: '22', ini: '', rd: '25 física, 5 mágica', mov: '62 fts', cred: 0, pa: 0,
+    at: [3, 2, 4, 5, -1, -1],
+    sk: skills({
+      'Atacar(socos)': '10', 'Atirar(tecnologias)': '0+5', 'Arremessar': '10+5+5',
+      'Acrobacia': '10+5-24', 'Arcanismo': '0+5', 'Atletismo': '10+5',
+      'Atuação': '0+5+5+5', 'Enganação': '0+5+5+5+5', 'Furtividade': '0+5+5-24',
+      'História': '0+5+5+5', 'Intimidação': '0+5+5+5', 'Intuição': '15+5+5+5',
+      'Investigação': '0+5+5+5', 'Lidar com animais': '10+5+5+5', 'Medicina': '15+5+5+5',
+      'Percepção': '3+5+5+5', 'Persuasão': '10+5+5+5', 'Prestidigitação': '0+5+5+5',
+      'Profissão': '0+5+5', 'Sobrevivência': '0+5+5+5', 'Tática': '0+5+5+5'
+    }),
+    cap: '7,5/8',
+    eq: [
+      { n: 'Manoplas Especiais de Hiro (Pesa 3)', k: 'arma', dm: '2d6+5d12+3+2', cr: '20xMAX', tp: 'Impacto', md: 'Hextech (não aprimorável)', t: 'Dano desarmado + 5d12 + FOR. Metade do nível vezes por turno: investida de 35 ft; se acertar, FOR é multiplicada pelo nível. Cura: 4d6+2d8+5+5+10+10.' },
+      { n: 'Mega Armadura (Pesa 4,5)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Fornece +30 na defesa e 24 de penalidade.' }
+    ],
+    ab: [
+      ab(0, 'Técnica Medicinal / Energia Infinita', 'Adiciona o dobro da INT no total de PV curados. PE e PM se tornam 1 (não gasta em habilidades).'),
+      ab(0, 'Membros Avançados / Vontade de Andróide', '5 RD física (+5 a cada 5 níveis), modificação grátis (+1 a cada 10) e reduz 2d8 dano mágico curando. Falha contra controle mental; SAN 0 desliga permanentemente.'),
+      ab(1, 'Pessoa Normal / Eclético / Ataque Especial / Desenvolvimento Radical / Células Interligadas', 'Vantagem em CAR (3 PE), +5 perícia (4 PE), ataque/dano extra (5 PE), poderes de outra trilha e habilidades base dos aliados.'),
+      ab(1, 'Improvável (Efeito Passivo)', 'Gasta 5 PE para vantagem em qualquer teste (exceto ataque/defesa) e soma INT no resultado.'),
+      ab(1, 'Corpo Foda (Nível 5)', '+5 PV e PE/nível, punhos +3 passos, RD física 10, RD mágica 5 e +30 ft movimento.'),
+      ab(1, 'Revigorar Amigos (Níveis 1 a 3)', 'Gasta 10 PE e ação padrão para curar 4d6+INT ou CAR de PV ou SAN em múltiplos aliados (alcance curto).'),
+      ab(2, 'Ignorante não, real sim / Imunidade (não)Divina', '+1D dano contra adoradores de deuses; +1d20 e +10 contra bênçãos de poderes divinos.'),
+      ab(3, 'Artista Marcial (Boxe, Capoeira, Karatê, Kung Fu, Perna Negra, Taijutsu)', 'Todos os estilos de combate desarmado disponíveis para o Baymax.'),
+      ab(4, 'Incremental / Terapeuta', '+2 INT ou CAR; testes de CAR com INT e +5 em fala.'),
+      ab(5, 'Artificial', 'Proibido de usar magias/técnicas mágicas; imune a veneno e efeitos biológicos.')
+    ],
+    mods: [
+      { n: 'Potencial Atributado', t: '+1 atributo a cada 5 níveis e +2 pontos de perícia por nível.' },
+      { n: 'Demasiado Conhecimento', t: '+5 em testes de INT (ou 12 PM para trocar d20s por +5 cada).' },
+      { n: 'Medicina Avançada', t: 'Soma o dobro de MAG ou INT em curas feitas ou recebidas.' },
+      { n: 'Cruz Vermelha', t: 'Quando aliado cai morrendo/enlouquecendo: dobra deslocamento, +2d8+INT em curas, +10 estabilizar e 12 PE para +1 turno.' }
+    ], modcap: '4/5',
+    mg: [], mgdt: '', mgnote: '', bio: '', frag: ''
+  }
+};
+
+const V1 = {
+  id: 'u26', n: 'V1', sub: 'Andróide', x: 18, y: 10, hp: 210, max: 210, c: '#2563eb', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Kombate Arkano', theme: 'arkano', img: '/img/u_v1.png',
+  s: {
+    idade: '???', altura: '1,89', gen: 'Robô', esp: 'Andróide', cl: 'Combatente Super/Mundano Fodástico', tal: 'Bugado', deu: 'Satan',
+    amb: 'Exterminar todos os Arcanjos', link: '',
+    lv: 10, san: [20, 20], pe: [1, 1], pm: [1, 1],
+    def: '31', esq: '44', ini: '', rd: '25 física, 5 mágico', mov: '56 fts', cred: 0, pa: 0,
+    at: [0, 8, 4, 3, -1, -1],
+    sk: skills({
+      'Atacar(armas especiais)': '10', 'Arremessar': '3', 'Acrobacia': '26', 'Arcanismo': '5',
+      'Atletismo': '10', 'Furtividade': '14', 'Intuição': '10', 'Medicina': '10',
+      'Percepção': '10', 'Sobrevivência': '10', 'Tática': '10'
+    }),
+    cap: '0/0',
+    eq: [
+      { n: 'Revólver e Moeda (Pesa 1,6)', k: 'arma', dm: '8d12+20+24', cr: '19x2', tp: 'Balístico', md: 'Não modificável', t: 'Pode arremessar a moeda e atirar nela (DT 35 - Nível): redireciona ao inimigo mais próximo causando o dobro de dano (dobro multiplicado em crítico).' },
+      { n: 'Espingarda', k: 'arma', dm: '12d10+20', cr: '20x2', tp: 'Cortante', md: '', t: 'Espingarda altamente tecnológica das profundezas do inferno.' },
+      { n: 'Metralhadora / Raio Laser / Bazuca / Soco', k: 'arma', dm: '', cr: '', tp: 'Cortante', md: '', t: 'Armas adicionais do arsenal (lembrar de aplicar bônus do Super Combatente).' }
+    ],
+    ab: [
+      ab(0, 'Modificado de Nascença / Energia Infinita', 'MOD extra (metade SAN). PE e PM se tornam 1, mas não gasta em habilidades.'),
+      ab(0, 'Membros Avançados / Vontade de Andróide', '5 RD física (+5 a cada 5 níveis), modificação grátis (+1 a cada 10) e reduz 2d8 dano mágico curando. Falha contra controle mental; SAN 0 desliga permanentemente.'),
+      ab(1, 'Ataque Especial / Lá em Cima', '5 PE (+3 por +5 extra) para ataque/dano. Posição elevada, cobertura ou terreno difícil: +5 acerto e +1 margem de ameaça.'),
+      ab(1, 'Desenvolvimento Radical / Bazucas para que? / Sou super, não preciso de treinamento!', 'Ataca com qualquer arma usando a perícia de ataque com mais pontos; bônus de arma se aplicam a todas as armas.'),
+      ab(1, 'Corpo Foda (Nível 5) / Vigor do Touro (Nível 2)', '+5 PV/PE por nível, +6 PV/nível (Vigor do Touro), punhos +3 passos, RD física 10, RD mágica 5 e +30 ft movimento.'),
+      ab(1, 'Velocidade da Lebre (Nível 4)', 'Início do turno: 8 PE para ganhar 1 ação padrão bônus na rodada.'),
+      ab(1, 'Estilo Jedi (Ataru / Shien/Djem So / Makashi)', 'Ataru: +5 ataque, +5 Acrobacia, +1 reação.\nShien/Djem So: +5 DEF e contra-ataque ao bloquear.\nMakashi: +5 ataque, +2 DEF e +3 dano por dado.'),
+      ab(2, 'Fúria da Roça', 'Ao causar/sofrer dano ganha 1 nível de empolgação (até 5): Lv1 +1 passo dano, Lv2 RD=FOR, Lv3 DEF=2×FOR, Lv4 2×Lv1 e 2, Lv5 2×Lv4 e +10 DEF (sem magia/furtividade).'),
+      ab(2, 'Força Bruta', 'Com metade ou menos da vida em corpo a corpo: +5 ataque e +1d dano; +1D em testes de FOR não-ataque.'),
+      ab(4, 'Incremental / Assimilação Vibracional', '+2 INT/CAR; +4 Furtividade, +6 Acrobacia, +1 DES e atravessa objetos.')
+    ],
+    mods: [
+      { n: 'Multi-Classe', t: 'Adquire nova classe.' },
+      { n: 'Potencial Atributado', t: '+1 atributo a cada 5 níveis e +2 pontos de perícia por nível.' },
+      { n: 'Soco Especial', t: 'Troca atributo de ataque e dano desarmado por INT ou DES.' }
+    ], modcap: '3/5',
+    mg: [], mgdt: '', mgnote: '', bio: '', frag: ''
+  }
+};
+
+const MIMICO = {
+  id: 'u27', n: 'Mimico', sub: 'Andróide', x: 20, y: 10, hp: 300, max: 300, c: '#334155', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Kombate Arkano', theme: 'arkano', img: '/img/u_mimico.png',
+  s: {
+    idade: '100 anos', altura: '2,01', gen: 'Robô', esp: 'Androide', cl: 'Mundano Fodástico', tal: 'Experimento/Rico', deu: 'Ateu',
+    amb: 'Agressão', link: '',
+    lv: 10, san: [55, 55], pe: [1, 1], pm: [1, 1],
+    def: '30', esq: '29', ini: '', rd: '4 geral, 29 física, 9 mágico', mov: '51 fts', cred: 0, pa: 0,
+    at: [4, 4, 4, 3, -1, -1],
+    sk: skills({
+      'Atacar(socos)': '10', 'Arremessar': '10', 'Acrobacia': '16', 'Arcanismo': '8',
+      'Atletismo': '15+2', 'Atuação': '10', 'Enganação': '10', 'Furtividade': '14',
+      'Percepção': '10', 'Persuasão': '0+5', 'Sobrevivência': '10'
+    }),
+    cap: '0/8',
+    eq: [
+      { n: 'Mão do Mímico', k: 'arma', dm: '9d10+4+4', cr: '20x2', tp: 'Impacto', md: 'Amassa Crânio (BONK), Maciça', t: 'Amassa Crânio: crítico deixa o alvo Atordoado. Maciça: +1 multiplicador de crítico.' }
+    ],
+    ab: [
+      ab(0, 'Mutação / Grana de Sobra / Energia Infinita', 'RD 4 (-1d Persuasão); +1000 créditos e dobro por nível; PE/PM = 1 (não gasta em habilidades).'),
+      ab(0, 'Membros Avançados / Vontade de Andróide', '5 RD física (+5 a cada 5 níveis), modificação grátis (+1 a cada 10) e reduz 2d8 dano mágico curando. Falha contra controle mental; SAN 0 desliga permanentemente.'),
+      ab(1, 'Pessoa Normal / Desenvolvimento Radical / Bazucas para que? / Músculos Calejados', 'Vantagem em CAR (3 PE), poderes de outra trilha, +1 passo no soco (+1 a cada 5 níveis), soma FOR em PV/nível e metade em VIG e Defesa no nv 10.'),
+      ab(1, 'Corpo Foda (Nível 5) / Vigor do Touro (Nível 3)', '+5 PV/PE por nível, +9 PV/nível (Vigor do Touro), punhos +3 passos, RD física 10, RD mágica 5 e +30 ft movimento.'),
+      ab(2, 'Ignorante não, real sim / Imunidade (não)Divina', '+1D dano contra adoradores de deuses; +1d20 e +10 contra bênçãos de poderes divinos.'),
+      ab(3, 'Artista Marcial (BOXE)', 'Direto (+1 passo e DES no dano desarmado), Posição de defesa (+10 DEF), Manda um Jab! (10 PE ataque extra).'),
+      ab(4, 'Terapeuta / Minerador / Incremental / Natural Potence / Assimilação Vibracional / Reator Gama', 'CAR com INT (+5 fala); dobro créditos; +2 INT/CAR; sobe dado de arma natural; +4 Furtividade, +6 Acrobacia, +1 DES e atravessa objetos; Reator Gama (10 PE, 1d4 turnos +1d4+1 FOR/VIG e Frenesi nível 2).'),
+      ab(5, 'Arma Natural / Artificial', 'Arma natural Xd4 (X = metade nível), crítico 2x. Proibido de usar magias/técnicas mágicas; imune a veneno e efeitos biológicos.')
+    ],
+    mods: [
+      { n: 'Potencial Atributado', t: '+1 atributo a cada 5 níveis e +2 pontos de perícia por nível.' },
+      { n: 'Vida Extra', t: '+4 PV por nível.' },
+      { n: 'Multi-talento', t: 'Adquire o poder de um novo talento à escolha.' }
+    ], modcap: '3/5',
+    mg: [], mgdt: '', mgnote: 'PV alternativo: (600/600).', bio: '', frag: ''
+  }
+};
+
 const CICATRIZ_ARSENAL = [
   { src: 'Àlvaro', n: 'Aura Lacerante', g: 3, t: 'Afiada e ardente, sua aura causa danos apenas no contato, tornando se um lugar difícil de se ficar. Uma criatura agressiva que terminar seu turno dentro de 15 fts de você deve realizar um teste de Atletismo com MAG (DT 25+Arcanismo). Em uma falha, ela recebe Xd6 + MAG de dano mágico, onde X é metade do seu nível. Em um sucesso, recebe metade do dano.' },
   { src: 'Àlvaro', n: 'Subir na hierarquia', g: 0, t: 'Os pecadores se fortalecem ao realizar pactos com demônios e humanos assim aumentando drasticamente seus poderes e capacidades assim lhes permitindo subir na hierarquia infernal. Sempre que o pecador realizar um pacto envolvendo almas ele sobe de nível (Os níveis que irá subir variam a critério do mestre). Também recebe imunidade a dano de fogo e no primeiro nível recebe 15 de resistência a um dano à sua escolha; a cada 10 níveis pode escolher outro tipo de dano para receber resistência.' },
@@ -549,5 +1436,5 @@ const CICATRIZ_ARSENAL = [
 
 module.exports = {
   SKU, GROUPS, skills, CICATRIZ_ARSENAL,
-  presets: () => [KIRA, ESME_RALDA, AYO, CICATRIZ, ESME, NULLY, RALDA, ALVARO, AMELIA].map(x => JSON.parse(JSON.stringify(x)))
+  presets: () => [KIRA, ESME_RALDA, AYO, CICATRIZ, ESME, NULLY, RALDA, ALVARO, AMELIA, DIANE, LIAM, PIMI, TUPPO, CASSANDRA, KRIPTE, CELERAX, MATROPIA, AKILA, MISSIGNO, DARTH_REVAN, ONAGRA, TURBO, METAL_SONIC_NEO, GLADOS, BAYMAX, V1, MIMICO].map(x => JSON.parse(JSON.stringify(x)))
 };

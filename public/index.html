@@ -30,7 +30,7 @@ option{background:#18211e;color:#e9e6dc}
 #log a,#ovlog a{display:inline-block;margin:0 1px;padding:0 5px;border-radius:4px;background:var(--btn);color:#fff;cursor:pointer;text-decoration:none}
 .ok{color:#2e9d3a;font-weight:700}.bad{color:#e04848;font-weight:700}.mut{color:var(--mut);font-size:13px}
 .bar{height:8px;background:rgba(0,0,0,.25);border-radius:4px;overflow:hidden;margin:2px 0 6px}.bar i{display:block;height:100%;background:#4caf50}
-#login{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:20}
+#login{position:fixed;inset:0;background:radial-gradient(circle at 18% 20%,rgba(239,68,68,.28),transparent 42%),radial-gradient(circle at 82% 18%,rgba(250,204,21,.28),transparent 40%),radial-gradient(circle at 50% 85%,rgba(37,99,235,.42),transparent 52%),linear-gradient(155deg,#172554 0%,#1d4ed8 48%,#1e3a8a 100%);display:flex;align-items:center;justify-content:center;z-index:20}
 #login form{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;width:min(340px,92vw)}
 #login input{width:100%;margin:6px 0}#err{color:#e04848;font-size:13px;min-height:18px}
 /* ---------- ficha (estilo das fichas do playtest) ---------- */
@@ -158,14 +158,16 @@ body.m #tabs{background:linear-gradient(180deg,#1b2622,#0f1513);border-top:2px s
 #sh.mob .eq .ch input.ct{flex:1 1 100%;width:100%;min-width:100%;font-size:15px}
 
 /* ----- escolha de sistema ----- */
-#syssel{text-align:center;max-width:800px;padding:18px}#syssel h1.hero{font-size:34px;margin-bottom:4px}
-.sysrow{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;margin-top:20px}
-.sysc{width:320px;min-height:200px;border-radius:14px;padding:22px 18px;text-align:center;display:flex;flex-direction:column;gap:10px;justify-content:center;font-family:inherit;cursor:pointer;transition:transform .15s;box-shadow:none;border:0}
-.sysc:hover{transform:translateY(-5px) scale(1.02)}.sysc b{font-size:26px;line-height:1.1}.sysc span{font-size:14px;opacity:.92;font-weight:500;line-height:1.35}
-.sc-ordem{background:radial-gradient(400px 220px at 20% 0,#2b3b35,#121917);border:2px solid #8a897d;box-shadow:inset 0 0 0 4px #121917,inset 0 0 0 5px #6d6c62,0 8px 24px rgba(0,0,0,.5);color:#e9e6dc}
-.sc-ordem b{font-family:Cinzel,Georgia,serif;font-variant:small-caps;letter-spacing:.06em}
-.sc-uni{background:radial-gradient(400px 220px at 50% 0,#f7efe0,#dfd0b4);border:3px solid #2b2620;border-radius:6px;box-shadow:inset 0 0 0 4px #f4ecdc,inset 0 0 0 6px #5c5346,0 8px 24px rgba(0,0,0,.5);color:#231f1a}
-.sc-uni b{font-family:Cinzel,Georgia,serif;text-transform:uppercase;letter-spacing:.06em;font-size:26px;color:#231f1a}
+#syssel{text-align:center;max-width:820px;padding:28px 26px;background:rgba(255,255,255,.10);border:3px solid #facc15;border-radius:24px;box-shadow:0 12px 36px rgba(10,20,60,.45),inset 0 0 0 4px rgba(255,255,255,.12);backdrop-filter:blur(6px)}
+#syssel h1.hero{font-family:'Lilita One',Cinzel,sans-serif;font-size:38px;margin:0 0 6px;color:#facc15;letter-spacing:.04em;text-shadow:0 3px 0 #b91c1c,0 6px 14px rgba(0,0,0,.35)}
+#syssel>p.mut{color:#eff6ff;font-size:15px;font-weight:600;margin:0}
+.sysrow{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;margin-top:22px}
+.sysc{width:320px;min-height:200px;border-radius:20px;padding:22px 20px;text-align:center;display:flex;flex-direction:column;gap:10px;justify-content:center;font-family:'Nunito',Barlow,sans-serif;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}
+.sysc:hover{transform:translateY(-5px) scale(1.025)}.sysc b{font-size:27px;line-height:1.1}.sysc span{font-size:14px;opacity:.95;font-weight:700;line-height:1.4}
+.sc-ordem{background:linear-gradient(155deg,#dc2626 0%,#991b1b 100%);border:4px solid #facc15;box-shadow:0 7px 0 #7f1d1d,0 12px 24px rgba(0,0,0,.35);color:#fff8dc}
+.sc-ordem b{font-family:'Lilita One',Cinzel,serif;letter-spacing:.03em;text-shadow:0 2px 0 #7f1d1d;color:#facc15}
+.sc-uni{background:linear-gradient(155deg,#2563eb 0%,#1d4ed8 100%);border:4px solid #facc15;border-radius:20px;box-shadow:0 7px 0 #1e3a8a,0 12px 24px rgba(0,0,0,.35);color:#ffffff}
+.sc-uni b{font-family:'Lilita One',Cinzel,serif;text-transform:uppercase;letter-spacing:.04em;font-size:28px;color:#facc15;text-shadow:0 2px 0 #1e3a8a}
 /* ----- ficha do Universus: estrutura ----- */
 .ugrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .fld{display:flex;flex-direction:column;gap:2px}.fld small{font:800 11px 'Lilita One',Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
@@ -308,48 +310,48 @@ body.sys-universus #sh.void-theme .card{background:rgba(16,20,30,.88);border-col
 body.sys-universus #sh.void-theme input,body.sys-universus #sh.void-theme select,body.sys-universus #sh.void-theme textarea{background:rgba(8,10,16,.85);border-color:#4a556e;color:#f5f8ff}
 body.sys-universus #sh.void-theme button.g{background:#181e2e;color:#eef2fa;border-color:#6e7d9c;box-shadow:1px 1px 0 #000}
 body.sys-universus #sh.void-theme #rb{background:#0b0e16;border-top-color:#8e9bb5;color:#eef2fa}
-/* ============ IDENTIDADE 2: RPG UNIVERSUS — KOMBATE ARKANO (Místico / Rúnico Violeta) ============ */
-body.sys-universus.ut-arkano{--bg:#0b0618;--panel:#160d2e;--ink:#f4efff;--mut:#b8a5e3;--line:#7c3aed;--map:#130b29;--grid:#4c2b8f;--acc:#c084fc;--btn:#7e22ce;font-family:'Barlow',Georgia,serif;
- background:radial-gradient(900px 600px at 50% 0,#2d165e 0,#0b0618 80%) fixed}
-body.sys-universus.ut-arkano header{background:linear-gradient(180deg,#1e1142,#0e0722);border-bottom:3px solid #a855f7;box-shadow:0 0 18px rgba(168,85,247,.38);color:#f4efff}
-body.sys-universus.ut-arkano h1{background:#190e38;color:#f5f0ff;border:2px solid #c084fc;box-shadow:0 0 14px rgba(192,132,252,.45)}
-body.sys-universus.ut-arkano #st{color:#d8b4fe}body.sys-universus.ut-arkano #who{color:#b8a5e3}
-body.sys-universus.ut-arkano h2{background:#2a1759;color:#f5f0ff;border:2px solid #a855f7;box-shadow:0 0 10px rgba(168,85,247,.35)}
-body.sys-universus.ut-arkano button{background:#7e22ce;color:#fff;border:1.5px solid #d8b4fe;box-shadow:0 0 10px rgba(168,85,247,.35)}
-body.sys-universus.ut-arkano button.g{background:#1e1240;color:#e9d5ff;border:1.5px solid #7c3aed;box-shadow:none}
-body.sys-universus.ut-arkano input,body.sys-universus.ut-arkano select,body.sys-universus.ut-arkano textarea{background:#0f0824;border:1.5px solid #7c3aed;color:#f4efff}
-body.sys-universus.ut-arkano option{background:#160d2e;color:#f4efff}
-body.sys-universus.ut-arkano #wrap,body.sys-universus.ut-arkano aside{border:2.5px solid #a855f7;box-shadow:0 0 22px rgba(168,85,247,.32),inset 0 0 0 2px #24134d}
-body.sys-universus.ut-arkano aside{background:linear-gradient(180deg,#180e33,#0e0720)}
-body.sys-universus.ut-arkano #wrap{background:#100824}
-body.sys-universus.ut-arkano .lib{border:1.5px solid #6d28d9;border-left:5px solid #c084fc;background:rgba(124,58,237,.12)}
-body.sys-universus.ut-arkano #zm button{background:#1e1240;border-color:#a855f7;color:#f4efff;box-shadow:0 0 10px rgba(168,85,247,.35)}
-body.sys-universus.ut-arkano #mini{background:#160d2e;color:#f4efff;border-color:#a855f7}body.sys-universus.ut-arkano #mini small{color:#b8a5e3}
-body.sys-universus.ut-arkano #tabs{background:#12092b;border-top:2px solid #a855f7}
-body.sys-universus.ut-arkano #tabs button{color:#b8a5e3}body.sys-universus.ut-arkano #tabs button.on{color:#e9d5ff;box-shadow:inset 0 3px #c084fc}
+/* ============ IDENTIDADE 2: RPG UNIVERSUS — KOMBATE ARKANO (Místico Roxo-Azulado / Índigo Arcano) ============ */
+body.sys-universus.ut-arkano{--bg:#0e1224;--panel:#181d38;--ink:#eaedf8;--mut:#9aa5cc;--line:#4a5388;--map:#141830;--grid:#2d345c;--acc:#9fb1f5;--btn:#4c4696;font-family:'Barlow',Georgia,serif;
+ background:radial-gradient(900px 600px at 50% 0,#252854 0,#111428 60%,#0a0c1a 100%) fixed}
+body.sys-universus.ut-arkano header{background:linear-gradient(180deg,#1d2142,#111429);border-bottom:2.5px solid #6b74b8;box-shadow:0 4px 16px rgba(10,12,30,.55);color:#eaedf8}
+body.sys-universus.ut-arkano h1{background:#181b38;color:#eef1ff;border:2px solid #7f88c9;box-shadow:inset 0 0 0 1px #393f73,0 3px 10px rgba(0,0,0,.4)}
+body.sys-universus.ut-arkano #st{color:#b6c2fa}body.sys-universus.ut-arkano #who{color:#9aa5cc}
+body.sys-universus.ut-arkano h2{background:#232850;color:#eef1ff;border:1.5px solid #6b74b8;box-shadow:2px 2px 0 #0a0c1a}
+body.sys-universus.ut-arkano button{background:#4f4999;color:#f5f7ff;border:1.5px solid #8a94d6;box-shadow:0 2px 8px rgba(10,12,30,.45)}
+body.sys-universus.ut-arkano button.g{background:#1c203d;color:#cfd6f7;border:1.5px solid #4a5388;box-shadow:none}
+body.sys-universus.ut-arkano input,body.sys-universus.ut-arkano select,body.sys-universus.ut-arkano textarea{background:#101326;border:1.5px solid #4a5388;color:#eaedf8}
+body.sys-universus.ut-arkano option{background:#181d38;color:#eaedf8}
+body.sys-universus.ut-arkano #wrap,body.sys-universus.ut-arkano aside{border:2px solid #6b74b8;box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 0 0 2px #212547}
+body.sys-universus.ut-arkano aside{background:linear-gradient(180deg,#181c36,#101326)}
+body.sys-universus.ut-arkano #wrap{background:#111529}
+body.sys-universus.ut-arkano .lib{border:1px solid #3f4678;border-left:4px solid #7f88c9;background:rgba(74,83,136,.16)}
+body.sys-universus.ut-arkano #zm button{background:#1c203d;border-color:#6b74b8;color:#eaedf8;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+body.sys-universus.ut-arkano #mini{background:#181d38;color:#eaedf8;border-color:#6b74b8}body.sys-universus.ut-arkano #mini small{color:#9aa5cc}
+body.sys-universus.ut-arkano #tabs{background:#13162b;border-top:2px solid #6b74b8}
+body.sys-universus.ut-arkano #tabs button{color:#9aa5cc}body.sys-universus.ut-arkano #tabs button.on{color:#e6ecff;box-shadow:inset 0 3px #8f9be0}
 /* Ficha Kombate Arkano */
-body.sys-universus #sh.ut-arkano{--ink:#f4efff;--mut:#b8a5e3;--line:#7c3aed;--acc:#c084fc;--bg:#120926;
- background:radial-gradient(circle at 50% 0,#2d165e 0,#120926 70%,#090414 100%)!important;
- border:2.5px solid #c084fc!important;box-shadow:0 0 36px rgba(168,85,247,.42),inset 0 0 0 3px #120926,inset 0 0 0 5px #6d28d9!important;color:#f4efff}
-body.sys-universus #sh.ut-arkano .u-topbanner{border-bottom-color:#7c3aed}
-body.sys-universus #sh.ut-arkano .u-logo{background:#1f1145;color:#f5f0ff;border-color:#c084fc;box-shadow:0 0 16px rgba(192,132,252,.45)}
-body.sys-universus #sh.ut-arkano .u-nav button{color:#d8b4fe!important}
-body.sys-universus #sh.ut-arkano .u-nav button.on{background:#3b1d7a!important;color:#fff!important;border-color:#c084fc!important;box-shadow:0 0 10px rgba(192,132,252,.45)!important}
-body.sys-universus #sh.ut-arkano .u-box{background:rgba(24,13,50,.92);border-color:#9333ea;box-shadow:inset 0 0 0 1.5px #4c1d95,0 0 16px rgba(147,51,234,.22)}
-body.sys-universus #sh.ut-arkano .u-box::before,body.sys-universus #sh.ut-arkano .u-box::after{border-color:#c084fc}
-body.sys-universus #sh.ut-arkano .u-badge{background:#2d165e;border-color:#c084fc;color:#fff;box-shadow:0 0 8px rgba(192,132,252,.35)}
-body.sys-universus #sh.ut-arkano .u-badge input{color:#fff!important}
-body.sys-universus #sh.ut-arkano .u-line b,body.sys-universus #sh.ut-arkano .u-node small,body.sys-universus #sh.ut-arkano .u-piprow b{color:#e9d5ff}
-body.sys-universus #sh.ut-arkano .u-line input{color:#fff!important;border-bottom-color:#7c3aed!important}
-body.sys-universus #sh.ut-arkano .u-histbox textarea{background:rgba(12,6,26,.85)!important;border-color:#7c3aed!important;color:#f4efff!important}
-body.sys-universus #sh.ut-arkano .u-orb{background:#2b145c;color:#fff;border-color:#d8b4fe;box-shadow:0 0 14px rgba(192,132,252,.65)}
-body.sys-universus #sh.ut-arkano .u-dot{background:#1b0f3b;border-color:#a855f7}
-body.sys-universus #sh.ut-arkano .u-dot.on{background:radial-gradient(circle,#f5f0ff 25%,#a855f7 85%);box-shadow:0 0 8px #c084fc}
-body.sys-universus #sh.ut-arkano .bn{background:#2a1759;color:#fff;border-color:#a855f7;box-shadow:0 0 10px rgba(168,85,247,.35)}
-body.sys-universus #sh.ut-arkano .card{background:rgba(28,15,58,.88);border-color:#6d28d9;border-left-color:#c084fc}
-body.sys-universus #sh.ut-arkano input,body.sys-universus #sh.ut-arkano select,body.sys-universus #sh.ut-arkano textarea{background:rgba(12,6,26,.85);border-color:#7c3aed;color:#f4efff}
-body.sys-universus #sh.ut-arkano button.g{background:#1e1240;color:#e9d5ff;border-color:#7c3aed;box-shadow:none}
-body.sys-universus #sh.ut-arkano #rb{background:#0f0824;border-top-color:#a855f7;color:#f4efff}
+body.sys-universus #sh.ut-arkano{--ink:#eaedf8;--mut:#9aa5cc;--line:#4a5388;--acc:#9fb1f5;--bg:#12152b;
+ background:radial-gradient(circle at 50% 0,#262a57 0,#14172e 65%,#0c0e1e 100%)!important;
+ border:2px solid #7f88c9!important;box-shadow:0 12px 38px rgba(0,0,0,.65),inset 0 0 0 3px #12152b,inset 0 0 0 4px #454c82!important;color:#eaedf8}
+body.sys-universus #sh.ut-arkano .u-topbanner{border-bottom-color:#4a5388}
+body.sys-universus #sh.ut-arkano .u-logo{background:#1d2142;color:#eef1ff;border-color:#7f88c9;box-shadow:inset 0 0 0 1px #393f73,0 3px 10px rgba(0,0,0,.4)}
+body.sys-universus #sh.ut-arkano .u-nav button{color:#bcc6f0!important}
+body.sys-universus #sh.ut-arkano .u-nav button.on{background:#2d3363!important;color:#fff!important;border-color:#8f9be0!important;box-shadow:none!important}
+body.sys-universus #sh.ut-arkano .u-box{background:rgba(20,24,48,.9);border-color:#58629e;box-shadow:inset 0 0 0 1px #2f3661,0 4px 12px rgba(0,0,0,.35)}
+body.sys-universus #sh.ut-arkano .u-box::before,body.sys-universus #sh.ut-arkano .u-box::after{border-color:#8f9be0}
+body.sys-universus #sh.ut-arkano .u-badge{background:#242952;border-color:#7f88c9;color:#eef1ff;box-shadow:none}
+body.sys-universus #sh.ut-arkano .u-badge input{color:#eef1ff!important}
+body.sys-universus #sh.ut-arkano .u-line b,body.sys-universus #sh.ut-arkano .u-node small,body.sys-universus #sh.ut-arkano .u-piprow b{color:#c9d3fc}
+body.sys-universus #sh.ut-arkano .u-line input{color:#fff!important;border-bottom-color:#4a5388!important}
+body.sys-universus #sh.ut-arkano .u-histbox textarea{background:rgba(12,15,30,.85)!important;border-color:#4a5388!important;color:#eaedf8!important}
+body.sys-universus #sh.ut-arkano .u-orb{background:#252b54;color:#eef1ff;border-color:#8f9be0;box-shadow:0 0 8px rgba(143,155,224,.35)}
+body.sys-universus #sh.ut-arkano .u-dot{background:#181c36;border-color:#6b74b8}
+body.sys-universus #sh.ut-arkano .u-dot.on{background:radial-gradient(circle,#eef1ff 25%,#6d78c4 85%);box-shadow:0 0 5px #8f9be0}
+body.sys-universus #sh.ut-arkano .bn{background:#232850;color:#eef1ff;border-color:#6b74b8;box-shadow:2px 2px 0 #0a0c1a}
+body.sys-universus #sh.ut-arkano .card{background:rgba(22,26,52,.88);border-color:#3f4678;border-left-color:#7f88c9}
+body.sys-universus #sh.ut-arkano input,body.sys-universus #sh.ut-arkano select,body.sys-universus #sh.ut-arkano textarea{background:rgba(12,15,30,.85);border-color:#4a5388;color:#eaedf8}
+body.sys-universus #sh.ut-arkano button.g{background:#1c203d;color:#cfd6f7;border-color:#4a5388;box-shadow:none}
+body.sys-universus #sh.ut-arkano #rb{background:#101326;border-top-color:#6b74b8;color:#eaedf8}
 
 /* ============ IDENTIDADE 3: RPG UNIVERSUS — PESQUISA STELLAR (Sci-Fi / Terminal Cyberpunk) ============ */
 body.sys-universus.ut-stellar{--bg:#070a0e;--panel:#0d131a;--ink:#d8f6ff;--mut:#7ca8b5;--line:#1e6e7d;--map:#0b1016;--grid:#163d47;--acc:#28e0f5;--btn:#d93843;font-family:'Barlow',monospace,sans-serif;
@@ -1071,7 +1073,7 @@ function drawToken(t){
     ctx.restore();
   }
 
-  if(sysKey==='universus'&&t.pc!==false){const ut=tokenUTheme(t);ctx.strokeStyle=t.s&&t.s.voidOn?'#dce8ff':(ut==='arkano'?'#c084fc':(ut==='stellar'?'#28e0f5':'#4a4236'));ctx.lineWidth=2;ctx.strokeRect(x+1.5,y+1.5,S-3,S-3)}
+  if(sysKey==='universus'&&t.pc!==false){const ut=tokenUTheme(t);ctx.strokeStyle=t.s&&t.s.voidOn?'#dce8ff':(ut==='arkano'?'#8f9be0':(ut==='stellar'?'#28e0f5':'#4a4236'));ctx.lineWidth=2;ctx.strokeRect(x+1.5,y+1.5,S-3,S-3)}
   if(t.id===sel){ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.strokeRect(x+1.5,y+1.5,S-3,S-3)}
   ctx.textAlign='center';ctx.textBaseline='middle';
   const B=t.pc!==false&&BADGE[t.s&&t.s.cl];
@@ -1258,7 +1260,7 @@ function starHexHTML(s,dis){
     {i:3,lbl:'INT',x:16,y:68,lpos:'bot'},
     {i:0,lbl:'FOR',x:16,y:33,lpos:'top'}
   ];
-  const tCur=cur(),ut=tokenUTheme(tCur),dark=!!s.voidOn,pStroke=dark?'#cdd8ec':(ut==='arkano'?'#c084fc':(ut==='stellar'?'#28c3d4':'#2b2620')),iStroke=dark?'#262e40':(ut==='arkano'?'#3b1d7a':(ut==='stellar'?'#d93843':'#d8cbb3'));
+  const tCur=cur(),ut=tokenUTheme(tCur),dark=!!s.voidOn,pStroke=dark?'#cdd8ec':(ut==='arkano'?'#8f9be0':(ut==='stellar'?'#28c3d4':'#2b2620')),iStroke=dark?'#262e40':(ut==='arkano'?'#2c3261':(ut==='stellar'?'#d93843':'#d8cbb3'));
   return `<div class="u-starwrap"><div class="u-star">
     <svg viewBox="0 0 200 200" aria-hidden="true">
       <polygon points="100,26 168,142 32,142" fill="none" stroke="${pStroke}" stroke-width="5.5" stroke-linejoin="round"/>
@@ -1297,6 +1299,9 @@ function sheetU(t){
   }
   if(t.id==='u5'){
     specBtns+=`<button class="u-specbtn fuse-btn" data-fuse-op="fuse"${dis}>💚 Fundir (Esme Ralda)</button>`;
+  }
+  if(t.id==='u3'){
+    specBtns+=`<button class="u-specbtn" style="background:${s.disguiseOn?'#d97aa0':'#6b215c'}!important;color:#fff!important;border:2px solid #2b2620!important" data-toggle-disguise="1"${dis}>${s.disguiseOn?'🎭 Voltar ao Disfarce Humano':'😈 Revelar Forma Succubus'}</button>`;
   }
   if(t.id==='u4'){
     specBtns+=`<button class="u-specbtn arsenal-btn" data-open-arsenal="1">🧬 Arsenal de Habilidades Absorvidas</button>`;
@@ -1583,6 +1588,15 @@ $('ov').addEventListener('click',e=>{
     tx({t:'void_anim',id:t.id,on:s.voidOn});
     startVoidAnim(t.id,s.voidOn);
     patch(t,{sub:t.sub,c:t.c,hp:t.hp,max:t.max,s},1);draw();quick();rerender();return;
+  }
+  if(d.toggleDisguise){
+    s.disguiseOn=!s.disguiseOn;
+    t.img=s.disguiseOn?'/img/u_ayo.png':'/img/u_ayo_humana.png';
+    t.sub=s.disguiseOn?'Forma Succubus':'Forma Humana';
+    t.c=s.disguiseOn?'#7a287b':'#d97aa0';
+    setImg(t);
+    tx({t:'img',id:t.id,data:t.img});
+    patch(t,{sub:t.sub,c:t.c,s},1);draw();quick();rerender();return;
   }
   if(d.actPrimal!==undefined){
     const on=d.actPrimal==='1';
