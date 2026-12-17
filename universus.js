@@ -424,9 +424,7 @@ const ALVARO = {
       ab(1, 'Foco Aprimorado (Efeito Passivo)', 'Seu foco soma sua inteligência no dano, na defesa e em testes de arcanismo (limitado pelo seu nível).'),
       ab(1, 'Ampliar Feitiçaria (Níveis 1 a 3)', 'Gasta 5/8/10 PM para aumentar o alcance em 4/8/12 ft, dano em +2/+5/+8 (+MAG nos níveis 2-3) e área de explosões em +2/+4 ft.'),
       ab(1, 'Explosão Elemental (Níveis 1 a 3)', 'Gasta 5/8/11 PM para alterar o dano da magia entre fogo, frio, eletricidade, ácido, luz, trevas, som e mágico (cada um aplica condição especial no nível 3) e recebe RD 2/3/5 ao elemento.'),
-      ab(1, 'Cajado Aprimorado (Evocação e Transmutação)', 'Nível 1: +10 dano e +2 acerto na escola escolhida.
-Nível 2: +5 dano, +2 DT e -1 PM no custo.
-Nível 3: +8 dano, +5 DT, -1 PM e adiciona mais uma escola ao foco.'),
+      ab(1, 'Cajado Aprimorado (Evocação e Transmutação)', 'Nível 1: +10 dano e +2 acerto na escola escolhida.\nNível 2: +5 dano, +2 DT e -1 PM no custo.\nNível 3: +8 dano, +5 DT, -1 PM e adiciona mais uma escola ao foco.'),
       ab(2, 'Afinidade com Maldição', 'Ao sofrer qualquer condição, role Arcanismo com MAG (DT 20) para ignorá-la (1× por condição no combate).'),
       ab(2, 'Veracidade Amaldiçoada', 'Você pode girar qualquer perícia que envolva CAR usando agora MAG.')
     ],
