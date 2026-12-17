@@ -5,7 +5,7 @@ const { presets, STD, CREATURES } = require('./chars');
 const U = require('./universus');
 
 const PORT = process.env.PORT || 3000;
-const BUILD = '2026-12-17.9';   // aparece no topo do site: confirma qual versão está rodando
+const BUILD = '2026-12-18.1';   // aparece no topo do site: confirma qual versão está rodando
 const GM_PASSWORD = process.env.GM_PASSWORD || 'mestre';
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const SYSF = { ordem: { file: path.join(DATA_DIR, 'state.json'), docs: path.join(DATA_DIR, 'docs') }, universus: { file: path.join(DATA_DIR, 'state-universus.json'), docs: path.join(DATA_DIR, 'docs-universus') } };
@@ -41,7 +41,7 @@ function cleanS(s) {
 function cleanU(s) {
   if (!s || typeof s !== 'object') s = {};
   const pr = a => { const m = clamp(a && a[1], 0, 99999); return [Math.min(clamp(a && a[0], 0, 99999), m), m]; };
-  return { idade: str(s.idade, 30), altura: str(s.altura, 30), gen: str(s.gen, 40), esp: str(s.esp, 60), cl: str(s.cl, 60), tal: str(s.tal, 60), deu: str(s.deu, 80), amb: str(s.amb, 200), link: str(s.link, 300),
+  return { idade: str(s.idade, 30), altura: str(s.altura, 30), gen: str(s.gen, 40), esp: str(s.esp, 60), cl: str(s.cl, 60), tal: str(s.tal, 60), deu: str(s.deu, 80), origem: str(s.origem, 200), amb: str(s.amb, 200), link: str(s.link, 300),
     lv: clamp(s.lv, 1, 999), san: pr(s.san), pe: pr(s.pe), pm: pr(s.pm), def: str(s.def, 120), esq: str(s.esq, 120), ini: str(s.ini, 60), rd: str(s.rd, 200), mov: str(s.mov, 60), cred: clamp(s.cred, -999999, 9999999), pa: clamp(s.pa, 0, 9999),
     at: [0, 1, 2, 3, 4, 5].map(i => clamp(s.at && s.at[i], -99, 999)),
     sk: lst(s.sk, 60, x => ({ n: str(x.n, 60) || 'Perícia', a: str(x.a, 60), v: str(x.v, 80) })),

@@ -393,6 +393,19 @@ body.sys-universus #sh.ut-stellar .card{background:rgba(12,20,28,.9);border-colo
 body.sys-universus #sh.ut-stellar input,body.sys-universus #sh.ut-stellar select,body.sys-universus #sh.ut-stellar textarea{background:#080c11;border-color:#1e6e7d;color:#d8f6ff}
 body.sys-universus #sh.ut-stellar button.g{background:#0f1921;color:#9de8f5;border-color:#1e6e7d;box-shadow:none}
 body.sys-universus #sh.ut-stellar #rb{background:#090d12;border-top-color:#28c3d4;color:#d8f6ff}
+
+/* ============ ESTRUTURAS ÚNICAS DE FICHA POR IDENTIDADE (UNIVERSUS) ============ */
+/* Kombate Arkano: Círculo Rúnico Místico ao redor dos 6 atributos */
+body.sys-universus #sh.ut-arkano .u-star{border-radius:50%;background:radial-gradient(circle,rgba(159,177,245,.14) 0%,rgba(37,42,87,.35) 62%,rgba(12,15,30,.1) 100%);box-shadow:inset 0 0 24px rgba(159,177,245,.25)}
+body.sys-universus #sh.ut-arkano .u-orb{border-radius:10px;transform:rotate(0deg);background:#252b54;border-color:#9fb1f5;box-shadow:0 0 12px rgba(159,177,245,.45)}
+body.sys-universus #sh.ut-arkano .u-box{border-radius:10px}
+
+/* Pesquisa Stellar: HUD / Painel Técnico Sci-Fi com cantos retos e barras digitais */
+body.sys-universus #sh.ut-stellar .u-hero{grid-template-columns:1fr 330px;gap:10px}
+body.sys-universus #sh.ut-stellar .u-box{border-radius:2px;background:rgba(8,14,20,.95);border:1.5px solid #28c3d4;box-shadow:inset 0 0 0 1px rgba(217,56,67,.35)}
+body.sys-universus #sh.ut-stellar .u-orb{border-radius:3px;background:#0c1b24;color:#28e0f5;border:1.5px solid #28e0f5;box-shadow:0 0 8px rgba(40,224,245,.35)}
+body.sys-universus #sh.ut-stellar .u-dot{border-radius:2px;width:12px;height:14px}
+
 /* ordem 2: nada muda (tema escuro padrão) */
 body.sys-universus h2 .mut,body.sys-universus h2 small{color:#231f1a}
 body.sys-universus #zm button{background:#efe5d1;box-shadow:2px 2px 0 #2b2620;border:2px solid #2b2620;color:#231f1a}
@@ -1306,12 +1319,23 @@ function starHexHTML(s,dis){
     {i:0,lbl:'FOR',x:16,y:33,lpos:'top'}
   ];
   const tCur=cur(),ut=tokenUTheme(tCur),dark=!!s.voidOn,pStroke=dark?'#cdd8ec':(ut==='arkano'?'#8f9be0':(ut==='stellar'?'#28c3d4':'#2b2620')),iStroke=dark?'#262e40':(ut==='arkano'?'#2c3261':(ut==='stellar'?'#d93843':'#d8cbb3'));
+  const diagramSvg = ut==='arkano'
+    ? `<circle cx="100" cy="100" r="88" fill="none" stroke="${pStroke}" stroke-width="3"/>
+       <circle cx="100" cy="100" r="76" fill="none" stroke="${iStroke}" stroke-width="1.5" stroke-dasharray="5 4"/>
+       <polygon points="100,26 168,142 32,142" fill="none" stroke="${pStroke}" stroke-width="3.5" stroke-linejoin="round"/>
+       <polygon points="100,174 168,58 32,58" fill="none" stroke="${iStroke}" stroke-width="2.5" stroke-linejoin="round"/>`
+    : (ut==='stellar'
+      ? `<rect x="24" y="24" width="152" height="152" fill="none" stroke="${pStroke}" stroke-width="2.5"/>
+         <polygon points="100,26 174,100 100,174 26,100" fill="none" stroke="${iStroke}" stroke-width="2" stroke-dasharray="4 3"/>
+         <line x1="100" y1="26" x2="100" y2="174" stroke="${pStroke}" stroke-width="1.2" opacity=".45"/>
+         <line x1="26" y1="100" x2="174" y2="100" stroke="${pStroke}" stroke-width="1.2" opacity=".45"/>`
+      : `<polygon points="100,26 168,142 32,142" fill="none" stroke="${pStroke}" stroke-width="5.5" stroke-linejoin="round"/>
+         <polygon points="100,26 168,142 32,142" fill="none" stroke="${iStroke}" stroke-width="2" stroke-linejoin="round"/>
+         <polygon points="100,174 168,58 32,58" fill="none" stroke="${pStroke}" stroke-width="5.5" stroke-linejoin="round"/>
+         <polygon points="100,174 168,58 32,58" fill="none" stroke="${iStroke}" stroke-width="2" stroke-linejoin="round"/>`);
   return `<div class="u-starwrap"><div class="u-star">
     <svg viewBox="0 0 200 200" aria-hidden="true">
-      <polygon points="100,26 168,142 32,142" fill="none" stroke="${pStroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <polygon points="100,26 168,142 32,142" fill="none" stroke="${iStroke}" stroke-width="2" stroke-linejoin="round"/>
-      <polygon points="100,174 168,58 32,58" fill="none" stroke="${pStroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <polygon points="100,174 168,58 32,58" fill="none" stroke="${iStroke}" stroke-width="2" stroke-linejoin="round"/>
+      ${diagramSvg}
     </svg>
     ${nodes.map(nd=>`<div class="u-node" style="left:${nd.x}%;top:${nd.y}%">
       ${nd.lpos==='top'?`<small>${nd.lbl}</small>`:''}
@@ -1401,8 +1425,10 @@ function sheetU(t){
   }
 
   const navTabs=[['geral','Ficha Geral'],['per','Perícias'],['hab','Habilidades'],['inv','Inventário & Mods'],['mag','Magias'],['his','Lembranças']];
+  const curUt=tokenUTheme(t);
+  const bannerLabel=s.voidOn?'O VAZIO · UNIVERSUS':(curUt==='arkano'?'GRIMÓRIO ARKANO · KOMBATE ARKANO':(curUt==='stellar'?'TERMINAL STELLAR // PESQUISA STELLAR':'RPG UNIVERSUS · HERÓIS DO ACASO'));
   const topBanner=`<div class="u-topbanner">
-    <div class="u-logo">${s.voidOn?'O VAZIO · UNIVERSUS':'UNIVERSUS · '+UTHEME_NAMES[tokenUTheme(t)].toUpperCase()}</div>
+    <div class="u-logo">${bannerLabel}</div>
     <div class="u-nav">${navTabs.map(([k,l])=>`<button data-ut="${k}" class="${utab===k?'on':''}">${l}</button>`).join('')}</div>
     <button id="x" class="g" style="position:static">✕ Fechar</button>
   </div>${specBtns?`<div class="u-specbar">${specBtns}</div>`:''}${specialBox}`;
@@ -1421,7 +1447,8 @@ function sheetU(t){
       <div class="u-line"><b>Nome:</b><input data-tk="n" value="${E(t.n)}" maxlength="24"${dis}></div>
       <div class="u-line"><b>Idade:</b><input data-p="idade" value="${E(s.idade)}"${dis}></div>
       <div class="u-line"><b>Altura:</b><input data-p="altura" value="${E(s.altura)}"${dis}></div>
-      <div class="u-line"><b>Local de Origem:</b><input data-p="amb" value="${E(s.amb)}" placeholder="Origem / Ambição"${dis}></div>
+      <div class="u-line"><b>Local de Origem:</b><input data-p="origem" value="${E(s.origem||'')}" placeholder="Local de origem"${dis}></div>
+      <div class="u-line"><b>Ambição:</b><input data-p="amb" value="${E(s.amb||'')}" placeholder="Ambição do personagem"${dis}></div>
       <div class="u-histbox">
         <div class="u-line" style="margin-bottom:4px"><b>História:</b></div>
         <textarea data-p="bio" maxlength="12000" placeholder="Resumo ou lembranças do personagem..."${dis}>${E(s.bio)}</textarea>
@@ -1954,7 +1981,7 @@ const UTREE_ICONS = {
 
 const UTREE_NODES = [
   // Centro
-  { id: 'reforma', n: 'Reforma Inicial', d: 'Base principal do Kombate Magicko.', req: '', icon: 'castle', x: 600, y: 315, center: true },
+  { id: 'reforma', n: 'Reforma Inicial', d: 'Base principal do Kombate Arkano.', req: '', icon: 'castle', x: 600, y: 315, center: true },
   // Lado Esquerdo
   { id: 'filtro', n: 'Filtro de Água', d: 'Fornece 5 águas por dia.', req: '1 Madeira, 1 Pedra', icon: 'water', x: 255, y: 88, to: 'reforma' },
   { id: 'conserva', n: 'Conserva de Comida', d: 'Fornece 5 comidas por dia.', req: '1 Madeira, 1 Pedra', icon: 'food', x: 105, y: 190, to: 'reforma' },
@@ -1964,7 +1991,7 @@ const UTREE_NODES = [
   { id: 'trofeus', n: 'Troféus de Caça', d: 'Fornece +2d6 PE ou PM temporários por dia.', req: '1 Madeira, 1 Ouro, 2 Comida', icon: 'trophy', x: 355, y: 585, to: 'reforma' },
   { id: 'biblioteca', n: 'Biblioteca', d: 'Bônus de ler muda para +4d6.', req: '2 Madeira, 2 Folha', icon: 'book', x: 465, y: 470, to: 'reforma' },
   // Lado Direito
-  { id: 'observatorio', n: 'Observatório', d: '1 pergunta sobre o Kombate Magicko por dia.', req: '2 Madeira, 2 Pedra', icon: 'telescope', x: 945, y: 88, to: 'reforma' },
+  { id: 'observatorio', n: 'Observatório', d: '1 pergunta sobre o Kombate Arkano por dia.', req: '2 Madeira, 2 Pedra', icon: 'telescope', x: 945, y: 88, to: 'reforma' },
   { id: 'defesas', n: 'Defesas Externas', d: '+5 em Iniciativa, Atacar, Atirar e Defesa.', req: '3 Madeira', icon: 'wall', x: 1095, y: 190, to: 'reforma' },
   { id: 'academia', n: 'Academia', d: 'Bônus de exercitar-se muda para +4d6.', req: '3 Pedra', icon: 'gym', x: 935, y: 270, to: 'reforma' },
   { id: 'enfermaria', n: 'Enfermaria', d: 'Dormir recebe cuidados prolongados.', req: '1 Madeira, 3 Folha', icon: 'infirmary', x: 1095, y: 365, to: 'reforma' },
@@ -1978,7 +2005,7 @@ const UTREE_SECRETS = [
   { id: 'senzalas', n: 'Área das Senzalas', d: 'Ação de descanso meditando: +5 em DTs de magias e o dobro do nível em PMs temporários até o fim do dia.', icon: 'senzalas', secret: true },
   { id: 'quadro_caca', n: 'Quadro de Caça', d: 'Um animal/ser disponibilizado por dia. Completar caça concede 10d100×5 Créditos Universais; caça consecutiva sobe 1 nível.', icon: 'bounty', secret: true },
   { id: 'plantacao', n: 'Plantação de Ervas', d: 'Ao acordar, o cheiro das ervas fornece +2d10+5 de Sanidade temporária até o final do dia.', icon: 'herbs', secret: true },
-  { id: 'matrix', n: 'Matrix', d: 'Abertura de nexus do Kombate Magicko: 1x ao dia, permite escolher qualquer poder do livro ignorando requisitos (exceto habilidades prévias).', icon: 'matrix', secret: true }
+  { id: 'matrix', n: 'Matrix', d: 'Abertura de nexus do Kombate Arkano: 1x ao dia, permite escolher qualquer poder do livro ignorando requisitos (exceto habilidades prévias).', icon: 'matrix', secret: true }
 ];
 
 function syncUtreeBtn(){
