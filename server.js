@@ -5,7 +5,7 @@ const { presets, STD, CREATURES } = require('./chars');
 const U = require('./universus');
 
 const PORT = process.env.PORT || 3000;
-const BUILD = '2026-12-14.4';   // aparece no topo do site: confirma qual versão está rodando
+const BUILD = '2026-12-17.1';   // aparece no topo do site: confirma qual versão está rodando
 const GM_PASSWORD = process.env.GM_PASSWORD || 'mestre';
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const SYSF = { ordem: { file: path.join(DATA_DIR, 'state.json'), docs: path.join(DATA_DIR, 'docs') }, universus: { file: path.join(DATA_DIR, 'state-universus.json'), docs: path.join(DATA_DIR, 'docs-universus') } };
@@ -115,9 +115,13 @@ const norm = () => {
     state.fog = resizeFogData(state.fog, cols, rows, cols, rows);
   }
   if (state.fog.mist === undefined) state.fog.mist = false;
+  state.utheme = ['herois', 'arkano', 'stellar'].includes(state.utheme) ? state.utheme : 'herois';
   state.tokens.forEach(t => {
     t.lshape = t.lshape === 'cone' ? 'cone' : 'circle';
     t.ldir = clamp(t.ldir, 0, 7);
+    if (SYS === 'universus' && !t.theme) {
+      t.theme = t.grp === 'Kombate Arkano' ? 'arkano' : (t.grp === 'Pesquisa Stellar' ? 'stellar' : 'herois');
+    }
   });
   if (state.open === undefined) state.open = true;
   state.combat = state.combat || { on: false, round: 1, phase: 0, mode: 'perfil', pick: {}, done: {} };
@@ -241,7 +245,7 @@ function setGridSize(newCols, newRows) {
   recalc();
 }
 
-const initMsg = ws => ({ build: BUILD, t: 'init', me: ws.me, grid: state.grid, tokens: state.tokens.map(t => viewTok(ws, t, true)), map: state.map, log: state.log, combat: state.combat, ucombat: state.ucombat, fog: state.fog, open: state.open, music: state.music, docs: docsFor(ws), maps: (state.maps || []).map(x => ({ id: x.id, name: x.name, cols: x.cols, rows: x.rows })), sys: SYS, arsenal: SYS === 'universus' ? U.CICATRIZ_ARSENAL : [], lib: (SYS === 'universus' ? [] : CREATURES).map(c => ({ key: c.key, name: c.name, img: c.img, z: c.z, hp: c.hp })) });
+const initMsg = ws => ({ build: BUILD, t: 'init', me: ws.me, grid: state.grid, tokens: state.tokens.map(t => viewTok(ws, t, true)), map: state.map, log: state.log, combat: state.combat, ucombat: state.ucombat, fog: state.fog, open: state.open, music: state.music, utheme: state.utheme || 'herois', docs: docsFor(ws), maps: (state.maps || []).map(x => ({ id: x.id, name: x.name, cols: x.cols, rows: x.rows })), sys: SYS, arsenal: SYS === 'universus' ? U.CICATRIZ_ARSENAL : [], lib: (SYS === 'universus' ? [] : CREATURES).map(c => ({ key: c.key, name: c.name, img: c.img, z: c.z, hp: c.hp })) });
 wss.on('connection', ws => {
   ws.on('message', raw => {
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
@@ -285,12 +289,13 @@ wss.on('connection', ws => {
         fullB(); recalc(); save(); break; }
       case 'unplace': { if (!gm || !t) return; if (t.pc) t.on = false; else state.tokens = state.tokens.filter(k => k !== t);
         delete state.combat.pick[t.id]; delete state.combat.done[t.id]; if (state.ucombat && Array.isArray(state.ucombat.order)) { state.ucombat.order = state.ucombat.order.filter(x => x.id !== t.id); state.ucombat.turn = clamp(state.ucombat.turn, 0, Math.max(0, state.ucombat.order.length - 1)); bcast({ t: 'ucombat', c: state.ucombat }); } fullB(); bcast({ t: 'combat', c: state.combat }); save(); break; }
-      case 'tok': { if (!canEdit(ws, t)) return; if ('z' in m) t.z = m.z === 2 ? 2 : 1; if (gm && 'lr' in m) t.lr = clamp(m.lr, 0, 12); if ('lshape' in m && (gm || canEdit(ws, t))) t.lshape = m.lshape === 'cone' ? 'cone' : 'circle'; if ('ldir' in m) t.ldir = clamp(m.ldir, 0, 7); if (gm && 'grp' in m) t.grp = str(m.grp, 40);
+      case 'tok': { if (!canEdit(ws, t)) return; if ('z' in m) t.z = m.z === 2 ? 2 : 1; if (gm && 'lr' in m) t.lr = clamp(m.lr, 0, 12); if ('lshape' in m && (gm || canEdit(ws, t))) t.lshape = m.lshape === 'cone' ? 'cone' : 'circle'; if ('ldir' in m) t.ldir = clamp(m.ldir, 0, 7); if (gm && 'grp' in m) { t.grp = str(m.grp, 40); if (SYS === 'universus') t.theme = t.grp === 'Kombate Arkano' ? 'arkano' : (t.grp === 'Pesquisa Stellar' ? 'stellar' : 'herois'); } if (gm && 'theme' in m && ['herois', 'arkano', 'stellar'].includes(m.theme)) t.theme = m.theme;
         t.x = Math.min(t.x, cols - t.z); t.y = Math.min(t.y, rows - t.z); statB(); recalc(); save(); break; }
       case 'claim': { if (!t || !t.pc) return;
         if (m.v) { if (t.o && !gm && t.o !== ws.me.name) return; t.o = ws.me.name; } else { if (!(gm || t.o === ws.me.name)) return; t.o = ''; }
         statB(); save(); break; }
       case 'open': if (!gm) return; state.open = !!m.v; bcast({ t: 'cfg', open: state.open }); save(); break;
+      case 'utheme': if (!gm || SYS !== 'universus') return; state.utheme = ['herois', 'arkano', 'stellar'].includes(m.v) ? m.v : 'herois'; bcast({ t: 'utheme', v: state.utheme }); save(); break;
       case 'grid': { if (!gm) return; setGridSize(m.cols, m.rows); save(); break; }
       case 'music': { if (!gm) return;
         state.music = m.music && typeof m.music === 'object' ? { kind: str(m.music.kind, 20), id: str(m.music.id, 120), url: str(m.music.url, 300), title: str(m.music.title, 80) } : null;

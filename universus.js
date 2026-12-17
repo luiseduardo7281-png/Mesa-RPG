@@ -8,7 +8,7 @@ const skills = vals => SKU.map(([n, a]) => ({ n, a, v: String(vals[n] ?? '0') })
 const ab = (g, n, t) => ({ g, n, t });
 
 const KIRA = {
-  id: 'u1', n: 'Kira', sub: 'Filho das Estrelas', x: 4, y: 5, hp: 57, max: 85, c: '#b83227', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/u_kira.png',
+  id: 'u1', n: 'Kira', sub: 'Filho das Estrelas', x: 4, y: 5, hp: 57, max: 85, c: '#b83227', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', theme: 'herois', img: '/img/u_kira.png',
   s: {
     idade: '156 Anos', altura: '1.91m', gen: 'Masculino', esp: 'Viltrumita/Andróide', cl: 'Combatente Berserker', tal: 'Lutador', deu: 'Satan',
     amb: 'Realizar o Pacto para trazer eles de volta', link: '',
@@ -58,7 +58,7 @@ Quando cresci e tive que lidar com a maioridade no meu planeta não foi fácil, 
 };
 
 const ESME_RALDA = {
-  id: 'u2', n: 'Esme Ralda', sub: 'Fusão Luminosa', x: 6, y: 5, hp: 89, max: 89, c: '#2e8b57', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/u_esme_ralda.png',
+  id: 'u2', n: 'Esme Ralda', sub: 'Fusão Luminosa', x: 6, y: 5, hp: 89, max: 89, c: '#2e8b57', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', theme: 'herois', img: '/img/u_esme_ralda.png',
   s: {
     idade: '167', altura: '2,01', gen: 'Indefinido/pronome feminino', esp: 'Gem', cl: 'Especialista Assassino', tal: 'Experimento', deu: 'Ateísmo',
     amb: '???', link: '',
@@ -113,7 +113,7 @@ Mais um alvo, mais uma cabeça cortada. O trabalho continua cada vez mais fácil
 };
 
 const AYO = {
-  id: 'u3', n: 'Ayo', sub: 'Anodita Carmesim', x: 8, y: 5, hp: 198, max: 198, c: '#7a287b', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/u_ayo.png',
+  id: 'u3', n: 'Ayo', sub: 'Anodita Carmesim', x: 8, y: 5, hp: 198, max: 198, c: '#7a287b', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', theme: 'herois', img: '/img/u_ayo.png',
   s: {
     idade: '22 anos', altura: '1,90 cm', gen: 'Gênero-Fluido', esp: 'Anodita/Vampira', cl: 'Mago Druida/Mundano Fodástico', tal: 'Amigo dos Animais', deu: 'Os Guardiões',
     amb: '(escolha a sua própria ambição Ber)', link: 'Sua vida inteira',
@@ -188,7 +188,7 @@ const AYO = {
 };
 
 const CICATRIZ = {
-  id: 'u4', n: 'Cicatriz', sub: 'Cicatrizado pelos cosmos', x: 10, y: 5, hp: 118, max: 118, c: '#6e655f', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/u_cicatriz.png',
+  id: 'u4', n: 'Cicatriz', sub: 'Cicatrizado pelos cosmos', x: 10, y: 5, hp: 118, max: 118, c: '#6e655f', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', theme: 'herois', img: '/img/u_cicatriz.png',
   s: {
     idade: '22 anos', altura: '1,98 cm', gen: 'Masculino', esp: 'Osmosiano', cl: 'Especialista? Suporte?', tal: 'Bugado', deu: '???',
     amb: '???', link: 'Cicatriz Lore',
@@ -236,7 +236,7 @@ const CICATRIZ = {
 };
 
 const ESME = {
-  id: 'u5', n: 'Esme', sub: 'Usuário de Stand', x: 12, y: 5, hp: 73, max: 73, c: '#6a4c93', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/u_esme.png',
+  id: 'u5', n: 'Esme', sub: 'Usuário de Stand', x: 12, y: 5, hp: 73, max: 73, c: '#6a4c93', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', theme: 'herois', img: '/img/u_esme.png',
   s: {
     idade: '167 anos', altura: '1,97', gen: 'Feminino', esp: 'Gem', cl: 'Mundano Usuário de Stand', tal: 'Experimento', deu: 'Killbane',
     amb: 'Ser livre, sair da vida de mercenária', link: '',
@@ -279,7 +279,7 @@ const ESME = {
 };
 
 const NULLY = {
-  id: 'u6', n: 'Nully', sub: 'Desertor Vazio', x: 14, y: 5, hp: 105, max: 105, c: '#2f3542', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/u_nully.png',
+  id: 'u6', n: 'Nully', sub: 'Desertor Vazio', x: 14, y: 5, hp: 105, max: 105, c: '#2f3542', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', theme: 'herois', img: '/img/u_nully.png',
   s: {
     idade: '??? anos', altura: '93 cm', gen: 'Não Binário', esp: 'Vazio', cl: 'Combatente Paladino', tal: 'Profetizado', deu: '??? (Neutro)',
     amb: 'Nully ser elu mesma', link: '',
@@ -365,7 +365,7 @@ Chegando no destino falado — um espaço branco flutuante cheio de páginas bri
 };
 
 const RALDA = {
-  id: 'u7', n: 'Ralda', sub: 'Gem Dourada', x: 16, y: 5, hp: 10, max: 10, c: '#c78c20', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', img: '/img/u_ralda.png',
+  id: 'u7', n: 'Ralda', sub: 'Gem Dourada', x: 16, y: 5, hp: 10, max: 10, c: '#c78c20', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', theme: 'herois', img: '/img/u_ralda.png',
   s: {
     idade: '', altura: '', gen: '', esp: '', cl: '', tal: '', deu: '',
     amb: '', link: '',
@@ -392,6 +392,134 @@ const RALDA = {
   }
 };
 
+
+
+const ALVARO = {
+  id: 'u8', n: 'Álvaro', sub: '"Al" Cesar', x: 18, y: 5, hp: 32, max: 37, c: '#5b3c9e', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', theme: 'herois', img: '/img/u_alvaro.png',
+  s: {
+    idade: '34 anos (vida) / 67 anos (inferno)', altura: '1,71 cm', gen: 'Masculino', esp: 'Demônio Pecador', cl: 'Mago Feiticeiro', tal: 'Herdeiro', deu: 'Sugawara no Michizane',
+    amb: 'Realizar um acordo com uma entidade poderosa', link: '',
+    lv: 10, san: [44, 44], pe: [0, 0], pm: [47, 85],
+    def: '17+2', esq: '25', ini: '+3 (MAG)', rd: '18 físico, 15 necrótico (Imunidade: Fogo)', mov: '11 fts', cred: 250, pa: 15,
+    at: [-1, 2, 1, 3, 0, 3],
+    sk: skills({ 'Atirar(armas de fogo)': '5', 'Acrobacia': '12', 'Arcanismo': '20+3', 'Enganação': '5', 'Furtividade': '5', 'História': '5',
+      'Intuição': '5+5', 'Investigação': '5', 'Medicina': '5', 'Percepção': '5+5', 'Persuasão': '15+5', 'Tática': '5' }),
+    cap: '3,3/8',
+    eq: [
+      { n: 'Cajado da Família Cesar (1,5)', k: 'arma', dm: '', cr: '', tp: 'Mágico', md: 'Herança', t: 'Enquanto segurar esse cajado, você desbloqueia uma nova forma de esquiva: ao ser atacado, pode gastar sua reação para ignorar o ataque (até 1/3 do nível vezes por cena).' },
+      { n: 'Chaveiro Absorsor (0,2)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Recebe 5 PM ao eliminar algum inimigo.' },
+      { n: 'Dedo de Anodita (0,1)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Sempre que lançar uma magia, role 1d4. Com resultado 4, recupera metade do custo dela.' },
+      { n: 'Manto de Ectonurita (0,5)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Suas propriedades místicas aumentam o dano de magias em um dado do mesmo tipo.' },
+      { n: '2 Laços da Vida (0,5)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Quando entrar em morrendo, pode usar e sair de morrendo com 1 de vida.' },
+      { n: 'Placas (1,5)', k: 'item', dm: '', cr: '', tp: '', md: '', t: '' }
+    ],
+    ab: [
+      ab(0, 'Herança', 'Você recebe um item de herança até $5000. (Cajado)'),
+      ab(0, 'Aptidão do Pecado (Arcanismo, Acrobacia, Voo e Controlar Água)', 'Ganha uma Característica de Anatomia, Técnica de Combate ou Magia a cada 5 níveis (no nível 1 recebe 2 deles ou +5 em duas perícias).'),
+      ab(0, 'Capacidade de Voo', 'Pode gastar 8 PM para receber 25 fts de movimento de voo até o final do seu turno.'),
+      ab(0, 'Aura Lacerante', 'Uma criatura agressiva que terminar seu turno dentro de 15 fts de você deve fazer teste de Atletismo com MAG (DT 25+Arcanismo). Em falha recebe Xd6+MAG de dano mágico (X = metade do nível); em sucesso metade.'),
+      ab(0, 'Subir na Hierarquia', 'Sempre que realizar um pacto envolvendo almas, sobe de nível. Também recebe imunidade a dano de fogo e 15 de resistência a um dano à escolha (+1 a cada 10 níveis).'),
+      ab(0, 'Refém das Castas / Imperadores (no inferno)', 'Desvantagem da raça Imps (ou Arcosianos se virar Overlord): -25 em testes normais de CAR, mas +10 para intimidar.'),
+      ab(1, 'Conhecimento Arcano', 'Começa com 2 magias iniciais e aprende 1 magia a cada nível.'),
+      ab(1, 'Foco Aprimorado (Efeito Passivo)', 'Seu foco soma sua inteligência no dano, na defesa e em testes de arcanismo (limitado pelo seu nível).'),
+      ab(1, 'Ampliar Feitiçaria (Níveis 1 a 3)', 'Gasta 5/8/10 PM para aumentar o alcance em 4/8/12 ft, dano em +2/+5/+8 (+MAG nos níveis 2-3) e área de explosões em +2/+4 ft.'),
+      ab(1, 'Explosão Elemental (Níveis 1 a 3)', 'Gasta 5/8/11 PM para alterar o dano da magia entre fogo, frio, eletricidade, ácido, luz, trevas, som e mágico (cada um aplica condição especial no nível 3) e recebe RD 2/3/5 ao elemento.'),
+      ab(1, 'Cajado Aprimorado (Evocação e Transmutação)', 'Nível 1: +10 dano e +2 acerto na escola escolhida.
+Nível 2: +5 dano, +2 DT e -1 PM no custo.
+Nível 3: +8 dano, +5 DT, -1 PM e adiciona mais uma escola ao foco.'),
+      ab(2, 'Afinidade com Maldição', 'Ao sofrer qualquer condição, role Arcanismo com MAG (DT 20) para ignorá-la (1× por condição no combate).'),
+      ab(2, 'Veracidade Amaldiçoada', 'Você pode girar qualquer perícia que envolva CAR usando agora MAG.')
+    ],
+    mods: [
+      { n: 'Magia é pros Fortes', t: 'Aumenta a DT de suas magias em +5, e recebe resistência a dano físico igual ao dobro da sua MAG.' },
+      { n: 'Inventário Especial (MAG)', t: 'Pode trocar o atributo usado para calcular a sua capacidade de carga.' },
+      { n: 'Admirador dos MODs', t: 'Seu limite de MODs aumenta em +3 e sempre que sobe de nível pode trocar um MOD reduzindo o custo pelo original.' },
+      { n: 'Iniciativa Aprimorada (MAG)', t: 'Soma um atributo à sua escolha ao resultado dos seus testes de iniciativa.' },
+      { n: 'Perícias As', t: 'Aumenta perícias iguais ao seu bônus de INT em +5 (não ataque/resistência), podendo ultrapassar o limite natural.' },
+      { n: 'Reação Rápida', t: 'Recebe uma reação a mais por turno (+1 a cada 10 níveis).' }
+    ], modcap: '6/8',
+    mgdt: '46', mgnote: 'Círculo 1: 1 PM | Círculo 2: 5 PM | Círculo 3: 10 PM',
+    mg: [
+      { n: 'Aparatar', tp: 'Arcana 1 (Transmutação)', ex: 'Movimento', al: '30 ft', ta: 'Você', du: 'Instantânea', t: 'Você se teletransporta para qualquer direção que estiver olhando; 1/4 do nível vezes por cena como reação.' },
+      { n: 'Compreensão', tp: 'Universal 1 (Adivinhação)', ex: 'Padrão', al: 'Toque', ta: '1 criatura ou texto', du: 'Cena', t: 'Entende idiomas, sentimentos de animais ou ouve pensamentos (Arcanismo anula).' },
+      { n: 'Barreira de Ossos', tp: 'Universal 1 (Evocação)', ex: 'Padrão', al: 'Curto', ta: 'Linha de 10 ft', du: 'Cena', t: 'Cria ossos com 50 PV e 5 RD física. +3 PM: conjura como reação.' },
+      { n: 'Accio', tp: 'Arcana 1 (Gravital)', ex: 'Padrão', al: 'Curto', ta: '1 objeto até 100kg', du: 'Instantânea', t: 'Convoca um item de longa distância para as mãos do bruxo.' },
+      { n: 'Foco', tp: 'Divina 1 (Transmutação)', ex: 'Padrão', al: 'Pessoal', ta: 'Você', du: 'Instantânea', t: 'Recupera 3d6+2 PV ou retira uma condição negativa.' },
+      { n: 'Tornar Azul', tp: 'Universal 2 (Transmutação)', ex: 'Movimento', al: 'Médio', ta: '1 ser', du: 'Sustentada', t: 'Alvo se move pela metade, não recebe bônus externos e fica Enjoado (VIG + Arcanismo DT Magia para sair).' },
+      { n: 'Bola de Fogo', tp: 'Arcana 2 (Evocação)', ex: 'Padrão', al: 'Médio', ta: 'Esfera de 15 ft', du: 'Instantânea', t: 'Causa 3d12 de dano de fogo na área (Acrobacia reduz à metade).' },
+      { n: 'Conjurar Mortos-Vivos', tp: 'Universal 2 (Necromancia)', ex: 'Completa', al: 'Médio', ta: '6 mortos-vivos', du: 'Sustentada', t: 'Invoca 6 esqueletos (1 PV, 9m deslocamento, 1d8+2 trevas).' },
+      { n: 'Espírito Vingativo', tp: 'Arcana 2 (Evocação)', ex: 'Padrão', al: 'Médio', ta: 'Linha', du: 'Instantânea', t: 'Projétil de alma causa 4d10+5 de dano mágico (Acrobacia).' },
+      { n: 'Apavorante gás do Bardo', tp: 'Divina 2 (Necromancia)', ex: 'Padrão', al: 'Médio', ta: 'Nuvem 25 ft raio', du: 'Instantânea', t: 'Causa 3d8+5 de dano de veneno e deixa Enjoado por 1 rodada (Atletismo reduz à metade).' },
+      { n: 'Erupção Glacial', tp: 'Arcana 3 (Evocação)', ex: 'Padrão', al: 'Médio', ta: 'Quadrado 6m', du: 'Instantânea', t: 'Causa 5d12+12 corte, 5d12+8 frio e deixa Caído (Acrobacia evita corte e queda).' },
+      { n: 'Controlar Água', tp: 'Divina 3 (Transmutação)', ex: 'Padrão', al: 'Longo', ta: 'Esfera 30m raio', du: 'Cena', t: 'Congelar, Derreter, Enchente (+6 ft), Evaporar (9d12+10 fogo) ou Partir água.' }
+    ],
+    bio: "Posso ter acabado meus negócios no inferno, mas ainda tenho muito mais a almejar. Meu poder ainda é fraco demais para poder conquistar o cargo daquele que me libertou de minha punição divina. Mas isso não vai ser um problema, pelo o que parece as oportunidades aparecem para aqueles que mais precisam e merecem elas. Um pequeno grupo de indivíduos totalmente aleatórios e sem moral para se passarem de heróis? Que piada! Porém, uma piada divertida e bem útil para mim no momento.\n\nEm um jantar com minha família, lembro de ouvir um dos empregados de meu pai discutindo com o próprio. Na minha cabeça, aquilo era considerado uma sentença de morte, ninguém poderia falar assim com pessoas do nosso sangue. Porém, meu pai apenas recompensou a atitude rebelde desse funcionário, algo inesperado, mas, despertou uma curiosidade mórbida em mim, sobre qual seria o limite das pessoas, até onde uma pessoa tão nojenta e fraca como meu pai poderia aguentar desaforos…\n\nDurante um jantar, na minha grande e chique mansão, onde eu estava sozinho mais uma vez, saí atrás de algo para acender minha curiosidade novamente. Vi em um telão da cidade do pecado uma notícia urgente de um Hellhound com marcas estranhas em seu corpo causando caos e destruição. Quando cheguei lá, Lúcifer o expulsou e vi ele conversando com uma pessoa de roupas vermelhas e azuis, com uma aranha no peito. Irritado e motivado pela curiosidade, parti pra cima dessa pessoa atrás de seu dispositivo e…",
+    frag: "“Quando eu comemorei o meu aniversário com os meus amigos pela primeira vez, aquela união, aquele conforto sem igual”\n\n“Me sentir vazio, me sentir q eu n pertencia a nenhum lugar, todos que eu amei me esquecerem e n se importarem comigo”\n\n“Quando eu vi um caso de injustiça, uma morte pela primeira vez, ver alguem sofrer por alguem poderoso, so por que esse algm poderoso queria se divertir com ela, e ele agredia todos do meu ambiente, incluindo eu... e n puder fazer nada, me sentir incapaz de fazer ele pagar as contas, sofrer as consequencias (isso foi numa epoca da escola) e juntamente com isso, ele me desprezava por conta de uma condição minha, e fazia muito bullying comigo”"
+  }
+};
+
+const AMELIA = {
+  id: 'u9', n: 'Amélia', sub: '', x: 20, y: 5, hp: 47, max: 54, c: '#8b2635', o: '', on: false, z: 1, lr: 5, cb: true, pc: true, grp: 'Heróis do Acaso', theme: 'herois', img: '/img/u_amelia.png',
+  s: {
+    idade: '22 anos', altura: '1,90 cm', gen: 'Feminino', esp: 'Anodita', cl: 'Mago Druídico', tal: 'Amigo dos Animais', deu: 'Os Guardiões',
+    amb: 'Poder, Beleza, fama e reconhecimento', link: '',
+    lv: 10, san: [32, 38], pe: [0, 0], pm: [69, 105],
+    def: '17', esq: '22', ini: '', rd: '8 fisíca, 5 mágica', mov: '11 ft', cred: 0, pa: 3,
+    at: [0, 2, 2, 2, -1, 4],
+    sk: skills({ 'Acrobacia': '10', 'Arcanismo': '20', 'Atletismo': '5', 'Furtividade': '5', 'Intuição': '5',
+      'Lidar com animais': '15', 'Medicina': '5', 'Percepção': '12', 'Persuasão': '5', 'Sobrevivência': '10' }),
+    cap: '2,5/5',
+    eq: [
+      { n: 'Chaveiro Canalizador (0,2)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Tem a DT das suas habilidades ou magia aumentada em 2.' },
+      { n: 'Chaveiro Absorsor (0,2)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Recebe 5 PM ao eliminar algum inimigo.' },
+      { n: 'Laço da Vida (0,5)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Quando entrar em morrendo, pode usar e sair de morrendo com 1 de vida.' },
+      { n: 'Luva de Prata (0,5)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Suas magias arcanas pessoais que concedem bônus na Defesa ou em testes de resistência têm esse bônus aumentado em +2.' },
+      { n: 'Manto de Ectonurita (0,5)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Suas propriedades místicas aumentam o dano de magias em um dado do mesmo tipo.' },
+      { n: 'Tatuagem Iluminada (Arcanismo) (0)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Ganha +5 em Arcanismo sem contar no limite.' },
+      { n: '2 Símbolos da Vida (0,3)', k: 'item', dm: '', cr: '', tp: '', md: '', t: 'Ao destruir, cura 4d8+4 de vida.' },
+      { n: 'Celular Flip (0,5)', k: 'item', dm: '', cr: '', tp: '', md: '', t: '' }
+    ],
+    ab: [
+      ab(0, 'Companheiro Animal (+5 Arcanismo / Modificado por Nascença)', 'Entende intenções e sentimentos de animais; possui melhor amigo animal que fornece +5 em Arcanismo e bônus de talento (Modificado por Nascença). Se morrer, perde 20 SAN permanentemente.'),
+      ab(0, 'Modificado de Nascença', 'Obtém um MOD ignorando requisitos, mas começa com metade da Sanidade.'),
+      ab(0, 'Ser de Mana', '+3 para identificar magias, +1 PM por nível, aprende 1 magia a cada 5 níveis e é imune a doenças e venenos.'),
+      ab(0, 'Forma Anodita', 'Gasta 10 PM para assumir forma de pura energia: deslocamento de voo igual ao normal, RD física = MAG, ilumina como lâmpada e escolhe benefícios (+PM temp, +RD, -custo PM, +CD magia, +MAG+3 em testes, etc.).'),
+      ab(0, 'Mana Oculta', 'Toda recompensa vale o triplo, mas caçadores de recompensa perseguem você mais frequentemente.'),
+      ab(1, 'Conhecimento Arcano', 'Começa com 2 magias iniciais e aprende 1 magia a cada nível.'),
+      ab(1, 'Ritual da Harmonia (Efeito Passivo)', 'Em ambiente natural regenera 3 PM e 2 PV por turno.'),
+      ab(1, 'Companheiro Espiritual (Lobo Estelar)', 'Nível 1: age no turno. Nível 5: +2 ataque/defesa e investidas/voos curtos. Nível 10: usa habilidades até nível 3.'),
+      ab(1, 'Aura da Vida Selvagem (Níveis 1 a 3)', 'Gasta 5/8/11 PM criando aura de 10/15/20 ft: aliados +2 DEF e 2 cura/turno, inimigos -2 acerto, remove 1 condição no nível 3.'),
+      ab(1, 'Transmutação Selvagem (Níveis 1 a 5)', 'Assume formas animais (Rato, Falcão, Escorpião, Polvo, Lobo, Pantera, Tubarão, Urso, Pterossauro). Raças conhecidas: Humano, Oni, Feto Amaldiçoado, Maculado e Inseto.'),
+      ab(2, 'Tenha Vontade', 'Gastando 8 PE, retira um efeito negativo que está te afetando.'),
+      ab(2, 'Potência Verde', 'Recebe RD 5 contra magias e suas magias causam +1d10 de dano.'),
+      ab(3, 'Aura Lacerante', 'Criatura agressiva a até 15 ft testa Atletismo com MAG (DT 25+Arcanismo) ou sofre Xd6+MAG de dano mágico.')
+    ],
+    mods: [
+      { n: 'Magia é pros Fortes', t: 'Aumenta a DT de suas magias em +5, e recebe resistência a dano físico igual ao dobro da sua MAG.' },
+      { n: 'Atributo Extra', t: 'Ganha +1 ponto de atributo instantaneamente para adicionar em qualquer atributo.' },
+      { n: 'Magia Extra', t: 'Recebe +2 PM por nível.' },
+      { n: 'Magia Complexa', t: 'Aumenta a DT de suas magias em +10, mas diminui a DT de outras habilidades não mágicas em -5.' }
+    ], modcap: '4/5',
+    mgdt: '56', mgnote: 'Círculo 1: 1 PM | Círculo 2: 5 PM | Círculo 3: 10 PM',
+    mg: [
+      { n: 'Aparatar', tp: 'Arcana 1 (Transmutação)', ex: 'Movimento', al: '30 ft', ta: 'Você', du: 'Instantânea', t: 'Teleporta para onde estiver olhando; 1/4 do nível vezes por cena como reação.' },
+      { n: 'Compreensão', tp: 'Universal 1 (Adivinhação)', ex: 'Padrão', al: 'Toque', ta: '1 criatura ou texto', du: 'Cena', t: 'Entende idiomas, sentimentos de animais ou ouve pensamentos.' },
+      { n: 'Detectar Ameaças', tp: 'Divina 1 (Adivinhação)', ex: 'Padrão', al: 'Pessoal', ta: 'Esfera de 50 ft', du: 'Instantânea', t: 'Percebe a presença e localização de criaturas hostis na área.' },
+      { n: 'Mísseis Mágicos', tp: 'Arcana 1 (Evocação)', ex: 'Padrão', al: 'Médio', ta: 'Até 3 criaturas', du: 'Instantânea', t: '3 setas de energia que causam 2d6+1d10+1 de dano mágico cada.' },
+      { n: 'Névoa', tp: 'Universal 1 (Convocação)', ex: 'Padrão', al: 'Curto', ta: 'Nuvem 20 ft raio', du: 'Cena', t: 'Névoa espessa obscurece a visão (camuflagem a 10 ft, total a 15 ft).' },
+      { n: 'Controlar Plantas', tp: 'Divina 1 (Transmutação)', ex: 'Padrão', al: 'Curto', ta: 'Quadrado 30 ft', du: 'Cena', t: 'Plantas enredam criaturas na área (Acrobacia anula) e criam terreno difícil.' },
+      { n: 'Orientação', tp: 'Divina 1 (Adivinhação)', ex: 'Movimento', al: 'Curto', ta: '1 criatura', du: 'Cena', t: 'Alvo rola um dado adicional em perícias do atributo escolhido.' },
+      { n: 'Mergulho Desolador', tp: 'Arcana 2 (Evocação)', ex: 'Padrão', al: 'Pessoal', ta: 'Círculo de 10 ft', du: 'Instantânea', t: 'Explosão de mana causa 6d12+1d10 na área (Acrobacia reduz à metade).' },
+      { n: 'Espírito Vingativo', tp: 'Arcana 2 (Evocação)', ex: 'Padrão', al: 'Médio', ta: 'Linha', du: 'Instantânea', t: 'Projétil de alma causa 5d10+1d10+5 de dano mágico (Acrobacia).' },
+      { n: 'Purificação', tp: 'Divina 2 (Evocação)', ex: 'Padrão', al: 'Toque', ta: '1 criatura', du: 'Instantânea', t: 'Remove uma condição negativa (Abalado, Apavorado, Cego, Envenenado, etc.).' },
+      { n: 'Velocidade Arcana', tp: 'Arcana 2 (Transmutação)', ex: 'Padrão', al: 'Curto', ta: '1 criatura', du: 'Cena', t: 'Alvo realiza uma ação padrão ou de movimento adicional por turno.' },
+      { n: 'Chuva Ácida', tp: 'Paranormal 3 (Paranormal)', ex: 'Padrão', al: 'Curta', ta: '60 ft raio', du: 'Instantânea', t: 'Chuva de lodo causa 8d12+1d10+18 de dano de morte e deixa fracos e vulneráveis.' },
+      { n: 'Corpo Fantasma', tp: 'Paranormal 3 (Necromancia)', ex: 'Padrão', al: 'Pessoal', ta: 'Você', du: 'Sustentada', t: 'Concede +7+2 de defesa e 10+2 de RD a danos físicos.' }
+    ],
+    bio: "Paz, Serenidade e Harmonia. Eram sentimentos que eu sentia todo dia, algo que me faz muita falta hoje em dia. Momentos do passado não voltam mais, não sem ele. O Lobo Estelar me mostrou uma nova maneira de enxergar o mundo, porém, nada muda muito minha situação. Em planeta em planeta, busco encontrar ele e tentar aproveitar o que eles proporcionam, mas nada se compara.",
+    frag: "Primeira lembrança envolvendo raiva pura: quando a injustiça da violência doméstica me atingiu com apenas 11 anos.\nFeliz: brincar de esconde esconde com meu pai e minha prima numa cabana no meio do mato.\nAgoniante: meu irmão me imobilizando e me prometendo de morte.\nMais triste: ver minha mãe chorando pela morte do meu pai."
+  }
+};
 
 const CICATRIZ_ARSENAL = [
   { src: 'Àlvaro', n: 'Aura Lacerante', g: 3, t: 'Afiada e ardente, sua aura causa danos apenas no contato, tornando se um lugar difícil de se ficar. Uma criatura agressiva que terminar seu turno dentro de 15 fts de você deve realizar um teste de Atletismo com MAG (DT 25+Arcanismo). Em uma falha, ela recebe Xd6 + MAG de dano mágico, onde X é metade do seu nível. Em um sucesso, recebe metade do dano.' },
@@ -423,5 +551,5 @@ const CICATRIZ_ARSENAL = [
 
 module.exports = {
   SKU, GROUPS, skills, CICATRIZ_ARSENAL,
-  presets: () => [KIRA, ESME_RALDA, AYO, CICATRIZ, ESME, NULLY, RALDA].map(x => JSON.parse(JSON.stringify(x)))
+  presets: () => [KIRA, ESME_RALDA, AYO, CICATRIZ, ESME, NULLY, RALDA, ALVARO, AMELIA].map(x => JSON.parse(JSON.stringify(x)))
 };
