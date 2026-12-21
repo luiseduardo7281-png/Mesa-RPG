@@ -5,7 +5,7 @@ const { presets, STD, CREATURES } = require('./chars');
 const U = require('./universus');
 
 const PORT = process.env.PORT || 3000;
-const BUILD = '2026-12-18.1';   // aparece no topo do site: confirma qual versão está rodando
+const BUILD = '2026-12-21.1';   // aparece no topo do site: confirma qual versão está rodando
 const GM_PASSWORD = process.env.GM_PASSWORD || 'mestre';
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const SYSF = { ordem: { file: path.join(DATA_DIR, 'state.json'), docs: path.join(DATA_DIR, 'docs') }, universus: { file: path.join(DATA_DIR, 'state-universus.json'), docs: path.join(DATA_DIR, 'docs-universus') } };
@@ -108,7 +108,7 @@ const norm = () => {
     const rv = state.tokens.find(t => t.id === 't9'), rp = PR.find(p => p.id === 't9');
     if (rv && rv.s && rp && rv.s.ab.some(a => a.n === 'Faro de Repórter')) { const c = cleanS(rp.s); rv.s.ab = c.ab; rv.s.sk = c.sk; }
   } else {
-    U.presets().forEach(p => { const ex = state.tokens.find(t => t.id === p.id); if (!ex) state.tokens.push({ ...p, s: cleanU(p.s) }); else { if (!ex.img || ex.img === '/img/silhueta.png' || ex.img === '/img/kira.png' || ex.img.endsWith('.jpg')) ex.img = p.img; if (ex.s && p.s.voidAlt && !ex.s.voidAlt) ex.s.voidAlt = p.s.voidAlt; if (ex.id === 'u3' && ex.s && ex.s.disguiseOn === undefined) { ex.s.disguiseOn = false; ex.img = p.img; } } });
+    state.tokens = state.tokens.filter(t => t.id !== 'u9'); U.presets().forEach(p => { const ex = state.tokens.find(t => t.id === p.id); if (!ex) state.tokens.push({ ...p, s: cleanU(p.s) }); else { if (!ex.img || ex.img === '/img/silhueta.png' || ex.img === '/img/kira.png' || ex.img.endsWith('.jpg')) ex.img = p.img; if (ex.id === 'u3') ex.img = '/img/u_amelia.png'; if (ex.s && p.s.voidAlt && !ex.s.voidAlt) ex.s.voidAlt = p.s.voidAlt; } });
     state.tokens.forEach(t => { if (t.pc && t.grp === undefined) t.grp = 'Heróis do Acaso'; });
   }
   if (!state.fog || typeof state.fog.seen !== 'string' || state.fog.seen.length !== n || typeof state.fog.walls !== 'string' || state.fog.walls.length !== n) {
@@ -319,6 +319,21 @@ wss.on('connection', ws => {
         const kind = str(m.kind, 30);
         if (kind) bcast({ t: 'sfx', kind });
         break; }
+      case 'utale_start': {
+        if (!gm || SYS !== 'universus') return;
+        const target = str(m.target, 30) || ws.me.name;
+        const pattern = ['wolf', 'bats', 'bones', 'vampire'].includes(m.pattern) ? m.pattern : 'wolf';
+        const dur = clamp(m.dur, 5, 25) || 10;
+        bcast({ t: 'utale_start', target, pattern, dur, by: ws.me.name });
+        break; }
+      case 'utale_hit': {
+        if (SYS !== 'universus') return;
+        const target = str(m.target, 30) || ws.me.name;
+        const dmg = clamp(m.dmg, 1, 50) || 3;
+        const r = { id: ++seq, u: 1, tid: '', n: target, p: 'Alma / Esquiva (Undertale/Deltarune)', dice: [], mod: 0, hi: 0, sum: 0, by: ws.me.name, utaleHit: dmg };
+        state.log.unshift(r); state.log.length = Math.min(state.log.length, 40);
+        bcast({ t: 'utale_hit', target, dmg, r });
+        save(); break; }
       case 'vfx': {
         const kind = str(m.kind, 30);
         const x1 = clamp(m.x1, 0, cols * 40), y1 = clamp(m.y1, 0, rows * 40), x2 = clamp(m.x2, 0, cols * 40), y2 = clamp(m.y2, 0, rows * 40);

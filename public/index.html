@@ -470,6 +470,14 @@ body.sys-universus #mini button.g{border-color:#4a4236}
 .ritem b{font:700 14px Cinzel,Georgia,serif;color:var(--acc);display:block;margin-bottom:2px}
 .ritem p{margin:0;font-size:13.5px;line-height:1.45;white-space:pre-wrap}
 #musicframe iframe{border:0;border-radius:6px;display:block}
+
+#utaleov{position:fixed;inset:0;z-index:32;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;padding:12px}
+.ut-panel{width:min(640px,96vw);background:#050505;border:4px solid #fff;border-radius:4px;padding:16px;color:#fff;font-family:'Barlow',monospace,sans-serif;box-shadow:0 0 36px rgba(255,255,255,.18)}
+.ut-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.ut-box{position:relative;width:100%;height:320px;background:#000;border:4px solid #fff;overflow:hidden;touch-action:none}
+.ut-pad{display:grid;grid-template-columns:repeat(3,54px);gap:6px;justify-content:center;margin-top:10px}
+.ut-pad button{height:44px;background:#181818;border:2px solid #fff;color:#fff;font-weight:800}
+
 </style>
 </head>
 <body>
@@ -508,6 +516,7 @@ body.sys-universus #mini button.g{border-color:#4a4236}
 <div id="rulesov" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:25;overflow:auto;padding:14px">
   <div id="rulesbox" style="max-width:860px;margin:0 auto;background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:18px 22px;box-shadow:0 12px 40px rgba(0,0,0,.65)"></div>
 </div>
+<div id="utaleov" hidden><div class="ut-panel" id="utalebox"></div></div>
 <div id="ov" hidden><div id="sh"></div></div>
 <script src="/rules.js"></script>
 <script>
@@ -936,6 +945,8 @@ function connect(){
     else if(m.t==='vfx'){spawnVfx(m)}
     else if(m.t==='maps'){savedMaps=m.list||[];renderLib()}
     else if(m.t==='void_anim'){startVoidAnim(m.id,m.on)}
+    else if(m.t==='utale_start'){openUtaleGame(m)}
+    else if(m.t==='utale_hit'){if(m.r){logs.unshift(m.r);logs.length=Math.min(logs.length,40);renderLog()}}
     else if(m.t==='fuse_anim'){startFuseAnim(m)}
     else if(m.t==='full'){tokens=m.tokens.map(fix);tokens.forEach(setImg);if(!tokens.some(t=>t.id===sel))sel=null;ensureTokLoop();quick();rerender();draw()}
     else if(m.t==='state'){const dl=drag&&tokens.find(k=>k.id===drag),keep=dl&&{x:dl.x,y:dl.y},old=Object.fromEntries(tokens.map(t=>[t.id,t.s]));
@@ -1369,9 +1380,6 @@ function sheetU(t){
   if(t.id==='u5'){
     specBtns+=`<button class="u-specbtn fuse-btn" data-fuse-op="fuse"${dis}>💚 Fundir (Esme Ralda)</button>`;
   }
-  if(t.id==='u3'){
-    specBtns+=`<button class="u-specbtn" style="background:${s.disguiseOn?'#d97aa0':'#6b215c'}!important;color:#fff!important;border:2px solid #2b2620!important" data-toggle-disguise="1"${dis}>${s.disguiseOn?'🎭 Voltar ao Disfarce Humano':'😈 Revelar Forma Succubus'}</button>`;
-  }
   if(t.id==='u4'){
     specBtns+=`<button class="u-specbtn arsenal-btn" data-open-arsenal="1">🧬 Arsenal de Habilidades Absorvidas</button>`;
   }
@@ -1661,15 +1669,7 @@ $('ov').addEventListener('click',e=>{
     startVoidAnim(t.id,s.voidOn);
     patch(t,{sub:t.sub,c:t.c,hp:t.hp,max:t.max,s},1);draw();quick();rerender();return;
   }
-  if(d.toggleDisguise){
-    s.disguiseOn=!s.disguiseOn;
-    t.img=s.disguiseOn?'/img/u_ayo.png':'/img/u_ayo_humana.png';
-    t.sub=s.disguiseOn?'Forma Succubus':'Forma Humana';
-    t.c=s.disguiseOn?'#7a287b':'#d97aa0';
-    setImg(t);
-    tx({t:'img',id:t.id,data:t.img});
-    patch(t,{sub:t.sub,c:t.c,s},1);draw();quick();rerender();return;
-  }
+
   if(d.actPrimal!==undefined){
     const on=d.actPrimal==='1';
     if(on&&!s.primalOn){
@@ -1722,6 +1722,7 @@ $('ov').addEventListener('change',e=>{
 
 /* ----- histórico de rolagens ----- */
 function line(r){
+  if(r.u&&r.utaleHit){return `<div><b style="color:#ff4d5a">❤️ ${esc(r.n)}</b> · atingido na Alma por <b>${r.utaleHit}</b> de dano (${esc(r.p)})</div>`}
   if(r.u){const sg=r.mod<0?'−':'+',hi=r.hi+r.mod,sm=r.sum+r.mod;
     return `<div><b>${esc(r.n)}</b> · ${r.ini?'⚡ ':''}${esc(r.p)}: ${r.dice.length}d20 [${r.dice.map(d=>d.v===20?'<b class="ok">20</b>':d.v===1?'<b class="bad">1</b>':d.v).join(' · ')}] ${sg} ${Math.abs(r.mod)} → <b class="ok">${hi}</b>${r.dice.length>1?` <span class="mut">(maior dado) · soma ${sm}</span>`:''}${r.ini?' <small class="mut">(adicionado à iniciativa)</small>':''}</div>`}
   const t=cur(),ed=t&&can(t);
@@ -1860,6 +1861,9 @@ function renderLib(){
    ${uTheme==='arkano'?`<div class="row sm" style="margin-top:6px;padding-top:6px;border-top:1px dotted var(--line)">
      <button data-utree-open="1">✨ Abrir Melhorias da Base</button>
      <button class="${utree.vis?'':'g'}" data-utree-vis="${utree.vis?0:1}">${utree.vis?'👁️ Árvore visível p/ jogadores':'🙈 Árvore oculta (só mestre)'}</button>
+   </div>`:''}
+   ${uTheme==='herois'?`<div class="row sm" style="margin-top:6px;padding-top:6px;border-top:1px dotted var(--line)">
+     <button data-utale-open="1">❤️ Mecânica da Alma (Deltarune/Undertale)</button>
    </div>`:''}</div>`:'';
   el.innerHTML=`${themeBox}<div class="lib"><b>Tamanho do Grid (${COLS}×${ROWS})</b>
    <div class="row sm">${GRID_PRESETS.map(p=>`<button class="${curPreset&&curPreset.id===p.id?'':'g'}" data-gpre="${p.cols}:${p.rows}">${p.label}</button>`).join('')}</div>
@@ -2090,6 +2094,147 @@ $('utreeov').addEventListener('click',e=>{
   if(e.target.closest('[data-utree-reset]')){if(confirm('Resetar todos os aprimoramentos da árvore e ocultar os secretos?'))tx({t:'utree',op:'reset'});return}
   const nd=e.target.closest('[data-utree-node]');
   if(nd){tx({t:'utree',op:'toggle',nid:nd.dataset.utreeNode});return}
+});
+
+
+let utGame=null,utRaf=null,utKeys=new Set();
+const UT_PATTERNS=[
+  {id:'wolf',name:'🐺 Lobo Lunar (Investidas)'},
+  {id:'bats',name:'🦇 Enxame de Morcegos (Vampiro)'},
+  {id:'bones',name:'💀 Ossos Rítmicos (Azul & Branco)'},
+  {id:'vampire',name:'🧛 Garras Carmesim (Espiral)'}
+];
+function listOnlinePlayers(){
+  const raw=(($('who').textContent||'').replace(/^Na mesa:\s*/,'')).split(',').map(s=>s.trim()).filter(Boolean);
+  const players=raw.filter(x=>!/\(mestre\)$/i.test(x));
+  if(players.length)return players;
+  return [me&&me.name?me.name:'Mestre'];
+}
+function renderUtalePicker(selectedTarget,selectedPattern){
+  const box=$('utalebox');if(!box)return;
+  const opts=listOnlinePlayers();
+  const tgt=opts.includes(selectedTarget)?selectedTarget:opts[0];
+  const pat=selectedPattern||'wolf';
+  box.innerHTML=`<div class="ut-top">
+    <b style="font-size:18px;letter-spacing:.06em">❤️ MECÂNICA DA ALMA — DELTARUNE / UNDERTALE</b>
+    <button class="g" id="utclose">✕ Fechar</button>
+  </div>
+  <p class="mut" style="color:#d1d5db;margin:0 0 10px">Escolha quem vai desviar dos projéteis na caixa da Alma (se não houver jogadores online, o próprio mestre pode ser escolhido).</p>
+  <div class="row">
+    <label>Alvo: <select id="ut_tgt">${opts.map(p=>`<option${p===tgt?' selected':''}>${esc(p)}</option>`).join('')}</select></label>
+    <label>Ataque: <select id="ut_pat">${UT_PATTERNS.map(p=>`<option value="${p.id}"${p.id===pat?' selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+    <button id="ut_launch">▶ Iniciar Ataque</button>
+  </div>`;
+}
+function openUtaleGame(m){
+  const box=$('utalebox');if(!box)return;
+  $('utreeov').hidden=true;
+  $('utaleov').hidden=false;
+  const isTarget=me&&me.name===m.target;
+  const patObj=UT_PATTERNS.find(x=>x.id===m.pattern)||UT_PATTERNS[0];
+  utGame={
+    target:m.target,pattern:m.pattern||'wolf',isTarget,
+    hp:20,maxHp:20,inv:0,hits:0,
+    sx:260,sy:160,
+    bullets:[],t0:performance.now(),lastSpawn:0,
+    endAt:performance.now()+(m.dur||10)*1000,done:false
+  };
+  box.innerHTML=`<div class="ut-top">
+    <div><b>❤️ ${esc(m.target)}</b> · <span style="color:#fbbf24">${esc(patObj.name)}</span></div>
+    <div id="ut_hud" style="font-weight:800">HP 20/20 · 10s</div>
+    ${me&&me.gm?'<button class="g" id="utclose">✕ Fechar</button>':''}
+  </div>
+  <canvas id="ut_cv" class="ut-box" width="600" height="320"></canvas>
+  ${isTarget?`<div class="ut-pad">
+    <span></span><button data-udir="up">▲</button><span></span>
+    <button data-udir="left">◀</button><button data-udir="down">▼</button><button data-udir="right">▶</button>
+  </div><p class="mut" style="text-align:center;color:#9ca3af;margin:6px 0 0">Use WASD / Setas ou os botões para mover a Alma vermelha.</p>`
+  :`<p class="mut" style="text-align:center;color:#9ca3af;margin:8px 0 0">Observando <b>${esc(m.target)}</b> desviando do ataque...</p>`}`;
+  if(utRaf)cancelAnimationFrame(utRaf);
+  const loop=now=>{
+    if(!utGame)return;
+    const g=utGame,cv=$('ut_cv');if(!cv)return;
+    const c=cv.getContext('2d');
+    const rem=Math.max(0,Math.ceil((g.endAt-now)/1000));
+    if(g.isTarget&&!g.done){
+      const sp=3.8;
+      if(utKeys.has('ArrowLeft')||utKeys.has('KeyA')||utKeys.has('left'))g.sx-=sp;
+      if(utKeys.has('ArrowRight')||utKeys.has('KeyD')||utKeys.has('right'))g.sx+=sp;
+      if(utKeys.has('ArrowUp')||utKeys.has('KeyW')||utKeys.has('up'))g.sy-=sp;
+      if(utKeys.has('ArrowDown')||utKeys.has('KeyS')||utKeys.has('down'))g.sy+=sp;
+      g.sx=Math.max(14,Math.min(cv.width-14,g.sx));
+      g.sy=Math.max(14,Math.min(cv.height-14,g.sy));
+    }
+    if(!g.done&&now-g.lastSpawn>(g.pattern==='bones'?520:420)){
+      g.lastSpawn=now;
+      if(g.pattern==='wolf'){
+        const fromLeft=Math.random()<.5;
+        g.bullets.push({k:'wolf',x:fromLeft?-20:cv.width+20,y:30+Math.random()*(cv.height-60),vx:fromLeft?5.2:-5.2,vy:(Math.random()-.5)*1.2,r:12});
+      }else if(g.pattern==='bats'){
+        const y=24+Math.random()*(cv.height-48);
+        g.bullets.push({k:'bat',x:cv.width+16,y,vx:-4.2,vy:Math.sin(now*.01)*2.4,r:11});
+      }else if(g.pattern==='bones'){
+        const vertical=Math.random()<.5;
+        if(vertical)g.bullets.push({k:'bone',x:Math.random()<.5?16:cv.width-16,y:0,vx:0,vy:0,w:14,h:cv.height*.55,life:now+1400,armAt:now+650});
+        else g.bullets.push({k:'bone',x:cv.width+14,y:cv.height-48,vx:-4.8,vy:0,w:14,h:48});
+      }else{
+        const ang=now*.004+(g.bullets.length*.7);
+        g.bullets.push({k:'fang',x:cv.width/2,y:cv.height/2,vx:Math.cos(ang)*3.3,vy:Math.sin(ang)*3.3,r:9});
+      }
+    }
+    c.fillStyle='#000';c.fillRect(0,0,cv.width,cv.height);
+    if(g.inv>0)g.inv--;
+    for(let i=g.bullets.length-1;i>=0;i--){
+      const b=g.bullets[i];
+      if(b.k==='bone'&&b.life){
+        if(now>b.life){g.bullets.splice(i,1);continue}
+        const armed=now>=b.armAt;
+        c.fillStyle=armed?'#fff':'#38bdf8';
+        c.fillRect(b.x-b.w/2,b.y,b.w,b.h);
+        if(armed&&g.isTarget&&!g.done&&g.inv===0&&g.sx>b.x-b.w/2-8&&g.sx<b.x+b.w/2+8&&g.sy>b.y-8&&g.sy<b.y+b.h+8){
+          g.hp=Math.max(0,g.hp-3);g.hits++;g.inv=36;tx({t:'utale_hit',target:g.target,dmg:3});
+        }
+        continue;
+      }
+      b.x+=b.vx;b.y+=b.vy;
+      if(b.x<-40||b.x>cv.width+40||b.y<-40||b.y>cv.height+40){g.bullets.splice(i,1);continue}
+      c.fillStyle=b.k==='fang'?'#e11d48':b.k==='bat'?'#a855f7':'#f3f4f6';
+      c.beginPath();c.arc(b.x,b.y,b.r,0,7);c.fill();
+      if(g.isTarget&&!g.done&&g.inv===0&&Math.hypot(b.x-g.sx,b.y-g.sy)<b.r+7){
+        g.hp=Math.max(0,g.hp-3);g.hits++;g.inv=36;tx({t:'utale_hit',target:g.target,dmg:3});
+      }
+    }
+    // Alma vermelha (estilo Undertale / Deltarune)
+    if(!(g.inv>0&&Math.floor(g.inv/4)%2===0)){
+      c.save();c.translate(g.sx,g.sy);c.fillStyle='#ff1e2d';
+      c.beginPath();c.moveTo(0,8);c.bezierCurveTo(-11,-2,-11,-11,0,-5);c.bezierCurveTo(11,-11,11,-2,0,8);c.fill();c.restore();
+    }
+    const hud=$('ut_hud');if(hud)hud.textContent=`HP ${g.hp}/${g.maxHp} · ${rem}s`;
+    if(!g.done&&(rem<=0||g.hp<=0)){
+      g.done=true;
+      c.fillStyle='rgba(0,0,0,.72)';c.fillRect(0,0,cv.width,cv.height);
+      c.fillStyle='#fff';c.font='bold 22px Barlow,sans-serif';c.textAlign='center';
+      c.fillText(g.hp<=0?'ALMA ESTILHAÇADA!':'ATAQUE DESVIADO!',cv.width/2,cv.height/2-6);
+      c.font='14px Barlow,sans-serif';c.fillText(`Impactos sofridos: ${g.hits}`,cv.width/2,cv.height/2+20);
+      if(me&&me.gm){const top=$('utalebox').querySelector('.ut-top');if(top&&!top.querySelector('#utclose')){const btn=document.createElement('button');btn.id='utclose';btn.className='g';btn.textContent='✕ Fechar';top.appendChild(btn)}}
+      return;
+    }
+    utRaf=requestAnimationFrame(loop);
+  };
+  utRaf=requestAnimationFrame(loop);
+}
+window.addEventListener('keydown',e=>{if(utGame&&utGame.isTarget&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();utKeys.add(e.code)});
+window.addEventListener('keyup',e=>utKeys.delete(e.code));
+$('lib').addEventListener('click',e=>{if(e.target.closest('[data-utale-open]')&&me&&me.gm){$('utaleov').hidden=false;utGame=null;renderUtalePicker()}});
+$('utaleov').addEventListener('click',e=>{
+  if(e.target===$('utaleov')||e.target.id==='utclose'){$('utaleov').hidden=true;utGame=null;if(utRaf)cancelAnimationFrame(utRaf);return}
+  if(e.target.id==='ut_launch'&&me&&me.gm){
+    tx({t:'utale_start',target:$('ut_tgt').value,pattern:$('ut_pat').value,dur:10});
+  }
+  const pad=e.target.closest('[data-udir]');
+  if(pad&&utGame&&utGame.isTarget){
+    const d=pad.dataset.udir;utKeys.add(d);setTimeout(()=>utKeys.delete(d),140);
+  }
 });
 
 setMob();connect();
