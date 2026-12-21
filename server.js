@@ -5,7 +5,7 @@ const { presets, STD, CREATURES } = require('./chars');
 const U = require('./universus');
 
 const PORT = process.env.PORT || 3000;
-const BUILD = '2026-12-21.2';   // aparece no topo do site: confirma qual versão está rodando
+const BUILD = '2026-12-21.3';   // aparece no topo do site: confirma qual versão está rodando
 const GM_PASSWORD = process.env.GM_PASSWORD || 'mestre';
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const SYSF = { ordem: { file: path.join(DATA_DIR, 'state.json'), docs: path.join(DATA_DIR, 'docs') }, universus: { file: path.join(DATA_DIR, 'state-universus.json'), docs: path.join(DATA_DIR, 'docs-universus') } };
@@ -322,9 +322,10 @@ wss.on('connection', ws => {
       case 'utale_start': {
         if (!gm || SYS !== 'universus') return;
         const target = str(m.target, 30) || ws.me.name;
-        const pattern = ['wolf', 'bats', 'bones', 'vampire'].includes(m.pattern) ? m.pattern : 'wolf';
-        const dur = clamp(m.dur, 5, 25) || 10;
-        bcast({ t: 'utale_start', target, pattern, dur, by: ws.me.name });
+        const pattern = ['wolf', 'bats', 'bones', 'vampire', 'blaster', 'slash', 'explosion', 'kris', 'susie', 'ralsei'].includes(m.pattern) ? m.pattern : 'wolf';
+        const diff = ['easy', 'medium', 'hard'].includes(m.diff) ? m.diff : 'medium';
+        const dur = clamp(m.dur, 5, 25) || 11;
+        bcast({ t: 'utale_start', target, pattern, diff, dur, by: ws.me.name });
         break; }
       case 'utale_hit': {
         if (SYS !== 'universus') return;

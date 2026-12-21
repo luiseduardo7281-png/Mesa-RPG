@@ -2098,11 +2098,22 @@ $('utreeov').addEventListener('click',e=>{
 
 
 let utGame=null,utRaf=null,utKeys=new Set();
+const UT_DIFF={
+  easy:{label:'Fácil',spd:0.75,rate:1.25,dmg:2,inv:44},
+  medium:{label:'Médio',spd:1.0,rate:1.0,dmg:3,inv:36},
+  hard:{label:'Difícil',spd:1.35,rate:0.72,dmg:5,inv:26}
+};
 const UT_PATTERNS=[
-  {id:'wolf',name:'🐺 Lobo Lunar (Investidas)'},
-  {id:'bats',name:'🦇 Enxame de Morcegos (Vampiro)'},
-  {id:'bones',name:'💀 Ossos Rítmicos (Azul & Branco)'},
-  {id:'vampire',name:'🧛 Garras Carmesim (Espiral)'}
+  {id:'wolf',name:'🐺 Lobo Lunar (Investidas)',diff:'medium'},
+  {id:'bats',name:'🦇 Enxame de Morcegos (Vampiro)',diff:'easy'},
+  {id:'bones',name:'💀 Ossos Rítmicos (Azul & Branco)',diff:'medium'},
+  {id:'vampire',name:'🧛 Garras Carmesim (Espiral)',diff:'hard'},
+  {id:'blaster',name:'⚡ Gaster Blaster (Feixe Laser)',diff:'hard'},
+  {id:'slash',name:'🗡️ Cortes Cruzados (Lâminas)',diff:'medium'},
+  {id:'explosion',name:'💥 Núcleo Instável (Explosões)',diff:'hard'},
+  {id:'kris',name:'⚔️ Kris · Corte da Alma (Deltarune)',diff:'medium'},
+  {id:'susie',name:'🪓 Susie · Rude Buster (Deltarune)',diff:'hard'},
+  {id:'ralsei',name:'🧣 Ralsei · Cachecol Espiral (Deltarune)',diff:'easy'}
 ];
 function listOnlinePlayers(){
   const raw=(($('who').textContent||'').replace(/^Na mesa:\s*/,'')).split(',').map(s=>s.trim()).filter(Boolean);
@@ -2110,21 +2121,36 @@ function listOnlinePlayers(){
   if(players.length)return players;
   return [me&&me.name?me.name:'Mestre'];
 }
-function renderUtalePicker(selectedTarget,selectedPattern){
+function renderUtalePicker(selectedTarget,selectedPattern,selectedDiff){
   const box=$('utalebox');if(!box)return;
   const opts=listOnlinePlayers();
   const tgt=opts.includes(selectedTarget)?selectedTarget:opts[0];
-  const pat=selectedPattern||'wolf';
+  const pat=selectedPattern||'blaster';
+  const diff=selectedDiff||(UT_PATTERNS.find(x=>x.id===pat)?.diff)||'medium';
   box.innerHTML=`<div class="ut-top">
     <b style="font-size:18px;letter-spacing:.06em">❤️ MECÂNICA DA ALMA — DELTARUNE / UNDERTALE</b>
     <button class="g" id="utclose">✕ Fechar</button>
   </div>
-  <p class="mut" style="color:#d1d5db;margin:0 0 10px">Escolha quem vai desviar dos projéteis na caixa da Alma (se não houver jogadores online, o próprio mestre pode ser escolhido).</p>
-  <div class="row">
+  <p class="mut" style="color:#d1d5db;margin:0 0 10px">Escolha o alvo, o padrão de ataque (lasers, cortes, explosões, monstros ou protagonistas de Deltarune) e a dificuldade.</p>
+  <div class="row" style="flex-wrap:wrap">
     <label>Alvo: <select id="ut_tgt">${opts.map(p=>`<option${p===tgt?' selected':''}>${esc(p)}</option>`).join('')}</select></label>
-    <label>Ataque: <select id="ut_pat">${UT_PATTERNS.map(p=>`<option value="${p.id}"${p.id===pat?' selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+    <label>Ataque: <select id="ut_pat">${UT_PATTERNS.map(p=>`<option value="${p.id}" data-diff="${p.diff}"${p.id===pat?' selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+    <label>Dificuldade: <select id="ut_diff">${Object.entries(UT_DIFF).map(([k,v])=>`<option value="${k}"${k===diff?' selected':''}>${v.label}</option>`).join('')}</select></label>
     <button id="ut_launch">▶ Iniciar Ataque</button>
   </div>`;
+}
+function drawHeart(c,x,y,color='#ff1e2d'){
+  c.save();c.translate(x,y);c.fillStyle=color;
+  c.beginPath();c.moveTo(0,8);c.bezierCurveTo(-11,-2,-11,-11,0,-5);c.bezierCurveTo(11,-11,11,-2,0,8);c.fill();c.restore();
+}
+function drawBlasterSkull(c,x,y,ang,charge){
+  c.save();c.translate(x,y);c.rotate(ang);
+  c.fillStyle='#f8fafc';c.strokeStyle='#0f172a';c.lineWidth=2;
+  c.beginPath();c.roundRect(-18,-14,36,26,8);c.fill();c.stroke();
+  c.fillStyle=charge>0.65?'#38bdf8':'#0f172a';
+  c.beginPath();c.arc(-7,-2,4.5,0,7);c.arc(7,-2,4.5,0,7);c.fill();
+  c.fillRect(-10,7,20,5);
+  c.restore();
 }
 function openUtaleGame(m){
   const box=$('utalebox');if(!box)return;
@@ -2132,16 +2158,19 @@ function openUtaleGame(m){
   $('utaleov').hidden=false;
   const isTarget=me&&me.name===m.target;
   const patObj=UT_PATTERNS.find(x=>x.id===m.pattern)||UT_PATTERNS[0];
+  const diffKey=UT_DIFF[m.diff]?m.diff:(patObj.diff||'medium');
+  const diffCfg=UT_DIFF[diffKey];
   utGame={
-    target:m.target,pattern:m.pattern||'wolf',isTarget,
+    target:m.target,pattern:patObj.id,diffKey,diffCfg,isTarget,
     hp:20,maxHp:20,inv:0,hits:0,
-    sx:260,sy:160,
-    bullets:[],t0:performance.now(),lastSpawn:0,
-    endAt:performance.now()+(m.dur||10)*1000,done:false
+    sx:300,sy:160,
+    bullets:[],beams:[],slashes:[],explosions:[],
+    t0:performance.now(),lastSpawn:0,
+    endAt:performance.now()+(m.dur||11)*1000,done:false
   };
   box.innerHTML=`<div class="ut-top">
-    <div><b>❤️ ${esc(m.target)}</b> · <span style="color:#fbbf24">${esc(patObj.name)}</span></div>
-    <div id="ut_hud" style="font-weight:800">HP 20/20 · 10s</div>
+    <div><b>❤️ ${esc(m.target)}</b> · <span style="color:#fbbf24">${esc(patObj.name)}</span> <span style="padding:1px 7px;border:1px solid #fff;border-radius:4px;font-size:12px">${diffCfg.label}</span></div>
+    <div id="ut_hud" style="font-weight:800">HP 20/20 · 11s</div>
     ${me&&me.gm?'<button class="g" id="utclose">✕ Fechar</button>':''}
   </div>
   <canvas id="ut_cv" class="ut-box" width="600" height="320"></canvas>
@@ -2149,15 +2178,28 @@ function openUtaleGame(m){
     <span></span><button data-udir="up">▲</button><span></span>
     <button data-udir="left">◀</button><button data-udir="down">▼</button><button data-udir="right">▶</button>
   </div><p class="mut" style="text-align:center;color:#9ca3af;margin:6px 0 0">Use WASD / Setas ou os botões para mover a Alma vermelha.</p>`
-  :`<p class="mut" style="text-align:center;color:#9ca3af;margin:8px 0 0">Observando <b>${esc(m.target)}</b> desviando do ataque...</p>`}`;
+  :`<p class="mut" style="text-align:center;color:#9ca3af;margin:8px 0 0">Observando <b>${esc(m.target)}</b> desviando do ataque (${diffCfg.label})...</p>`}`;
   if(utRaf)cancelAnimationFrame(utRaf);
+
+  const hurt=()=>{
+    const g=utGame;
+    if(!g||!g.isTarget||g.done||g.inv>0)return;
+    g.hp=Math.max(0,g.hp-g.diffCfg.dmg);
+    g.hits++;
+    g.inv=g.diffCfg.inv;
+    tx({t:'utale_hit',target:g.target,dmg:g.diffCfg.dmg});
+  };
+
   const loop=now=>{
     if(!utGame)return;
     const g=utGame,cv=$('ut_cv');if(!cv)return;
     const c=cv.getContext('2d');
     const rem=Math.max(0,Math.ceil((g.endAt-now)/1000));
+    const spMult=g.diffCfg.spd;
+    const spawnMs=(g.pattern==='blaster'||g.pattern==='explosion'?980:520)*g.diffCfg.rate;
+
     if(g.isTarget&&!g.done){
-      const sp=3.8;
+      const sp=4.0;
       if(utKeys.has('ArrowLeft')||utKeys.has('KeyA')||utKeys.has('left'))g.sx-=sp;
       if(utKeys.has('ArrowRight')||utKeys.has('KeyD')||utKeys.has('right'))g.sx+=sp;
       if(utKeys.has('ArrowUp')||utKeys.has('KeyW')||utKeys.has('up'))g.sy-=sp;
@@ -2165,25 +2207,119 @@ function openUtaleGame(m){
       g.sx=Math.max(14,Math.min(cv.width-14,g.sx));
       g.sy=Math.max(14,Math.min(cv.height-14,g.sy));
     }
-    if(!g.done&&now-g.lastSpawn>(g.pattern==='bones'?520:420)){
+
+    if(!g.done&&now-g.lastSpawn>spawnMs){
       g.lastSpawn=now;
       if(g.pattern==='wolf'){
         const fromLeft=Math.random()<.5;
-        g.bullets.push({k:'wolf',x:fromLeft?-20:cv.width+20,y:30+Math.random()*(cv.height-60),vx:fromLeft?5.2:-5.2,vy:(Math.random()-.5)*1.2,r:12});
+        g.bullets.push({k:'wolf',x:fromLeft?-20:cv.width+20,y:30+Math.random()*(cv.height-60),vx:(fromLeft?5.2:-5.2)*spMult,vy:(Math.random()-.5)*1.2,r:12});
       }else if(g.pattern==='bats'){
         const y=24+Math.random()*(cv.height-48);
-        g.bullets.push({k:'bat',x:cv.width+16,y,vx:-4.2,vy:Math.sin(now*.01)*2.4,r:11});
+        g.bullets.push({k:'bat',x:cv.width+16,y,vx:-4.2*spMult,vy:Math.sin(now*.01)*2.4,r:11});
       }else if(g.pattern==='bones'){
-        const vertical=Math.random()<.5;
-        if(vertical)g.bullets.push({k:'bone',x:Math.random()<.5?16:cv.width-16,y:0,vx:0,vy:0,w:14,h:cv.height*.55,life:now+1400,armAt:now+650});
-        else g.bullets.push({k:'bone',x:cv.width+14,y:cv.height-48,vx:-4.8,vy:0,w:14,h:48});
-      }else{
+        if(Math.random()<.5)g.bullets.push({k:'bone',x:Math.random()<.5?44:cv.width-44,y:0,vx:0,vy:0,w:16,h:cv.height*.62,life:now+1450,armAt:now+680});
+        else g.bullets.push({k:'bone',x:cv.width+16,y:cv.height-54,vx:-4.8*spMult,vy:0,w:16,h:54});
+      }else if(g.pattern==='vampire'){
         const ang=now*.004+(g.bullets.length*.7);
-        g.bullets.push({k:'fang',x:cv.width/2,y:cv.height/2,vx:Math.cos(ang)*3.3,vy:Math.sin(ang)*3.3,r:9});
+        g.bullets.push({k:'fang',x:cv.width/2,y:cv.height/2,vx:Math.cos(ang)*3.3*spMult,vy:Math.sin(ang)*3.3*spMult,r:9});
+      }else if(g.pattern==='blaster'){
+        const horiz=Math.random()<.5;
+        const pos=horiz?(40+Math.random()*(cv.height-80)):(60+Math.random()*(cv.width-120));
+        g.beams.push({horiz,pos,t0:now,chargeMs:650,fireMs:520,thick:34});
+      }else if(g.pattern==='slash'){
+        const cx=60+Math.random()*(cv.width-120),cy=40+Math.random()*(cv.height-80);
+        const ang=(Math.random()-.5)*1.4;
+        g.slashes.push({x:cx,y:cy,ang,len:190,t0:now,warnMs:580,activeMs:320,color:'#f8fafc'});
+      }else if(g.pattern==='explosion'){
+        const ex=45+Math.random()*(cv.width-90),ey=40+Math.random()*(cv.height-80);
+        g.explosions.push({x:ex,y:ey,r:68,t0:now,warnMs:780,blastMs:360,color:'#fb923c'});
+      }else if(g.pattern==='kris'){
+        // Kris: Corte da Alma em X / lâminas ciano velozes
+        const cx=g.sx+(Math.random()-.5)*70,cy=g.sy+(Math.random()-.5)*50;
+        g.slashes.push({x:cx,y:cy,ang:Math.PI/4,len:160,t0:now,warnMs:520,activeMs:300,color:'#38bdf8'});
+        g.slashes.push({x:cx,y:cy,ang:-Math.PI/4,len:160,t0:now+120,warnMs:520,activeMs:300,color:'#7dd3fc'});
+      }else if(g.pattern==='susie'){
+        // Susie: Rude Buster (projétil rosa/roxo em arco + explosão de impacto)
+        const y=36+Math.random()*(cv.height-72);
+        g.bullets.push({k:'buster',x:cv.width+20,y,vx:-6.1*spMult,vy:Math.sin(now*.008)*1.8,r:18});
+      }else if(g.pattern==='ralsei'){
+        // Ralsei: Cachecol Espiral (anéis verdes suaves que avançam em onda)
+        const y=35+Math.random()*(cv.height-70);
+        g.bullets.push({k:'scarf',x:-18,y,vx:3.9*spMult,vy:Math.cos(now*.007)*2.2,r:13});
       }
     }
+
     c.fillStyle='#000';c.fillRect(0,0,cv.width,cv.height);
     if(g.inv>0)g.inv--;
+
+    // Feixes Laser (Gaster Blasters)
+    for(let i=g.beams.length-1;i>=0;i--){
+      const b=g.beams[i],el=now-b.t0;
+      if(el>b.chargeMs+b.fireMs){g.beams.splice(i,1);continue}
+      const firing=el>=b.chargeMs;
+      c.save();
+      if(!firing){
+        c.strokeStyle='rgba(56,189,248,0.55)';c.setLineDash([8,6]);c.lineWidth=2;
+        c.beginPath();
+        if(b.horiz){c.moveTo(0,b.pos);c.lineTo(cv.width,b.pos)}
+        else{c.moveTo(b.pos,0);c.lineTo(b.pos,cv.height)}
+        c.stroke();c.setLineDash([]);
+        if(b.horiz)drawBlasterSkull(c,24,b.pos,0,el/b.chargeMs);
+        else drawBlasterSkull(c,b.pos,24,Math.PI/2,el/b.chargeMs);
+      }else{
+        c.fillStyle='rgba(56,189,248,0.35)';
+        if(b.horiz)c.fillRect(0,b.pos-b.thick,cv.width,b.thick*2);
+        else c.fillRect(b.pos-b.thick,0,b.thick*2,cv.height);
+        c.fillStyle='#ffffff';
+        if(b.horiz)c.fillRect(0,b.pos-10,cv.width,20);
+        else c.fillRect(b.pos-10,0,20,cv.height);
+        const hit=b.horiz?Math.abs(g.sy-b.pos)<b.thick*0.72:Math.abs(g.sx-b.pos)<b.thick*0.72;
+        if(hit)hurt();
+      }
+      c.restore();
+    }
+
+    // Cortes Cruzados (Slash / Kris)
+    for(let i=g.slashes.length-1;i>=0;i--){
+      const s=g.slashes[i],el=now-s.t0;
+      if(el>s.warnMs+s.activeMs){g.slashes.splice(i,1);continue}
+      const active=el>=s.warnMs;
+      const dx=Math.cos(s.ang)*s.len/2,dy=Math.sin(s.ang)*s.len/2;
+      c.save();
+      c.strokeStyle=active?(s.color||'#fff'):'rgba(248,250,252,0.32)';
+      c.lineWidth=active?8:2;
+      if(!active)c.setLineDash([6,6]);
+      c.beginPath();c.moveTo(s.x-dx,s.y-dy);c.lineTo(s.x+dx,s.y+dy);c.stroke();
+      c.restore();
+      if(active){
+        const px=g.sx-s.x,py=g.sy-s.y,ux=Math.cos(s.ang),uy=Math.sin(s.ang);
+        const proj=px*ux+py*uy,perp=Math.abs(-px*uy+py*ux);
+        if(Math.abs(proj)<=s.len/2&&perp<13)hurt();
+      }
+    }
+
+    // Explosões em Área
+    for(let i=g.explosions.length-1;i>=0;i--){
+      const ex=g.explosions[i],el=now-ex.t0;
+      if(el>ex.warnMs+ex.blastMs){g.explosions.splice(i,1);continue}
+      const blast=el>=ex.warnMs;
+      c.save();
+      if(!blast){
+        const pr=Math.min(1,el/ex.warnMs);
+        c.strokeStyle='rgba(251,146,60,0.85)';c.lineWidth=2;
+        c.beginPath();c.arc(ex.x,ex.y,ex.r,0,7);c.stroke();
+        c.fillStyle='rgba(251,146,60,0.16)';
+        c.beginPath();c.arc(ex.x,ex.y,ex.r*pr,0,7);c.fill();
+      }else{
+        const grad=c.createRadialGradient(ex.x,ex.y,4,ex.x,ex.y,ex.r);
+        grad.addColorStop(0,'#fff7ed');grad.addColorStop(0.5,'#fb923c');grad.addColorStop(1,'rgba(220,38,38,0)');
+        c.fillStyle=grad;c.beginPath();c.arc(ex.x,ex.y,ex.r,0,7);c.fill();
+        if(Math.hypot(g.sx-ex.x,g.sy-ex.y)<ex.r-4)hurt();
+      }
+      c.restore();
+    }
+
+    // Projéteis (Lobos, Morcegos, Ossos, Presas, Rude Buster, Cachecol)
     for(let i=g.bullets.length-1;i>=0;i--){
       const b=g.bullets[i];
       if(b.k==='bone'&&b.life){
@@ -2191,31 +2327,32 @@ function openUtaleGame(m){
         const armed=now>=b.armAt;
         c.fillStyle=armed?'#fff':'#38bdf8';
         c.fillRect(b.x-b.w/2,b.y,b.w,b.h);
-        if(armed&&g.isTarget&&!g.done&&g.inv===0&&g.sx>b.x-b.w/2-8&&g.sx<b.x+b.w/2+8&&g.sy>b.y-8&&g.sy<b.y+b.h+8){
-          g.hp=Math.max(0,g.hp-3);g.hits++;g.inv=36;tx({t:'utale_hit',target:g.target,dmg:3});
-        }
+        if(armed&&g.sx>b.x-b.w/2-8&&g.sx<b.x+b.w/2+8&&g.sy>b.y-8&&g.sy<b.y+b.h+8)hurt();
         continue;
       }
       b.x+=b.vx;b.y+=b.vy;
       if(b.x<-40||b.x>cv.width+40||b.y<-40||b.y>cv.height+40){g.bullets.splice(i,1);continue}
-      c.fillStyle=b.k==='fang'?'#e11d48':b.k==='bat'?'#a855f7':'#f3f4f6';
-      c.beginPath();c.arc(b.x,b.y,b.r,0,7);c.fill();
-      if(g.isTarget&&!g.done&&g.inv===0&&Math.hypot(b.x-g.sx,b.y-g.sy)<b.r+7){
-        g.hp=Math.max(0,g.hp-3);g.hits++;g.inv=36;tx({t:'utale_hit',target:g.target,dmg:3});
+      if(b.k==='buster'){
+        c.strokeStyle='#e879f9';c.lineWidth=4;c.beginPath();c.arc(b.x,b.y,b.r,0,7);c.stroke();
+        c.fillStyle='#a21caf';c.beginPath();c.arc(b.x,b.y,b.r*.55,0,7);c.fill();
+      }else if(b.k==='scarf'){
+        c.strokeStyle='#4ade80';c.lineWidth=4;c.beginPath();c.arc(b.x,b.y,b.r,0,7);c.stroke();
+        c.fillStyle='rgba(74,222,128,.25)';c.beginPath();c.arc(b.x,b.y,b.r*.5,0,7);c.fill();
+      }else{
+        c.fillStyle=b.k==='fang'?'#e11d48':b.k==='bat'?'#a855f7':'#f3f4f6';
+        c.beginPath();c.arc(b.x,b.y,b.r,0,7);c.fill();
       }
+      if(Math.hypot(b.x-g.sx,b.y-g.sy)<b.r+7)hurt();
     }
-    // Alma vermelha (estilo Undertale / Deltarune)
-    if(!(g.inv>0&&Math.floor(g.inv/4)%2===0)){
-      c.save();c.translate(g.sx,g.sy);c.fillStyle='#ff1e2d';
-      c.beginPath();c.moveTo(0,8);c.bezierCurveTo(-11,-2,-11,-11,0,-5);c.bezierCurveTo(11,-11,11,-2,0,8);c.fill();c.restore();
-    }
+
+    if(!(g.inv>0&&Math.floor(g.inv/4)%2===0))drawHeart(c,g.sx,g.sy,'#ff1e2d');
     const hud=$('ut_hud');if(hud)hud.textContent=`HP ${g.hp}/${g.maxHp} · ${rem}s`;
     if(!g.done&&(rem<=0||g.hp<=0)){
       g.done=true;
-      c.fillStyle='rgba(0,0,0,.72)';c.fillRect(0,0,cv.width,cv.height);
+      c.fillStyle='rgba(0,0,0,.74)';c.fillRect(0,0,cv.width,cv.height);
       c.fillStyle='#fff';c.font='bold 22px Barlow,sans-serif';c.textAlign='center';
       c.fillText(g.hp<=0?'ALMA ESTILHAÇADA!':'ATAQUE DESVIADO!',cv.width/2,cv.height/2-6);
-      c.font='14px Barlow,sans-serif';c.fillText(`Impactos sofridos: ${g.hits}`,cv.width/2,cv.height/2+20);
+      c.font='14px Barlow,sans-serif';c.fillText(`Impactos sofridos: ${g.hits} (${g.diffCfg.label})`,cv.width/2,cv.height/2+20);
       if(me&&me.gm){const top=$('utalebox').querySelector('.ut-top');if(top&&!top.querySelector('#utclose')){const btn=document.createElement('button');btn.id='utclose';btn.className='g';btn.textContent='✕ Fechar';top.appendChild(btn)}}
       return;
     }
@@ -2226,10 +2363,17 @@ function openUtaleGame(m){
 window.addEventListener('keydown',e=>{if(utGame&&utGame.isTarget&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();utKeys.add(e.code)});
 window.addEventListener('keyup',e=>utKeys.delete(e.code));
 $('lib').addEventListener('click',e=>{if(e.target.closest('[data-utale-open]')&&me&&me.gm){$('utaleov').hidden=false;utGame=null;renderUtalePicker()}});
+$('utaleov').addEventListener('change',e=>{
+  if(e.target&&e.target.id==='ut_pat'){
+    const opt=e.target.selectedOptions[0];
+    const d=opt&&opt.dataset&&opt.dataset.diff;
+    if(d&&$('ut_diff'))$('ut_diff').value=d;
+  }
+});
 $('utaleov').addEventListener('click',e=>{
   if(e.target===$('utaleov')||e.target.id==='utclose'){$('utaleov').hidden=true;utGame=null;if(utRaf)cancelAnimationFrame(utRaf);return}
   if(e.target.id==='ut_launch'&&me&&me.gm){
-    tx({t:'utale_start',target:$('ut_tgt').value,pattern:$('ut_pat').value,dur:10});
+    tx({t:'utale_start',target:$('ut_tgt').value,pattern:$('ut_pat').value,diff:$('ut_diff').value,dur:11});
   }
   const pad=e.target.closest('[data-udir]');
   if(pad&&utGame&&utGame.isTarget){
