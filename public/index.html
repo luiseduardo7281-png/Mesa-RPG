@@ -394,6 +394,23 @@ body.sys-universus #sh.ut-stellar input,body.sys-universus #sh.ut-stellar select
 body.sys-universus #sh.ut-stellar button.g{background:#0f1921;color:#9de8f5;border-color:#1e6e7d;box-shadow:none}
 body.sys-universus #sh.ut-stellar #rb{background:#090d12;border-top-color:#28c3d4;color:#d8f6ff}
 
+
+/* ============ RPG UNIVERSUS: Perícias, Habilidades e Magias em Quadradinhos (Grid) ============ */
+body.sys-universus #sh .u-tilegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px;margin-top:6px}
+body.sys-universus #sh .u-tilegrid.wide{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+body.sys-universus #sh .u-sktile{display:flex;flex-direction:column;gap:4px;padding:8px;border:1.5px solid var(--line);border-radius:6px;background:rgba(255,255,255,.45);box-shadow:0 2px 6px rgba(0,0,0,.08);min-width:0}
+body.sys-universus #sh .u-sktile .u-sktop{display:flex;gap:4px;align-items:center}
+body.sys-universus #sh .u-sktile .u-sktop input{flex:1;min-width:0;font-weight:700;font-size:13px;padding:2px 4px}
+body.sys-universus #sh .u-sktile .u-skmid{display:flex;gap:4px;align-items:center;font-size:12px}
+body.sys-universus #sh .u-sktile .u-skmid input.ua{flex:1;min-width:0;font-size:11px;padding:1px 4px;text-transform:uppercase}
+body.sys-universus #sh .u-sktile .u-skmid input.uv{width:54px;text-align:center;font-size:12px;padding:1px 3px}
+body.sys-universus #sh .u-sktile .u-skbot{display:flex;gap:6px;align-items:center;justify-content:space-between;margin-top:2px}
+body.sys-universus #sh .u-sktile .utot{font:800 16px Cinzel,Georgia,serif;color:var(--acc)}
+body.sys-universus #sh .u-sktile button{padding:2px 8px!important;font-size:11.5px!important}
+body.sys-universus #sh .u-tilegrid .card{margin:0;display:flex;flex-direction:column;height:100%}
+body.sys-universus #sh .u-tilegrid .card textarea{flex:1;min-height:84px;font-size:12.5px}
+body.sys-universus #sh.ut-arkano .u-sktile,body.sys-universus #sh.ut-stellar .u-sktile,body.sys-universus #sh.void-theme .u-sktile{background:rgba(15,20,38,.78)}
+
 /* ============ ESTRUTURAS ÚNICAS DE FICHA POR IDENTIDADE (UNIVERSUS) ============ */
 /* Kombate Arkano: Círculo Rúnico Místico ao redor dos 6 atributos */
 body.sys-universus #sh.ut-arkano .u-star{border-radius:50%;background:radial-gradient(circle,rgba(159,177,245,.14) 0%,rgba(37,42,87,.35) 62%,rgba(12,15,30,.1) 100%);box-shadow:inset 0 0 24px rgba(159,177,245,.25)}
@@ -1493,11 +1510,11 @@ function sheetU(t){
     <div class="row sm"><span class="mut">PV máx</span><input data-tk="max" type="number" min="1" style="width:66px" value="${t.max}"${dis}><span class="mut">SAN máx</span><input data-p="san.1" data-num="1" type="number" style="width:58px" value="${s.san[1]}"${dis}><span class="mut">PE máx</span><input data-p="pe.1" data-num="1" type="number" style="width:58px" value="${s.pe[1]}"${dis}><span class="mut">PM máx</span><input data-p="pm.1" data-num="1" type="number" style="width:58px" value="${s.pm[1]}"${dis}></div>
     <div class="ugrid" style="margin-top:8px">${nfld('Nível','lv')}${nfld('Créditos','cred')}${nfld('PAs','pa')}${fld('Gênero','gen',s.gen)}${fld('Talento','tal',s.tal)}${fld('Deuses','deu',s.deu)}${fld('Defesa','def',s.def,2)}${fld('Esquiva','esq',s.esq)}${fld('Iniciativa (bônus)','ini',s.ini||'')}${fld('Movimento','mov',s.mov)}${fld('RD','rd',s.rd,3)}</div>`;
 
-  const skl=s.sk.map((k,i)=>{const ai=attrIdx(k.a),tot=(ai>=0?s.at[ai]:0)+numSum(k.v);
-    return `<div class="usk"><div class="un"><input data-p="sk.${i}.n" data-r="1" value="${E(k.n)}"${dis}><input class="ua" data-p="sk.${i}.a" data-r="1" value="${E(k.a)}" placeholder="atributo"${dis}></div><input class="uv" data-p="sk.${i}.v" data-r="1" value="${E(k.v)}" title="Pontos (pode somar: 5+3+5)"${dis}><b class="utot" title="atributo + pontos">${tot>=0?'+':''}${tot}</b><button data-ur="s:${i}"${dis}>Rolar</button>${ed?`<button class="x" data-del="sk.${i}">✕</button>`:'<span></span>'}</div>`}).join('')+(ed?'<div class="row"><button class="g" data-uadd="sk">+ Perícia</button></div>':'');
+  const skl=`<div class="u-tilegrid">`+s.sk.map((k,i)=>{const ai=attrIdx(k.a),tot=(ai>=0?s.at[ai]:0)+numSum(k.v);
+    return `<div class="u-sktile"><div class="u-sktop"><input data-p="sk.${i}.n" data-r="1" value="${E(k.n)}"${dis}>${ed?`<button class="x" data-del="sk.${i}">✕</button>`:''}</div><div class="u-skmid"><input class="ua" data-p="sk.${i}.a" data-r="1" value="${E(k.a)}" placeholder="ATR"${dis}><input class="uv" data-p="sk.${i}.v" data-r="1" value="${E(k.v)}" title="Pontos (pode somar: 5+3+5)"${dis}></div><div class="u-skbot"><b class="utot" title="atributo + pontos">${tot>=0?'+':''}${tot}</b><button data-ur="s:${i}"${dis}>Rolar</button></div></div>`}).join('')+`</div>`+(ed?'<div class="row"><button class="g" data-uadd="sk">+ Perícia</button></div>':'');
 
   const habs=UGR.map((gn,g)=>{const it=s.ab.map((a,i)=>({a,i})).filter(x=>x.a.g===g);
-    return `<div class="gh">${gn}</div>`+(it.map(({a,i})=>`<div class="card"><div class="ch"><input class="ct" data-p="ab.${i}.n" value="${E(a.n)}"${dis}>${ed?`<button class="x" data-del="ab.${i}">✕</button>`:''}</div><textarea data-p="ab.${i}.t" style="height:${thh(a.t)}px"${dis}>${E(a.t)}</textarea></div>`).join('')||'<p class="mut">—</p>')+(ed?`<div class="row"><button class="g" data-uadd="ab:${g}">+ Habilidade</button></div>`:'')}).join('');
+    return `<div class="gh">${gn}</div>`+(it.length?`<div class="u-tilegrid wide">`+it.map(({a,i})=>`<div class="card"><div class="ch"><input class="ct" data-p="ab.${i}.n" value="${E(a.n)}"${dis}>${ed?`<button class="x" data-del="ab.${i}">✕</button>`:''}</div><textarea data-p="ab.${i}.t" style="height:${thh(a.t)}px"${dis}>${E(a.t)}</textarea></div>`).join('')+`</div>`:'<p class="mut">—</p>')+(ed?`<div class="row"><button class="g" data-uadd="ab:${g}">+ Habilidade</button></div>`:'')}).join('');
 
   const inv=`<div class="row"><b class="mut">Inventário</b><input data-p="cap" value="${E(s.cap)}" placeholder="0/0" style="width:80px"${dis}></div>`
     +s.eq.map((q,i)=>`<div class="card eq"><div class="ch"><input class="ct" data-p="eq.${i}.n" value="${E(q.n)}"${dis}><select data-p="eq.${i}.k" data-r="1"${dis}><option value="arma"${q.k==='arma'?' selected':''}>Arma</option><option value="item"${q.k==='item'?' selected':''}>Item</option></select>${ed?`<button class="x" data-del="eq.${i}">✕</button>`:''}</div>${q.k==='arma'?`<div class="ugrid">${fld('Dano','eq.'+i+'.dm',q.dm,2)}${fld('Crítico','eq.'+i+'.cr',q.cr)}${fld('Tipo','eq.'+i+'.tp',q.tp)}${fld('Modificação','eq.'+i+'.md',q.md,2)}</div>`:''}<textarea data-p="eq.${i}.t" style="height:${thh(q.t)}px" placeholder="Descrição"${dis}>${E(q.t)}</textarea></div>`).join('')
@@ -1507,9 +1524,9 @@ function sheetU(t){
     +s.mods.map((m,i)=>`<div class="card"><div class="ch"><input class="ct" data-p="mods.${i}.n" value="${E(m.n)}"${dis}>${ed?`<button class="x" data-del="mods.${i}">✕</button>`:''}</div><textarea data-p="mods.${i}.t" style="height:${thh(m.t)}px"${dis}>${E(m.t)}</textarea></div>`).join('')
     +(ed?'<div class="row"><button class="g" data-uadd="mod">+ Modificação</button></div>':'');
 
-  const mags=`<div class="row"><b class="mut">DT</b><input data-p="mgdt" value="${E(s.mgdt)}" style="width:80px"${dis}><input data-p="mgnote" value="${E(s.mgnote)}" placeholder="observação" style="flex:1"${dis}></div>`
+  const mags=`<div class="row"><b class="mut">DT</b><input data-p="mgdt" value="${E(s.mgdt)}" style="width:80px"${dis}><input data-p="mgnote" value="${E(s.mgnote)}" placeholder="observação" style="flex:1"${dis}></div><div class="u-tilegrid wide">`
     +s.mg.map((g,i)=>`<div class="card"><div class="ch"><input class="ct" data-p="mg.${i}.n" value="${E(g.n)}" placeholder="Nome da magia"${dis}>${ed?`<button class="x" data-del="mg.${i}">✕</button>`:''}</div><div class="ugrid">${fld('Tipo de magia','mg.'+i+'.tp',g.tp,2)}${fld('Execução','mg.'+i+'.ex',g.ex)}${fld('Alcance','mg.'+i+'.al',g.al)}${fld('Alvo','mg.'+i+'.ta',g.ta)}${fld('Duração','mg.'+i+'.du',g.du)}</div><textarea data-p="mg.${i}.t" style="height:${thh(g.t)}px" placeholder="Descrição"${dis}>${E(g.t)}</textarea></div>`).join('')
-    +(ed?'<div class="row"><button class="g" data-uadd="mg">+ Magia</button></div>':'');
+    +`</div>`+(ed?'<div class="row"><button class="g" data-uadd="mg">+ Magia</button></div>':'');
 
   const hist=`<textarea data-p="bio" style="width:100%;min-height:220px" maxlength="12000" placeholder="Lembranças / história do personagem"${dis}>${E(s.bio)}</textarea><div class="bn">Fragmentos</div><textarea data-p="frag" style="width:100%;min-height:120px" maxlength="6000"${dis}>${E(s.frag)}</textarea>`;
 
@@ -2309,6 +2326,7 @@ function openUtaleGame(m){
     // 1) Aviso e feixe laser (sem ícone de caveira)
     for(let i=g.beams.length-1;i>=0;i--){
       const b=g.beams[i],el=now-b.t0;
+      if(el<0)continue;
       if(el>b.chargeMs+b.fireMs){g.beams.splice(i,1);continue}
       const firing=el>=b.chargeMs;
       c.save();
@@ -2338,6 +2356,7 @@ function openUtaleGame(m){
     // 2) Cortes cruzados
     for(let i=g.slashes.length-1;i>=0;i--){
       const s=g.slashes[i],el=now-s.t0;
+      if(el<0)continue;
       if(el>s.warnMs+s.activeMs){g.slashes.splice(i,1);continue}
       const active=el>=s.warnMs;
       const dx=Math.cos(s.ang)*s.len/2,dy=Math.sin(s.ang)*s.len/2;
@@ -2357,11 +2376,12 @@ function openUtaleGame(m){
     // 3) Explosões
     for(let i=g.explosions.length-1;i>=0;i--){
       const ex=g.explosions[i],el=now-ex.t0;
+      if(el<0)continue;
       if(el>ex.warnMs+ex.blastMs){g.explosions.splice(i,1);continue}
       const blast=el>=ex.warnMs;
       c.save();
       if(!blast){
-        const pr=Math.min(1,el/ex.warnMs);
+        const pr=Math.max(0,Math.min(1,el/ex.warnMs));
         c.strokeStyle='rgba(251,146,60,0.85)';c.lineWidth=2;
         c.beginPath();c.arc(ex.x,ex.y,ex.r,0,7);c.stroke();
         c.fillStyle='rgba(251,146,60,0.16)';
