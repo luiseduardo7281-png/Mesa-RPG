@@ -1,56 +1,52 @@
-// Livro de Regras — Resumo Consultivo para Ordem Paranormal II (Playtest Beta 1.2) e RPG Universus (1.9.4)
+// Livro de Regras — Ordem Paranormal II (Playtest Gamma v1.0) e RPG Universus (1.9.4)
 window.RULES_DATA = {
   ordem: [
     {
-      cat: 'Regras Básicas & Testes',
+      cat: 'Regras Básicas, Testes & Modificadores (Gamma v1.0)',
       items: [
-        { n: 'Mecânica de Testes', t: 'Role dois dados (Atributo + Perícia) e some os resultados. A DT padrão é 7. Você pode somar no máximo 3 dados por teste (mesmo rolando 4, descarte o menor).' },
-        { n: 'Rolagem Alta (RA) e Rolagem Baixa (RB)', t: 'RA é o maior valor individual rolado nos dados do teste; RB é o menor valor individual rolado (independente do tipo do dado). Usados para dano (ex.: RA+3), pontos de avanço e efeitos.' },
-        { n: 'Sucesso Crítico', t: 'Dois ou mais dados com o mesmo resultado igual ou maior que 6. Passa automaticamente na DT e soma as duas maiores rolagens (top 2) no dano ou pontuação.' },
-        { n: 'Falha Crítica', t: 'Todos os dados rolam 1. Falha automaticamente e sofre uma penalidade adicional (role 1d8 na tabela de Falhas Críticas: 1 Vexame, 2 Machucado -1 passo Físico, 3 Desatenção -1 passo Mente, 4 Irritação -1 passo Emoção, 5 Acidente -1d4 PV, 6 Frustração -1d4 PD, 7 Perda de item, 8 Nenhum efeito).' },
-        { n: 'Passos de Dados', t: 'A escala de dados é d4 → d6 → d8 → d10 → d12 (e d20 apenas por efeitos paranormais). Aumentar/diminuir um passo move o dado nessa escala (mínimo d4).' },
-        { n: 'Testes Opostos e Ajuda', t: 'Opostos: ambos rolam e vence o maior (empate repete). Ajuda: gasta 1 ação usando perícia com d6 ou maior (d6/d8 dá +1 passo ao aliado; d10/d12 dá +2 passos).' }
+        { n: 'Testes Simples & DT Padrão', t: 'Role o dado do Atributo + o dado da Perícia e some os valores. A DT padrão no Playtest Gamma é 10 (Fácil: 7 | Médio: 10 | Difícil: 13 | Muito Difícil: 16 | Extraordinária: 20 | Lendária: 25 | Sobrenatural: 30).' },
+        { n: 'Testes Estendidos (Curta / Média / Longa)', t: 'Sequência de testes (1 por ação). Sucesso soma a RA; falha marca 1 falha. Meta de Pontuação (MP) antes de 3 falhas: Curta (MP 20), Média (MP 35), Longa (MP 50). Em grupo/aberto, cada perícia só pode ser usada uma vez (incluindo ajuda).' },
+        { n: 'Limites de Modificadores de Testes', t: '• Aumentos de Passos: máximo 2 aumentos (sem limite para reduções). Escala: d4 → d6 → d8 → d10 → d12 → d20.\n• Bônus Numéricos: máximo +2 (não afetam RA nem críticos; sem limite para penalidades).\n• Dados Bônus: máximo 2 dados bônus (role até 4 dados, descarte 1 e some no máximo 3).' },
+        { n: 'Sucesso & Falha Crítica', t: 'Crítico: dois ou mais dados iguais com valor 6 ou mais (passa automaticamente; em ataques e testes estendidos soma as duas maiores rolagens). Falha crítica: todos os dados rolam 1 (1d8: 1 Vexame, 2 Contusão, 3 Desatenção, 4 Irritação, 5 Acidente -1d4 PV, 6 Frustração -1d4 PD, 7 Perda de item, 8 Nenhum).' },
+        { n: 'Ajuda & Testes Opostos', t: 'Ajuda: gasta 1 ação usando perícia com d6 ou maior (d6/d8 dá +1 passo; d10/d12 dá +2 passos). Opostos: vence o maior resultado (empate: maior RA; se empatar de novo, rerrola o maior dado).' }
       ]
     },
     {
-      cat: 'Combate por Fases & Ações',
+      cat: 'Condições (Playtest Gamma v1.0)',
       items: [
-        { n: '3 Fases da Rodada (Sem Iniciativa)', t: '1. Fase Geral (qualquer ação que não seja ataque: mover entre zonas, habilidades, itens, mirar, fintar, defender-se).\n2. Fase de Ataques à Distância.\n3. Fase de Ataques Corpo a Corpo (inclui manobras).\nCada personagem age em apenas uma fase por rodada; ações na mesma fase são simultâneas.' },
-        { n: 'Ações de Fase Geral', t: '• Atrapalhar: perícia vs Percepção (alcance curto) → alvo sofre -1 passo na rodada.\n• Defender-se: Acrobacia ou Luta +d6 oposto ao ataque escolhido antes da rolagem.\n• Fintar: Enganação vs Intuição → +2 passos no próximo ataque contra o alvo.\n• Mirar: +d6 em ataques à distância na próxima rodada.\n• Preparar: define gatilho + ação como reação.\n• Erguer-se / Sacar ou Guardar: gasta ação (ou livre sofrendo -1 passo na rodada).' },
-        { n: 'Manobras de Combate (Corpo a Corpo)', t: 'Teste de ataque oposto a Acrobacia ou Luta:\n• Agarrar: requer mão livre; alvo fica imóvel, -1 passo em ataques e só usa armas leves; ataque à distância contra envolvidos tem 50% de chance de acertar o alvo errado.\n• Derrubar: deixa Caído (vencer por 5+ causa RB de dano de impacto).\n• Desarmar: derruba item (vencer por 5+ pega ou arremessa).\n• Empurrar: afasta alguns metros (vencer por 5+ impõe -1 passo no próximo teste).\n• Quebrar: causa dano do ataque ao objeto.' },
-        { n: 'Movimentação e Zonas', t: 'Mover-se dentro da mesma zona é livre. Mover-se para outra zona custa 1 ação. Ataques corpo a corpo exigem estar na mesma zona; alvos em outras zonas estão em alcance longo (+3 na DT).' }
+        { n: 'Agarrado / Atordoado / Caído', t: '• Agarrado: não pode se movimentar, -1 passo em ataques e só usa armas pequenas.\n• Atordoado: não pode fazer ações.\n• Caído: -1 passo em ataques corpo a corpo; ataques corpo a corpo contra você recebem +1 passo.' },
+        { n: 'Cego / Ofuscado / Surdo', t: '• Cego: -2 passos em ataques, Acrobacia, Atletismo e Percepção.\n• Ofuscado: -1 passo em ataques e Percepção.\n• Surdo: -2 passos em Percepção.' },
+        { n: 'Confuso (1d6) / Distraído / Dominado', t: '• Confuso (1d6): 1) parado; 2) ajuda inimigo/atrapalha aliado; 3) derruba objeto; 4) move-se aleatório; 5) ataca ser próximo; 6) termina.\n• Distraído: não age e -2 passos em Percepção (quebra com ação hostil ou gastando 1 ação para sacudir).\n• Dominado: ações ditadas pela fonte.' },
+        { n: 'Enfraquecido / Debilitado / Alquebrado', t: '• Enfraquecido: -1 passo em um atributo (acumula para Debilitado).\n• Debilitado: -2 passos em um atributo.\n• Alquebrado: sempre que perde PD, perde +1 PD.' },
+        { n: 'Fatigado / Exausto / Lento / Paralisado', t: '• Fatigado: Físico enfraquecido e -2 dados de fôlego (acumula para Exausto).\n• Exausto: Físico debilitado e 0 dados de fôlego (acumula para Inconsciente).\n• Lento: -2 passos em Acrobacia, Atletismo e Luta.\n• Paralisado: Indefeso e só ações puramente mentais.' },
+        { n: 'Fustigado / Inconsciente / Indefeso / Moribundo', t: '• Fustigado: sofre 1d6 de dano no fim de cada rodada.\n• Inconsciente: Caído, Indefeso e não pode agir.\n• Indefeso: ataques contra o personagem recebem +d10.\n• Moribundo: faz teste de lesão no fim de cada rodada.' },
+        { n: 'Influenciado / Invisível', t: '• Influenciado: disposição melhora em duas categorias contra a fonte.\n• Invisível: outros seres sofrem -2 passos em ataques e Percepção contra você.' }
       ]
     },
     {
-      cat: 'Situações Específicas & Condições',
+      cat: 'Combate, Zonas, Manobras & Objetos',
       items: [
-        { n: 'Atordoado', t: 'Consciente, mas incapaz de agir (pode fazer ações livres/instintivas como jogar-se no chão, a critério do mestre).' },
-        { n: 'Caído', t: 'Sofre -1 passo em testes físicos. Ataques corpo a corpo contra alvo caído recebem +1 passo; ataques à distância sofrem +3 na DT.' },
-        { n: 'Cobertura (Leve / Total)', t: 'Leve (ex.: árvore): +3 na DT para ser atingido (DT 10 curto / 13 longo). Total (ex.: sala fechada): não pode ser atacado.' },
-        { n: 'Ocultação (Leve / Total)', t: 'Leve (neblina, folhagem): atacantes sofrem -1 passo. Total (escuridão total): atacantes sofrem -2 passos.' },
-        { n: 'Imóvel & Inconsciente', t: 'Imóvel: incapaz de se movimentar na mesma zona ou entre zonas. Inconsciente: desacordado e incapaz de agir.' },
-        { n: 'Sobrecarregado', t: 'Precisa gastar uma ação para se mover na mesma zona e não consegue se mover entre zonas.' },
-        { n: 'Vantagem Tática & RD', t: 'Vantagem Tática (posição elevada, alvo caído, flanco): fornece +1 passo no teste de ataque. Redução de Dano (RD): subtrai diretamente do dano sofrido.' }
+        { n: '3 Fases da Rodada & Zonas', t: '1. Fase Geral (ações não-ataque, mover entre zonas, habilidades, itens, mirar, fintar, defender-se).\n2. Fase de Ataques à Distância.\n3. Fase de Ataques Corpo a Corpo (inclui manobras).\nCombates ocorrem em 1 a 3 zonas (mesma zona = curto; outra zona = longo, +3 DT).' },
+        { n: 'Manobras & Estatísticas de Objetos', t: 'Agarrar, Derrubar, Desarmar, Empurrar e Quebrar (oposto a Acrobacia/Luta). Objetos soltos:\n• Minúsculo: DT 10, RD 0 (5 res.), PV 2 (5 res.)\n• Pequeno: DT 10, RD 0 (5 res.), PV 10\n• Médio: DT 7, RD 5 (10 res.), PV 20\n• Grande: DT 7, RD 5 (10 res.), PV 50\n• Enorme (van/casebre): DT —/7, RD 5 (10 res.), PV 100\n• Colossal (ônibus/celeiro): DT —/7, RD 5 (10 res.), PV 200.' },
+        { n: 'Lesões (0 PV) & Traumas (0 PD)', t: '• Teste de Lesão: Físico + Vigor (DT 7, +3 por teste anterior). Bônus por patamar: +0/+1/+2/+3. Falha: 1d20 (1–4 Morte Súbita; 5–10 Morte Lenta; 11–19 sequelas; 20+ Surto +1 PV).\n• Teste de Trauma: Emoção + Disciplina (DT 7, +3 por teste anterior). Falha: 1d20 (1–5 Colapso Total; 6–10 sequelas; 11–13 Onda de Medo; 14–15 Surto Psicótico; 16–17 Confusão; 18–19 Estupor Catatônico; 20+ Ânimo +1 PD).' },
+        { n: 'Dado de Pavor (d6)', t: 'Anula dados do teste com resultado menor que ele (se anular todos, falha crítica). Resultado 1 encerra. 1 PD reduz 1 passo; 5 PD converte em dado bônus.' }
       ]
     },
     {
-      cat: 'Lesões, Traumas, Pavor & Relações',
+      cat: 'Investigação, Furtividade, Perseguição & Desafios',
       items: [
-        { n: 'Teste de Lesão (0 PV) & Moribundo', t: 'Ao chegar a 0 PV (ou sofrer dano com 0 PV), teste Físico + Vigor (DT 7, +3 por teste anterior na cena):\n• Sucesso crítico: recupera 1 PV e acorda.\n• Sucesso: fica Inconsciente e Moribundo (novo teste no fim de cada rodada).\n• Falha: rola 1d20 na tabela de Lesões (1–4 Morte Súbita; 5–9 Morte Lenta; 10–18 sequelas permanentes; 19 Contusão; 20+ Surto de Adrenalina +1 PV) e sai de moribundo.\n• Falha crítica: morte imediata.' },
-        { n: 'Primeiros Socorros', t: 'Mente + Medicina (DT 7, +3 por uso anterior no alvo na cena). Salva personagem moribundo e recupera 1 PV. Exige maleta de medicamentos (sem maleta ou em si mesmo: -2 passos).' },
-        { n: 'Teste de Trauma (0 PD)', t: 'Ao chegar a 0 PD (ou sofrer dano emocional com 0 PD), teste Emoção + Disciplina (DT 7, +3 por teste anterior na cena). Falha: rola 1d20 na tabela de Traumas (1–4 Colapso Total; 5–14 sequelas mentais até cura; 15–17 Pânico / ganha dado de pavor; 18–19 Estupor Catatônico; 20+ Injeção de Ânimo +1 PD).' },
-        { n: 'Dado de Pavor (d6)', t: 'Rolado junto em todo teste e anula quaisquer dados do teste com resultado menor que ele (se anular todos, é falha crítica). Resultado 1 no dado de pavor encerra o efeito. Pode gastar 1 PD para reduzir 1 passo do pavor ou 5 PD para convertê-lo em dado bônus.' },
-        { n: 'Pontos de Armadura', t: 'Quando sofrer dano, pode gastar 1 ponto de armadura (máximo 1 por ataque) como ação livre para reduzir o dano em 10.' },
-        { n: 'Invocar Relações (1× por missão)', t: '• Grau 1 (Afinidade): +d6 em teste ligado à pessoa ou +d6 ao ajudá-la.\n• Grau 2 (Vínculo): +d8 no teste/ajuda ou gasta 1 ação para fazê-la recuperar 2d4 PD.\n• Grau 3 (Devoção): +d12 no teste/ajuda, recupera 2d6 PD, ou faz 1 ação extra no turno se a pessoa estiver em perigo.' }
+        { n: 'Sobrecarga Mental (Investigação)', t: 'Dano emocional por rodada investigando:\n• Normal (escritório/lab): 1ª–3ª ok, 4ª 1, 5ª+ 1d4.\n• Desagradável (beco/açougue): 1ª–2ª ok, 3ª 1, 4ª 1d4, 5ª+ 1d6.\n• Perturbador (esgoto/necrotério): 1ª ok, 2ª 1, 3ª 1d4, 4ª 1d6, 5ª+ 2d4.\n• Abominável (massacre/Membrana): 1ª 1d4, 2ª 1d6, 3ª 1d10, 4ª+ 2d4.' },
+        { n: 'Furtividade & Tabela do Algoz (1d10)', t: 'Teste de Esconderijo mantém os dados separados. Ação Discreta: -1 passo. Ação Chamativa: descarta 1 dado. Fase do Algoz (1d10): 1) mestre escolhe 2 números; 2) chega perto (2d6 PD ou perde dados menos 1); 3–7) procura todos com passos/dados extras; 8–9) procura 1 alvo; 10) não procura.' },
+        { n: 'Hackear Dispositivos (Técnico / Social)', t: '• Técnico: sequência crescente de 4 a 7 dados começando em d4 (pode subir passo até o valor de Mente; rerrolagens por Tecnologia: d6=1, d8=2, d10=3, d12=4).\n• Social: adivinhar senha com tentativas por Intuição (d4=1, d6=2, d8=3, d10=4, d12=5).' },
+        { n: 'Perseguição & Riqueza', t: 'DTs: 7 Propício, 10 Comum, 13 Adverso, 16 Muito Adverso. Fôlego = metade do Vigor (em d6). Categorias de Riqueza (1 a 7): Pé-rapado, Humilde (inicial: 4 I, 2 II), Classe Média, Confortável, Abastado, Rico, Magnata.' }
       ]
     },
     {
-      cat: 'Regras Opcionais & Cenas Especiais',
+      cat: 'Missão: A Noite do Krampus & Progressão',
       items: [
-        { n: 'Ordem na Fase (Regra da Casa vs Livro)', t: 'No livro, as ações na mesma fase seguem o sentido horário a partir da esquerda do mestre (NPCs por último). Regra opcional da casa (disponível no painel Combate): Executores → Analistas → Vigilantes → NPCs.' },
-        { n: 'Perseguições & Fôlego', t: 'Acumule Pontos de Avanço (PA) com Atletismo (DT 10: soma RA se passar, RB se falhar). Você começa com dados de fôlego (d6) = metade do Vigor. Esforço Extra dá +1 passo, mas custa 1d4 PV (cumulativo +1d4 por uso).' },
-        { n: 'Furtividade (Dados de Esconderijo)', t: 'Role Furtividade no início da cena e mantenha os dados separados como dados de esconderijo. Enquanto tiver pelo menos 1 dado, está oculto; se perder todos, é encontrado e sofre 1d6 de dano por rodada.' },
-        { n: 'Dano Não Letal', t: 'Pode tornar um ataque letal em não letal (ou vice-versa) sofrendo -2 passos no ataque. Se cair a 0 PV por soma de dano letal e não letal, recebe +d6 no teste de lesão.' }
+        { n: 'Krampus, o Carrasco (Conhecimento)', t: 'PV: 60 (Fase 1) | 50 (Fase 2) | 40 (Fase 3). RD 20 (ignora apenas Sangue e Perfuração que NÃO seja de arma de fogo).\n• Ações Medonhas: 2 ações diferentes/rodada (bônus F1 +d4, F2 +d6, F3 +d8).\n• Ferir os Olhos (DT 16, 20 dano): cega por 1 rodada e bloqueia Sentenciar.\n• Sentenciar: Disciplina vs Intuição (óculos escuros +2 passos; fechar olhos +1 passo).\n• Prender na Bolsa: Atordoado, Cego e 2d8 emocional/rodada (20 dano na bolsa DT 13 liberta).' },
+        { n: 'Cenas, Evacuação & Opressão', t: '• Cancelem o Natal!: Teste estendido em grupo (DT 10/7, MP 50, 3 falhas) para evacuar civis da Praça Central antes da meia-noite.\n• Ciclo de Opressão: Sangue > Conhecimento > Energia > Morte > Sangue.\n• Fase 3 (3 marcadores de ódio): imune a dano até o grupo passar rodadas inteiras escondido.' },
+        { n: 'Criação Rápida & Progressão (Nv 1 a 10)', t: '• Patamares: Iniciante (Nv 1–2, máx d6 perícia), Veterano (3–5, máx d8), Elite (6–8, máx d10), Lenda (9–10, máx d12).\n• Naturezas por nível: Física (+4 PV/+2 PD), Emocional (+2 PV/+4 PD), Equilibrada (+3 PV/+3 PD).\n• Relações: Afinidade (1 pt: +d6), Vínculo (2 pts: +d8 ou 2d4 PD), Devoção (3 pts: +d12, 2d8 PD ou ação extra).' }
       ]
     }
   ],

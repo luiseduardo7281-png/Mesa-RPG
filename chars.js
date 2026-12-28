@@ -1,6 +1,8 @@
 // Personagens prontos (fichas do playtest) – dados lidos das fichas em PDF.
 const STD=['Acrobacia','Animais','Aptidão','Atletismo','Bruxaria','Crime','Disciplina','Enganação','Furtividade','Inspecionar','Intimidar','Intuição','Luta','Medicina','Ofício','Percepção','Persuasão','Pontaria','Sobrevivência','Vigor'];
 const SK2_NAMES=['Acrobacia','Aptidão','Atletismo','Crime','Disciplina','Enganação','Furtividade','Intimidar','Intuição','Luta','Máquinas','Medicina','Ocultismo','Percepção','Persuasão','Pesquisar','Pontaria','Sobrevivência','Tecnologia','Vigor'];
+const SKG_NAMES=['Acrobacia','Atletismo','Crime','Furtividade','Luta','Pontaria','Vigor','Aptidão','Inspecionar','Máquinas','Medicina','Ocultismo','Percepção','Sobrevivência','Tecnologia','Carisma','Disciplina','Enganação','Intimidar','Intuição'];
+const mkg=(d,ren={})=>SKG_NAMES.map((n,i)=>({n:ren[n]||n,d:d[i]}));
 const mk2=(d,ren={})=>SK2_NAMES.map((n,i)=>({n:ren[n]||n,d:d[i]}));
 const mk=(d,ren={})=>STD.map((n,i)=>({n:ren[n]||n,d:d[i]})).filter(k=>k.n!=='Bruxaria');
 const CORE={
@@ -134,9 +136,84 @@ function presets(){
   ab:[
    {n:'Foco Mental',t:'Quando faz um teste mental, você pode gastar 2 PD para receber +1d4 no teste.'},
    {n:'Ímpeto',t:'Você possui uma barra de ímpeto com três espaços. Sempre que falha em um teste, você preenche um espaço na barra.\nVocê pode apagar espaços preenchidos para:\n• 1 espaço: receber +d4 em um teste.\n• 3 espaços: aumentar um atributo em um passo até o fim da cena.'}
+  ]})},
+ {id:'t20',n:'Raven',sub:'Ex-piloto militar',x:3,y:10,hp:28,max:28,c:'#d97706',o:'',grp:'A Noite do Krampus',s:P({cl:'executor',or:'Ex-piloto militar',lv:6,ag:29,at:[10,8,6],pd:[24,24],
+  ds:'Ex-piloto militar marcada por uma missão de paz, Raven hoje atua na aviação civil e na Ordo Realitas.',
+  sk:mkg([4,6,6,4,6,10,10,10,4,10,4,4,6,6,6,4,6,4,6,4],{Aptidão:'Aptidão (Tática)'}),
+  ab:[
+   {n:'Ímpeto (3 espaços)',t:'Sempre que falha em um teste, preenche 1 espaço na barra. Como ação livre, gasta: 1 espaço para +d4 em um teste; 3 espaços para aumentar um atributo em um passo até o fim da cena. Esvazia no fim da cena.'},
+   {n:'Estoico',t:'Você recebe +d6 em testes de trauma e, na primeira vez em que faz um teste de trauma numa cena, recupera 9 PD.'},
+   {n:'Para Bellum',t:'Você causa +2 pontos de dano com armas de fogo.'},
+   {n:'Focado (Físico)',t:'Quando faz um teste de Físico, você pode gastar 4 PD para receber +d8 no teste.'}
+  ],
+  rl:[
+   rel('HEITOR',3,'GRANDE AFEIÇÃO','É um dos poucos que não exige explicações sobre seu passado para confiar nela.'),
+   rel('ANTÔNIO',2,'AMIZADE','Encontra nele um mentor discreto que sabe lidar com segredos pesados.'),
+   rel('VAL',1,'RESPEITO','Reconhece a firmeza de quem decidiu curar em vez de ferir.'),
+   rel('AMANDA',0,'NEUTRO','Acha a postura defensiva dela um pouco fechada demais para o campo.')
+  ]})},
+ {id:'t21',n:'Heitor',sub:'Ex-policial',x:5,y:10,hp:34,max:34,c:'#b91c1c',o:'',grp:'A Noite do Krampus',s:P({cl:'executor',or:'Ex-policial',lv:6,ag:31,at:[10,6,6],pd:[20,20],
+  ds:'Ex-policial marcado por uma cicatriz no pescoço, Heitor protege a equipe na linha de frente e apoia nas investigações.',
+  sk:mkg([4,10,4,4,6,6,6,6,6,4,4,4,6,6,6,4,6,4,6,4],{Aptidão:'Aptidão (Tática)'}),
+  ab:[
+   {n:'Ímpeto (5 espaços)',t:'Sempre que falha em um teste, preenche 1 espaço na barra. Como ação livre, gasta: 1 espaço para +d4 em um teste; 2 espaços para +d10 em um teste; 3 espaços para aumentar um atributo em um passo até o fim da cena. Esvazia no fim da cena.'},
+   {n:'Incansável',t:'Uma vez por cena de conflito, você pode gastar 5 PD para fazer uma ação extra.'},
+   {n:'Linha de Tiro',t:'Quando você faz um teste de ataque com armas de fogo, pode gastar 2+ PD para receber +d10 no teste.'},
+   {n:'Marcial',t:'Quando faz um teste de ataque, você pode gastar 4 PD para receber +d8 no teste.'}
+  ],
+  rl:[
+   rel('RAVEN',3,'GRANDE AFEIÇÃO','Confia nela de olhos fechados na linha de frente.'),
+   rel('VAL',2,'AMIZADE','O sorriso discreto de Heitor aparece mais quando Val está por perto cuidando do time.'),
+   rel('AMANDA',1,'RESPEITO','Nota que ela lê cenas como ninguém, mesmo sem abrir o jogo.'),
+   rel('ANTÔNIO',0,'NEUTRO','Respeita a patente moral do veterano, mas prefere ação a palestras.')
+  ]})},
+ {id:'t22',n:'Amanda',sub:'Perita criminal',x:7,y:10,hp:26,max:26,c:'#2563eb',o:'',grp:'A Noite do Krampus',s:P({cl:'analista',or:'Perita criminal',lv:6,ag:25,at:[6,8,6],pd:[26,26],
+  ds:'Perita criminal reservada, Amanda ingressou na Ordo Realitas após achar um vestígio inexplicável.',
+  sk:mkg([4,4,6,4,4,4,4,6,6,6,6,4,10,6,10,6,6,6,4,6],{Aptidão:'Aptidão (Burocracia/Exatas)'}),
+  ab:[
+   {n:'Análise',t:'Gasta uma ação para receber 2 marcadores de análise (máx. 4). Após rolar os dados, gasta marcadores para mudar um dado em +1 ou -1 por marcador.'},
+   {n:'Foco Mental',t:'Quando faz um teste mental (atributo Mente), pode gastar 4 PD para receber +d8 no teste.'},
+   {n:'Olhar Infalível',t:'Quando faz um teste da ação Examinar, pode gastar 2 PD para rolar novamente um dos dados do teste.'},
+   {n:'Observador',t:'Sempre que faz a ação Investigar, pode escolher duas perícias da lista do ponto de interesse. Ao escolher Examinar, recebe +d6 no teste.'}
+  ],
+  rl:[
+   rel('VAL',3,'GRANDE AFEIÇÃO','A calma e a empatia de quem escolheu salvar vidas ajudam Amanda a baixar a guarda.'),
+   rel('ANTÔNIO',2,'AMIZADE','Compartilham o rigor investigativo e a obsessão por fatos que desafiam o óbvio.'),
+   rel('HEITOR',1,'RESPEITO','Desconfia de gente grande e armada, mas reconhece a disciplina dele em cena.'),
+   rel('RAVEN',0,'NEUTRO','Ainda não sabe o que fazer com o jeito direto e imprevisível da ex-piloto.')
+  ]})},
+ {id:'t23',n:'Antônio',sub:'Pesquisador',x:9,y:10,hp:24,max:24,c:'#7c3aed',o:'',grp:'A Noite do Krampus',s:P({cl:'analista',or:'Pesquisador',lv:6,ag:60,at:[6,12,6],pd:[24,24],
+  ds:'Sob a fachada de um pesquisador desacreditado, Antônio usa a universidade para estudar o Outro Lado em prol da Ordo Realitas.',
+  sk:mkg([4,4,6,6,4,6,4,6,6,6,6,6,6,6,6,4,10,6,4,6],{Aptidão:'Aptidão (Burocracia/Humanas)'}),
+  ab:[
+   {n:'Análise',t:'Gasta uma ação para receber 2 marcadores de análise (máx. 4). Após rolar os dados, gasta marcadores para mudar um dado em +1 ou -1 por marcador.'},
+   {n:'Amor pela Descoberta',t:'Quando examina um ponto de interesse e recebe uma informação nova, você recupera 1 PD.'},
+   {n:'Obcecado por Detalhes',t:'Você recebe +1 em testes da ação Examinar e, quando faz um teste de Inspecionar, recebe um aumento de passo.'},
+   {n:'Mentor',t:'Quando ajuda outro personagem, pode fazer um teste da perícia usada para ajudar contra DT 7. Se passar, o aliado pode substituir um dos dados rolados pela sua RA.'}
+  ],
+  rl:[
+   rel('RAVEN',3,'GRANDE AFEIÇÃO','Vê nela uma força rara de quem carrega um peso silencioso, mas segue de pé.'),
+   rel('AMANDA',2,'AMIZADE','Aprecia o ceticismo afiado dela como contrapeso saudável às suas próprias hipóteses.'),
+   rel('VAL',1,'RESPEITO','Admira a coragem de romper com o passado familiar para reconstruir um propósito.'),
+   rel('HEITOR',0,'NEUTRO','O ex-policial tolera o academicismo, mas não esconde certa impaciência com teorias.')
+  ]})},
+ {id:'t24',n:'Val',sub:'Médica',x:11,y:10,hp:18,max:18,c:'#059669',o:'',grp:'A Noite do Krampus',s:P({cl:'vigilante',or:'Médica',lv:6,ag:28,at:[6,10,6],pd:[32,32],
+  ds:'Fruto de caçadores, Val sobreviveu a um encontro com o paranormal e decidiu cursar medicina para salvar vidas de ameaças sobrenaturais.',
+  sk:mkg([4,4,4,4,4,10,4,10,6,4,10,6,6,4,10,6,6,6,4,6],{Aptidão:'Aptidão (Exatas)'}),
+  ab:[
+   {n:'Prontidão',t:'Uma vez por rodada, quando você ou outro ser em alcance curto faz um teste, pode gastar 2 PD para rolar novamente um dado cujo resultado não tenha sido 1.'},
+   {n:'Sexto Sentido',t:'Uma vez por cena, pode gastar 3+ PD para fazer um teste de Intuição (DT 10). Se passar, recebe uma dica sobre a cena ou um d6 de bônus até o fim da cena.'},
+   {n:'Socorrista',t:'Gasta uma ação e 2 PD para curar um aliado em alcance curto. Teste de Medicina (DT 10): cura PV igual à RA do teste (1× por alvo por cena).'},
+   {n:'Curandeiro',t:'Sempre que você usa um efeito que cura PV ou PD, seu efeito cura +4 (ou +4 + d6).'}
+  ],
+  rl:[
+   rel('AMANDA',3,'GRANDE AFEIÇÃO','Sente que, por trás da desconfiança, Amanda precisa de carinho e companhia.'),
+   rel('HEITOR',2,'AMIZADE','Criou um vínculo de cuidado mútuo depois de cobrir as costas dele em situações críticas.'),
+   rel('ANTÔNIO',1,'RESPEITO','Gosta da curiosidade genuína dele, mesmo quando ele se perde nos próprios cadernos.'),
+   rel('RAVEN',0,'NEUTRO','Ainda observa de longe as cicatrizes emocionais que Raven esconde.')
   ]})}
  ];
- const IMG={t1:'cormac',t2:'rhiona',t3:'rowan',t4:'muirenn',t5:'cavan',t6:'malik',t7:'sira',t8:'sorcha',t9:'ravi',t10:'rafael',t11:'marlene',t12:'alan',t13:'bia',t14:'moacir',t15:'victor',t16:'kenia',t17:'eloisa',t18:'edgar',t19:'alan_o2'};
+ const IMG={t1:'cormac',t2:'rhiona',t3:'rowan',t4:'muirenn',t5:'cavan',t6:'malik',t7:'sira',t8:'sorcha',t9:'ravi',t10:'rafael',t11:'marlene',t12:'alan',t13:'bia',t14:'moacir',t15:'victor',t16:'kenia',t17:'eloisa',t18:'edgar',t19:'alan_o2',t20:'raven',t21:'heitor',t22:'amanda',t23:'antonio',t24:'val'};
  const BIOS=require('./bios');
  return T.map(t=>({...t,s:{...t.s,bio:BIOS[t.id]||''},img:'/img/'+IMG[t.id]+'.webp',on:false,z:1,lr:5,cb:true,pc:true,grp:t.grp||((+t.id.slice(1)>=9)?'Véu de Cinzas':'Contos da Vigília')}));
 }
@@ -158,6 +235,22 @@ const CREATURES=[
   ab:[{n:'Derrubar',t:'Escolhe um alvo e faz um teste de Luta oposto contra ele. Se vencer, derruba o alvo (Caído). Várias crias no mesmo alvo: a primeira pode derrubar para facilitar o ataque das outras.'}],
   eq:[{n:'Garras',k:'c',dm:'RA+1',t:'Ataque corpo a corpo (d6 + d6).'}]})},
  {key:'ellen',name:'Ellén Trechend',img:'/img/ellen.webp',z:2,hp:1,s:P({cl:'executor',or:'Criatura · Perseguição',at:[12,6,6],pd:[0,0],ds:'Monstruosidade de três cabeças (olhos, presas e língua bifurcada com veneno).',sk:sd({}),
-  ab:[{n:'Sem ficha de combate',t:'No livro, o Ellén Trechend aparece na Cena 4 como uma perseguição de 5 rodadas, sem PV definidos. No fim da 3ª rodada alcança quem tiver menos de 15 PA; no fim da 4ª, menos de 20 PA; no fim da 5ª, menos de 30 PA.'}],eq:[]})}
+  ab:[{n:'Sem ficha de combate',t:'No livro, o Ellén Trechend aparece na Cena 4 como uma perseguição de 5 rodadas, sem PV definidos. No fim da 3ª rodada alcança quem tiver menos de 15 PA; no fim da 4ª, menos de 20 PA; no fim da 5ª, menos de 30 PA.'}],eq:[]})},
+ {key:'krampus',name:'Krampus, o Carrasco',img:'/img/krampus.png',z:2,hp:60,s:P({cl:'executor',or:'Criatura · Conhecimento',at:[10,8,8],pd:[0,0],ds:'Figura encurvada coberta por manto escuro, chifres retorcidos, sinetas enferrujadas, olhos dourados e uma enorme bolsa nas costas. PV: 60 (Fase 1) | 50 (Fase 2) | 40 (Fase 3).',sk:sd({Intuição:10,Luta:10,Percepção:10}),
+  ab:[
+   {n:'Redução de Dano 20',t:'Reduz todos os tipos de dano, exceto Sangue e Perfuração (mundana ou paranormal) que NÃO seja causada por armas de fogo.'},
+   {n:'Ações Medonhas',t:'Pode fazer duas ações por rodada (diferentes). Recebe bônus em testes conforme a fase: Fase 1 (+d4), Fase 2 (+d6), Fase 3 (+d8).'},
+   {n:'Ferir os Olhos (DT 16)',t:'Causar 20 pontos de dano especificamente nos olhos deixa o Krampus cego por 1 rodada e impede Sentenciar e Punição (depois protege os olhos).'},
+   {n:'Pela Chaminé',t:'Tamanho Médio, mas consegue se deslocar e se esconder em locais Minúsculos ou maiores.'},
+   {n:'Presença Aterradora',t:'Todos vendo o Krampus sofrem 2d8 dano emocional de Conhecimento e recebem dado de pavor. Disciplina (DT 13) reduz à metade e evita o pavor.'},
+   {n:'Sentenciar (Fase Geral)',t:'Teste oposto Disciplina vs Intuição (olhar nos olhos). Falha: expõe o pecado, sofre 2d8 dano emocional, dado de pavor e fica Indefeso contra o Krampus.'},
+   {n:'Chicotear com Correntes (Distância)',t:'Ataque à distância (+d10) em alvo sentenciado: RA+3 impacto de Conhecimento + Acorrentar (Caído e Lento).'},
+   {n:'Apanhar os Culpados / Prender na Bolsa',t:'Ataque corpo a corpo (+d10): RA+4 corte + Agarrar (dano de perfuração e emocional por turno). Pode prender na bolsa (Atordoado, Cego, 2d8 dano emocional/turno).'}
+  ],
+  eq:[
+   {n:'Correntes (Distância)',k:'d',dm:'RA+3',t:'Alcance longo (+d10). Aplica Acorrentar (Caído e Lento).'},
+   {n:'Varas (Corpo a corpo)',k:'c',dm:'RA+6',t:'Alcance curto (+d10). Dano de impacto de Conhecimento.'},
+   {n:'Garras (Corpo a corpo)',k:'c',dm:'RA+4',t:'Alcance curto (+d10). Dano de corte de Conhecimento e agarra.'}
+  ]})}
 ];
 module.exports={presets,CORE,STD,mk,CREATURES};

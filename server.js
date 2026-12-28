@@ -5,12 +5,12 @@ const { presets, STD, CREATURES } = require('./chars');
 const U = require('./universus');
 
 const PORT = process.env.PORT || 3000;
-const BUILD = '2026-12-21.5';   // aparece no topo do site: confirma qual versão está rodando
+const BUILD = '2026-12-28.2';   // aparece no topo do site: confirma qual versão está rodando
 const GM_PASSWORD = process.env.GM_PASSWORD || 'mestre';
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const SYSF = { ordem: { file: path.join(DATA_DIR, 'state.json'), docs: path.join(DATA_DIR, 'docs') }, universus: { file: path.join(DATA_DIR, 'state-universus.json'), docs: path.join(DATA_DIR, 'docs-universus') } };
 const DEF_COLS = 22, DEF_ROWS = 14, VER = 4;
-const ATTR = { Acrobacia:0, Animais:2, Aptidão:1, Atletismo:0, Bruxaria:1, Crime:0, Disciplina:2, Enganação:2, Furtividade:0, Inspecionar:1, Intimidar:2, Intuição:2, Luta:0, Máquinas:1, Medicina:1, Ocultismo:1, Ofício:1, Percepção:1, Persuasão:2, Pesquisar:1, Pontaria:0, Sobrevivência:1, Tecnologia:1, Vigor:0 };
+const ATTR = { Acrobacia:0, Animais:2, Aptidão:1, Atletismo:0, Bruxaria:1, Carisma:2, Crime:0, Disciplina:2, Enganação:2, Furtividade:0, Inspecionar:1, Intimidar:2, Intuição:2, Luta:0, Máquinas:1, Medicina:1, Ocultismo:1, Ofício:1, Percepção:1, Persuasão:2, Pesquisar:1, Pontaria:0, Sobrevivência:1, Tecnologia:1, Vigor:0 };
 const STEPS = [4,6,8,10,12], FACES = [4,6,8,10,12,20], CL = ['executor','vigilante','analista'];
 const base = n => String(n).replace(/\s*\(.*\)\s*/, '').trim();
 const attrOf = n => ATTR[base(n)] ?? 1;
@@ -128,6 +128,7 @@ const norm = () => {
     }
   });
   if (state.open === undefined) state.open = true;
+  if (state.compVis === undefined) state.compVis = false;
   state.combat = state.combat || { on: false, round: 1, phase: 0, mode: 'perfil', pick: {}, done: {} };
   state.ucombat = state.ucombat || { on: false, round: 1, turn: 0, order: [] };
   state.music = state.music || null;
@@ -299,6 +300,7 @@ wss.on('connection', ws => {
         if (m.v) { if (t.o && !gm && t.o !== ws.me.name) return; t.o = ws.me.name; } else { if (!(gm || t.o === ws.me.name)) return; t.o = ''; }
         statB(); save(); break; }
       case 'open': if (!gm) return; state.open = !!m.v; bcast({ t: 'cfg', open: state.open }); save(); break;
+      case 'comp_vis': if (!gm) return; state.compVis = !!m.v; bcast({ t: 'comp_vis', v: state.compVis }); save(); break;
       case 'utheme': if (!gm || SYS !== 'universus') return; state.utheme = ['herois', 'arkano', 'stellar'].includes(m.v) ? m.v : 'herois'; bcast({ t: 'utheme', v: state.utheme }); save(); break;
       case 'utree': {
         if (!gm || SYS !== 'universus') return;
