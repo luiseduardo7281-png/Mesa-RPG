@@ -1960,7 +1960,24 @@ const slug=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(
 function dl(name,obj){const b=new Blob([JSON.stringify(obj)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},600)}
 const readJson=(file,cb)=>{const r=new FileReader();r.onload=()=>{try{cb(JSON.parse(r.result))}catch(e){alert('Arquivo inválido.')}};r.readAsText(file)};
 $('impfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;readJson(f,d=>{if(!d||d.app!=='mesa-rpg'){alert('Esse arquivo não é um backup de mesa.');return}
-  if(confirm('Importar este backup vai SUBSTITUIR tudo desta mesa (fichas, mapa, documentos). Continuar?'))tx({t:'import',data:d})})};
+  if(!confirm('Importar este backup vai SUBSTITUIR tudo desta mesa (fichas, mapa, documentos). Continuar?'))return;
+  const raw=JSON.stringify({t:'import',data:d});
+  if(raw.length<=14*1024*1024){tx({t:'import',data:d});return;}
+  // Backup grande: envia documentos/mapas em lotes menores via docup/mapsave após importar base leve
+  const dLight={...d,files:{},state:{...d.state,docs:[],maps:[]}};
+  tx({t:'import',data:dLight});
+  const docList=(d.state&&d.state.docs)||[];
+  const filesMap=d.files||{};
+  let idx=0;
+  const sendNext=()=>{
+    if(idx>=docList.length){alert('Backup grande importado em etapas! Verifique os documentos na aba Docs.');return;}
+    const doc=docList[idx++];
+    if(doc.text!==undefined){tx({t:'docnote',name:doc.name,text:doc.text});}
+    else if(filesMap[doc.id]){tx({t:'docup',name:doc.name,data:filesMap[doc.id]});}
+    setTimeout(sendNext,220);
+  };
+  setTimeout(sendNext,500);
+})};
 $('ldfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const t=tokens.find(k=>k.id===ldTarget);if(!t)return;
   readJson(f,d=>{if(!d||d.app!=='mesa-rpg-ficha'||!d.s){alert('Esse arquivo não é uma ficha salva.');return}
     if(d.sys&&d.sys!==sysKey){alert('Essa ficha é de outro sistema ('+d.sys+').');return}

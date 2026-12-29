@@ -5,7 +5,7 @@ const { presets, STD, CREATURES } = require('./chars');
 const U = require('./universus');
 
 const PORT = process.env.PORT || 3000;
-const BUILD = '2026-12-28.5';   // aparece no topo do site: confirma qual versão está rodando
+const BUILD = '2026-12-29.3';   // aparece no topo do site: confirma qual versão está rodando
 const GM_PASSWORD = process.env.GM_PASSWORD || 'mestre';
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const SYSF = { ordem: { file: path.join(DATA_DIR, 'state.json'), docs: path.join(DATA_DIR, 'docs') }, universus: { file: path.join(DATA_DIR, 'state-universus.json'), docs: path.join(DATA_DIR, 'docs-universus') } };
@@ -184,7 +184,7 @@ const server = http.createServer((req, res) => {
   fs.readFile(f, (e, d) => { if (e) { res.writeHead(404); return res.end('404'); }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream', 'Cache-Control': /\.(html|js)$/.test(f) ? 'no-store, must-revalidate' : 'public, max-age=3600' }); res.end(d); });
 });
-const wss = new WebSocketServer({ server, maxPayload: 20 * 1024 * 1024 });
+const wss = new WebSocketServer({ server, maxPayload: 120 * 1024 * 1024 });
 const light = ({ s, img, ...r }) => r;
 const seesSheet = (ws, t) => ws.me.gm || t.pc || (t.o && t.o === ws.me.name);
 const viewTok = (ws, t, full) => {
@@ -349,7 +349,7 @@ wss.on('connection', ws => {
       case 'docup': { if (!gm) return;
         const mm = /^data:([\w.+\-\/]+);base64,([A-Za-z0-9+\/=]+)$/.exec(String(m.data || ''));
         if (!mm || !docOk(mm[1])) return send(ws, { t: 'notice', msg: 'Formato não suportado. Use PDF, PNG, JPG, WEBP ou GIF.' });
-        const buf = Buffer.from(mm[2], 'base64'); if (buf.length > 2.5 * 1024 * 1024) return send(ws, { t: 'notice', msg: 'Arquivo grande demais (máximo 2,5 MB).' });
+        const buf = Buffer.from(mm[2], 'base64'); if (buf.length > 12 * 1024 * 1024) return send(ws, { t: 'notice', msg: 'Arquivo grande demais (máximo 12 MB).' });
         const id = 'd' + Date.now().toString(36) + rd(99);
         try { fs.mkdirSync(SYSF[SYS].docs, { recursive: true }); fs.writeFileSync(path.join(SYSF[SYS].docs, id), buf); } catch (e) { return send(ws, { t: 'notice', msg: 'Não consegui salvar o arquivo no servidor.' }); }
         state.docs.push({ id, name: str(m.name, 80) || 'Documento', mime: mm[1], size: buf.length, vis: false }); docsB(); save(); break; }
@@ -378,7 +378,7 @@ wss.on('connection', ws => {
           const meta = { id: x.id, name: str(x.name, 80) || 'Documento', mime: str(x.mime, 40), size: clamp(x.size, 0, 9e6), vis: !!x.vis };
           if (typeof x.text === 'string') { meta.text = str(x.text, 30000); docs.push(meta); continue; }
           const mm = /^data:([\w.+\-\/]+);base64,([A-Za-z0-9+\/=]+)$/.exec(String(files[x.id] || ''));
-          if (!mm || !docOk(mm[1])) continue; const buf = Buffer.from(mm[2], 'base64'); if (buf.length > 2.5 * 1024 * 1024) continue;
+          if (!mm || !docOk(mm[1])) continue; const buf = Buffer.from(mm[2], 'base64'); if (buf.length > 12 * 1024 * 1024) continue;
           try { fs.mkdirSync(SYSF[SYS].docs, { recursive: true }); fs.writeFileSync(path.join(SYSF[SYS].docs, x.id + '.import'), buf); } catch (e) { continue; }
           meta.mime = mm[1]; meta.size = buf.length; docs.push(meta); }
         for (const old of state.docs) { try { fs.unlinkSync(path.join(SYSF[SYS].docs, old.id)); } catch (e) {} }
@@ -386,11 +386,25 @@ wss.on('connection', ws => {
         const c0 = S0.combat && typeof S0.combat === 'object' ? S0.combat : {}, f0 = S0.fog || {};
         state.grid = { cols: ic, rows: ir };
         state.tokens = tokens; state.docs = docs; state.open = S0.open !== false;
-        state.map = (typeof S0.map === 'string' && S0.map.startsWith('data:image/') && S0.map.length < 3e6) ? S0.map : null;
+        state.map = (typeof S0.map === 'string' && S0.map.startsWith('data:image/') && S0.map.length < 18e6) ? S0.map : null;
         state.log = Array.isArray(S0.log) ? S0.log.slice(0, 40).filter(r => r && typeof r === 'object' && Array.isArray(r.dice)).map(r => ({ ...r, n: str(r.n, 24), p: str(r.p, 80) })) : [];
         state.fog = { on: !!f0.on, mist: !!f0.mist, seen: (typeof f0.seen === 'string' && f0.seen.length === inCells && /^[01]+$/.test(f0.seen)) ? f0.seen : '0'.repeat(inCells), walls: (typeof f0.walls === 'string' && f0.walls.length === inCells && /^[01]+$/.test(f0.walls)) ? f0.walls : '0'.repeat(inCells) };
         state.combat = { on: !!c0.on, round: clamp(c0.round, 1, 999), phase: clamp(c0.phase, 0, 2), mode: c0.mode === 'livro' ? 'livro' : 'perfil', pick: {}, done: {} };
         state.mig = Array.isArray(S0.mig) ? S0.mig.filter(x => typeof x === 'string').slice(0, 20) : [];
+        if (Array.isArray(S0.maps)) {
+          state.maps = S0.maps.slice(0, 25).filter(x => x && typeof x === 'object').map(x => ({
+            id: String(x.id || ('m' + Date.now().toString(36) + rd(99))).slice(0, 40),
+            name: str(x.name, 60) || 'Mapa',
+            data: (typeof x.data === 'string' && x.data.startsWith('data:image/') && x.data.length < 18e6) ? x.data : null,
+            cols: clamp(x.cols || ic, 6, 80),
+            rows: clamp(x.rows || ir, 4, 80),
+            fog: x.fog && typeof x.fog === 'object' ? x.fog : null,
+            tokens: Array.isArray(x.tokens) ? x.tokens.slice(0, 80) : []
+          }));
+        }
+        if (S0.utheme && ['herois', 'arkano', 'stellar'].includes(S0.utheme)) state.utheme = S0.utheme;
+        if (S0.utree && typeof S0.utree === 'object') state.utree = S0.utree;
+        if (S0.compVis !== undefined) state.compVis = !!S0.compVis;
         norm(); seq = Math.max(seq, state.log.reduce((a, r) => Math.max(a, r.id || 0), 0)); save();
         liveClients(c => send(c, initMsg(c))); send(ws, { t: 'notice', msg: 'Mesa importada com sucesso.' }); break; }
       case 'img': { if (!canEdit(ws, t)) return;
@@ -414,7 +428,7 @@ wss.on('connection', ws => {
         rm.forEach(k => { delete state.combat.pick[k.id]; delete state.combat.done[k.id]; }); fullB(); bcast({ t: 'combat', c: state.combat }); save(); break; }
       case 'owner': if (!gm || !t) return; t.o = str(m.o, 20); fullB(); save(); break;
       case 'map': if (!gm) return;
-        state.map = (typeof m.data === 'string' && m.data.startsWith('data:image/') && m.data.length < 3e6) ? m.data : null;
+        state.map = (typeof m.data === 'string' && m.data.startsWith('data:image/') && m.data.length < 18e6) ? m.data : null;
         if (m.cols && m.rows) setGridSize(m.cols, m.rows);
         if (state.map && m.saveName) {
           const { cols: gc, rows: gr } = gridDim();
